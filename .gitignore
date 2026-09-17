@@ -1,3 +1,7 @@
 # .gitignore
 
+*.a
+*.lib
 *.o
+*.obj
+*.out
