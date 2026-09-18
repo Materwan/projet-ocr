@@ -4,6 +4,7 @@
 main
 solver
 
+## ignore compiler file
 *.a
 *.lib
 *.o
