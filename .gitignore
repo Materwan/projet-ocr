@@ -4,4 +4,8 @@
 main
 solver
 
+*.a
+*.lib
 *.o
+*.obj
+*.out
