@@ -1,18 +1,19 @@
 # Makefile
 
-NAME_ALL = main
-NAME_SOLVER = solver
+NAME_ALL = main utils_matrix solver
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 
+OBJS_BIN = $(NAME_ALL)
+
 all: src/main.c
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
 
-solver: src/solver.c
-	$(CC) $(CFLAGS) $^ -o $(NAME_SOLVER)
+%: src/%.c
+	$(CC) $(CFLAGS) $^ -o $@
 
 clean: 
-	$(RM) main solver
+	$(RM) $(OBJS_BIN)
 
-.PHONY: all solver clean
+.PHONY: all clean
