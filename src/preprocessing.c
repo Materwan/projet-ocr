@@ -2,28 +2,122 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "../include/preprocessing_utils.h"
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <stdio.h>
 
-struct colored_pixel {
-    unsigned int r,g,b;
-};
 
-struct gray_pixel {
-    unsigned int gray;
-};
 
-struct colored_image {
-    int width, height;
-    char mnumber[2];
-    int maxcolor;
-    struct colored_pixel *matrix;
-};
+/*Image *create_image(
+    int width,
+    int height,
+    char mnumber[2],
+    int maxcolor,
+    enum image_type image_type,
+    void *pixels
+) {
+    Image *image = malloc(sizeof(Image));
+    if (!image) return NULL;
+    image->width = width;
+    image->height = height;
+    image->mnumber[0] = mnumber[0];
+    image->mnumber[1] = mnumber[1];
+    image->maxcolor = maxcolor;
+    image->image_type = image_type;
+    if (image_type == GRAY) {
+        image->gray_pixels = (struct gray_pixel*)pixels;
+    } else if (image_type == COLOR) {
+        image->color_pixels = (struct colored_pixel*)pixels;
+    }
+    return image;
+}
 
-struct gray_image {
-    int width, height;
-    char mnumber[2];
-    int maxcolor;
-    struct gray_pixel *matrix;
-};
+void free_image(Image *image) {
+    if (image->image_type == GRAY) {
+        free(image->gray_pixels);
+    } else if (image->image_type == COLOR) {
+        free(image->color_pixels);
+    }
+    free(image);
+}
+
+
+Image *load_image(char *file_name) {
+    FILE *fp = file_name == NULL ? stdin : fopen(file_name, "r");
+
+    if (fp == NULL) {
+        perror("fopen");
+        return NULL;
+    }
+
+    char magic[3];
+    struct colored_pixel *pixels = malloc(sizeof(struct colored_pixel))
+
+    if (img == NULL) {
+        if (fp != stdin)
+            fclose(fp);
+        return NULL;
+    }
+
+    if (fscanf(fp, "%2s", magic) != 1 ||
+        magic[0] != 'P' || magic[1] != '3') {
+        fprintf(stderr, "Format PPM unsupported\n");
+        free(img);
+        if (fp != stdin)
+            fclose(fp);
+        return NULL;
+    }
+
+    if (fscanf(fp, "%d %d", &img->width, &img->height) != 2 ||
+        img->width <= 0 || img->height <= 0) {
+        fprintf(stderr, "Dimensions invalides\n");
+        free(img);
+        if (fp != stdin)
+            fclose(fp);
+        return NULL;
+    }
+
+    if (fscanf(fp, "%d", &img->maxcolor) != 1) {
+        fprintf(stderr, "Valeur maximale invalide\n");
+        free(img);
+        if (fp != stdin)
+            fclose(fp);
+        return NULL;
+    }
+
+    size_t count = (size_t)img->width * (size_t)img->height;
+    img->matrix = malloc(count * sizeof(*img->matrix));
+
+    if (img->matrix == NULL) {
+        free(img);
+        if (fp != stdin)
+            fclose(fp);
+        return NULL;
+    }
+
+    for (size_t i = 0; i < count; i++) {
+        if (fscanf(fp, "%u %u %u",
+                   &img->matrix[i].r,
+                   &img->matrix[i].g,
+                   &img->matrix[i].b) != 3) {
+            fprintf(stderr, "Pixel invalide à l'indice %zu\n", i);
+            free(img->matrix);
+            free(img);
+            if (fp != stdin)
+                fclose(fp);
+            return NULL;
+        }
+    }
+
+    if (fp != stdin)
+        fclose(fp);
+
+    return img;
+
+
+}
+
 
 struct colored_image *read_image(char *file_name) {
     unsigned char magic[SIZE];
@@ -34,12 +128,12 @@ struct colored_image *read_image(char *file_name) {
         return 1;
     }
 
-    /* Decimal */
+    Decimal
     for (size_t i = 0; i < SIZE; i++)
         printf("%d ", magic[i]);
     printf("\n");
 
-    /* Hexadecimal */
+    Hexadecimal
     for (size_t i = 0; i < SIZE; i++)
         printf("%02X ", magic[i]);
     printf("\n");
@@ -100,9 +194,17 @@ int write_gray_image(const struct gray_image *img, const char *file_name)
     fclose(fp);
     return 0;
 }
-
+*/
 int main(void) {
-    struct colored_image *colored_image = read_image("image.ppm");
+    SDL_Surface *image = IMG_Load("test.png");
+    if (image == NULL) {
+        fprintf(stderr, "Erreur de chargement : %s\n", IMG_GetError());
+        // gérer l'erreur
+    }
+    printf("%d", image->pixels);
+
+    return 0;
+    /*struct colored_image *colored_image = read_image("image.ppm");
     struct gray_image *gray_image = to_gray(colored_image);
 
     for (int i = 0; i < colored_image->height; i++) {
@@ -121,5 +223,5 @@ int main(void) {
     free(gray_image);
     free(gray_image->matrix);
 
-    return 0;
+    return 0;*/
 }
