@@ -1,13 +1,12 @@
 # Makefile
 
-NAME_ALL = main utils_matrix solver
+NAME_ALL = main
+DEPS_ALL = src/main.c
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 
-OBJS_BIN = $(NAME_ALL)
-
-all: src/main.c
+all: $(DEPS_ALL)
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
 
 solver: src/solver.c
@@ -16,7 +15,12 @@ solver: src/solver.c
 %: src/%.c
 	$(CC) $(CFLAGS) $^ -o $@
 
+test_%: tests/test_%.c src/%.c
+	$(CC) $(CFLAGS) $^ -o $@.bin
+	./$@.bin
+
 clean: 
-	$(RM) $(OBJS_BIN)
+	$(RM) $(NAME_ALL) solver
+	$(RM) test_*.bin
 
 .PHONY: all clean
