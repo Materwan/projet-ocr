@@ -10,3 +10,5 @@ solver
 *.o
 *.obj
 *.out
+.vscode
+.dist
