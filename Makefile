@@ -10,6 +10,9 @@ OBJS_BIN = $(NAME_ALL)
 all: src/main.c
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
 
+solver: src/solver.c
+	$(CC) $(CFLAGS) $^ -o solver
+
 %: src/%.c
 	$(CC) $(CFLAGS) $^ -o $@
 
