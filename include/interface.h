@@ -19,6 +19,4 @@
  */
 int interface(void);
 
-int interface(void);
-
 #endif
