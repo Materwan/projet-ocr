@@ -1,55 +1,55 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 
-/* SDL_Init() demarre les sous-systemes demandes.
-     * SDL_INIT_VIDEO = on demande uniquement le sous-systeme video
-     * SDL_Init() renvoie 0 en cas de succes.
-     * SDL_GetError() renvoie une chaine expliquant la derniere
-     * erreur SDL survenue.
-	 * SDL_CreateWindow(titre, pos_x, pos_y, largeur, hauteur, flags)
-	 *   SDL_WINDOW_SHOWN     -> la fenetre est visible des sa creation
-     *   SDL_WINDOW_RESIZABLE -> l'utilisateur peut redimensionner
-	 * SDL_CreateRenderer(fenetre, index_driver, flags)
-     *   - index_driver = -1  -> laisse SDL choisir le premier driver
-     *                           disponible (GPU) automatiquement
-     *   - flags:
-     *       SDL_RENDERER_ACCELERATED   -> utilise le GPU si possible
-     *       SDL_RENDERER_PRESENTVSYNC  -> synchronise l'affichage sur
-     *                                     le taux de rafraichissement
-	 * Tant que "running" vaut 1, on repete indefiniment
-	 * SDL_PollEvent(&event) :
-	 *   - retire un evenement de la file d'attente et le stocke
-     *     dans "event"
-     *   - renvoie 1 s'il y avait un evenement, 0 si la file est vide*/
-
-
-
 int interface(void){
+	/* 		
+	 *
+	 *		SDL_Init() initializes the requested subsystems.
+	 * 		SDL_INIT_VIDEO -> initialize only the video subsystem
+	 * 		returns 0 on success 
+	 *
+	 */
 	if(SDL_Init(SDL_INIT_VIDEO) != 0){
+		/* 		
+		 * 		SDL_GetError() returns a string describing the last SDL error
+		 */
 		fprintf(stderr, "Erreur SDL_Init: %s\n", SDL_GetError());
         	return 1;
 	}
+	/* 		
+	 * 		SDL_CreateWindow(title, pos_x, pos_y, width, height, flags)
+	 */
 	SDL_Window *window = SDL_CreateWindow("OCR Word Search Solver",
 			SDL_WINDOWPOS_CENTERED,
 			SDL_WINDOWPOS_CENTERED,
 			800,
 			600,
-			SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+			SDL_WINDOW_SHOWN |			/* window is visible as soon as it's created */
+			SDL_WINDOW_RESIZABLE);		/* user can resize the window */
 	if(window == NULL){
 		fprintf(stderr, "Erreur SDL_CreateWindow: %s\n", SDL_GetError());
 		SDL_Quit();
 		return 1;
 	}
-	SDL_Renderer *renderer = SDL_CreateRenderer(window,-1,SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+	/* 		
+	 *
+	 *		SDL_CreateRenderer(window, driver_index, flags)
+	 * 		driver_index = -1 -> let SDL automatically choose the first
+	 * 		available (GPU) driver 
+	 *
+	 */
+	SDL_Renderer *renderer = SDL_CreateRenderer(window,-1,
+			SDL_RENDERER_ACCELERATED |		/* use the GPU if available */
+			SDL_RENDERER_PRESENTVSYNC);		/* sync display to the refresh rate */
 	if(renderer == NULL){
 		fprintf(stderr, "Erreur SDL_CreateRenderer: %s\n", SDL_GetError());SDL_DestroyWindow(window);
 		SDL_Quit();
 		return 1;
 	}
 	int running = 1;
-	while(running){
+	while(running){		/* loop indefinitely while "running" equals 1 */
 		SDL_Event event;
-		while(SDL_PollEvent(&event)){
+		while(SDL_PollEvent(&event)){	/* removes an event from the queue and stores it in "event"; returns 1 if there was an event, 0 if the queue is empty */
 			if(event.type == SDL_QUIT){
 				running = 0;
 			}
