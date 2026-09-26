@@ -23,4 +23,4 @@ clean:
 	$(RM) $(NAME_ALL) solver
 	$(RM) test_*.bin
 
-.PHONY: all clean test_utils_matrix
+.PHONY: all clean
