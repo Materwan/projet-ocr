@@ -10,3 +10,10 @@ solver
 *.o
 *.obj
 *.out
+
+## ignore editor and build metadata files
+.vscode
+.dist
+
+## ignore test files
+*.bin
