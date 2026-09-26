@@ -1,21 +1,27 @@
 # Makefile
 
 NAME_ALL = main
-NAME_SOLVER = solver
+DEPS_ALL = src/main.c src/interface.c
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address -Iinclude
+CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 SDLFLAGS = -lSDL2
 
-SRC_ALL = src/main.c src/interface.c
-
-all: $(SRC_ALL)
-	$(CC) $(CFLAGS) $^ -o $(NAME_ALL) $(SDLFLAGS)
+all: $(DEPS_ALL)
+	$(CC) $(CFLAGS) $(SDLFLAGS) $^ -o $(NAME_ALL)
 
 solver: src/solver.c
-	$(CC) $(CFLAGS) $^ -o $(NAME_SOLVER)
+	$(CC) $(CFLAGS) $^ -o solver
+
+%: src/%.c
+	$(CC) $(CFLAGS) $^ -o $@
+
+test_%: tests/test_%.c src/%.c
+	$(CC) $(CFLAGS) $^ -o $@.bin
+	./$@.bin
 
 clean: 
-	$(RM) main solver
+	$(RM) $(NAME_ALL) solver
+	$(RM) test_*.bin
 
-.PHONY: all solver clean
+.PHONY: all clean
