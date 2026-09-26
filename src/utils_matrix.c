@@ -17,10 +17,14 @@ void free_matrix(matrix *matrix) {
 }
 
 
+float *get_elt(matrix *matrix, int x, int y) {
+    return matrix->values + (y * matrix->width) + x;
+}
+
+
 matrix *matrix_mul(matrix *matrix1, matrix *matrix2) {
-    if (matrix1->width != matrix2->height) {
-        return NULL;
-    }
+    if (!matrix1 || !matrix2) return NULL;
+    if (matrix1->width != matrix2->height) return NULL;
 
     matrix *res = create_matrix(matrix2->width, matrix1->height);
     if (!res) return NULL;
@@ -32,9 +36,28 @@ matrix *matrix_mul(matrix *matrix1, matrix *matrix2) {
             float tmp_res = 0;
             for (k = 0; k < matrix1->width; k++) {  // Sum for this place
                 // matrix1[i][k] * matrix2[k][j]
-                tmp_res += matrix1->values[i * matrix1->width + k] * matrix2->values[k * matrix2->width + j];
+                tmp_res += *get_elt(matrix1, k, i) * *get_elt(matrix2, j, k);
             }
-            res->values[i * res->width + j] = tmp_res;  // Store result
+            *get_elt(res, j, i) = tmp_res;
+        }
+    }
+
+    return res;
+}
+
+
+matrix *matrix_add(matrix *matrix1, matrix *matrix2) {
+    if (!matrix1 || !matrix2) return NULL;
+    if (matrix1->width != matrix2->width
+        || matrix1->height != matrix2->height) return NULL;
+
+    matrix *res = create_matrix(matrix1->width, matrix1->height);
+    if (!res) return NULL;
+
+    for (size_t i = 0; i < res->width; i++) {
+        for (size_t j = 0; j < res->height; j++) {
+            *get_elt(res, i, j) = *get_elt(matrix1, i, j)
+                                + *get_elt(matrix2, i, j);
         }
     }
 
@@ -46,9 +69,32 @@ void print_mat(matrix *matrix) {
     unsigned int i, j;
     for (i = 0; i < matrix->width; i++) {
         for (j = 0; j < matrix->height; j++) {
-            printf("%f ", matrix->values[i * matrix->width + j]);
+            printf("%.2f ", matrix->values[i * matrix->width + j]);
+            if (j == 4 && matrix->height > 10) {
+                j = matrix->height - 6;
+                printf(". . .");
+            }
         }
         printf("\n");
+        if (i == 4 && matrix->width > 10) {
+            i = matrix->width - 6;
+            printf(".\n.\n.\n");
+        }
     }
     printf("\n");
+}
+
+
+int matrix_compare(matrix *matrix1, matrix *matrix2) {
+    if (!matrix1 || !matrix2) return -1;
+    if (matrix1->width != matrix2->width
+        || matrix1->height != matrix2->height) return 0;
+    
+    for (size_t i = 0; i < matrix1->width; i++) {
+        for (size_t j = 0; j < matrix1->height; j++) {
+            if (*get_elt(matrix1, i, j) != *get_elt(matrix2, i, j)) return 0;
+        }
+    }
+
+    return 1;
 }

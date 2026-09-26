@@ -13,7 +13,13 @@ all: src/main.c
 %: src/%.c
 	$(CC) $(CFLAGS) $^ -o $@
 
+test_utils_matrix: tests/test_utils_matrix.c src/utils_matrix.c
+	$(CC) $(CFLAGS) $^ -o $@
+
+test_utils_random: tests/test_utils_random.c src/utils_random.c
+	$(CC) $(CFLAGS) $^ -o $@ -lm
+
 clean: 
 	$(RM) $(OBJS_BIN)
 
-.PHONY: all clean
+.PHONY: all clean test_utils_matrix
