@@ -1,25 +1,26 @@
 # Makefile
 
-NAME_ALL = main utils_matrix solver
+NAME_ALL = main
+DEPS_ALL = src/main.c
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 
-OBJS_BIN = $(NAME_ALL)
-
-all: src/main.c
+all: $(DEPS_ALL)
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
+
+solver: src/solver.c
+	$(CC) $(CFLAGS) $^ -o solver
 
 %: src/%.c
 	$(CC) $(CFLAGS) $^ -o $@
 
-test_utils_matrix: tests/test_utils_matrix.c src/utils_matrix.c
-	$(CC) $(CFLAGS) $^ -o $@
-
-test_utils_random: tests/test_utils_random.c src/utils_random.c
-	$(CC) $(CFLAGS) $^ -o $@ -lm
+test_%: tests/test_%.c src/%.c
+	$(CC) $(CFLAGS) $^ -o $@.bin
+	./$@.bin
 
 clean: 
-	$(RM) $(OBJS_BIN)
+	$(RM) $(NAME_ALL) solver
+	$(RM) test_*.bin
 
 .PHONY: all clean test_utils_matrix
