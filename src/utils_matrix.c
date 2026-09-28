@@ -1,100 +1,185 @@
 #include "../include/utils_matrix.h"
 
 
-matrix *create_matrix(unsigned int width, unsigned int height) {
+matrix *create_matrix(size_t width, size_t height) {
     matrix *res = malloc(sizeof(matrix));
     if (!res) return NULL;
-    res->values = malloc(sizeof(float) * width * height);
-    res->width=width;
-    res->height=height;
+
+    res->values = malloc(sizeof(double) * width * height);
+    if (!res->values) { free(res); return NULL; }
+
+    res->width = width;
+    res->height = height;
+
     return res;
 }
 
 
-void free_matrix(matrix *matrix) {
-    free(matrix->values);
-    free(matrix);
+void free_matrix(matrix *m) {
+    free(m->values);
+    free(m);
 }
 
 
-float *get_elt(matrix *matrix, int x, int y) {
-    return matrix->values + (y * matrix->width) + x;
+double *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
+    return matrix->values + y * matrix->width + x; 
 }
 
 
-matrix *matrix_mul(matrix *matrix1, matrix *matrix2) {
-    if (!matrix1 || !matrix2) return NULL;
-    if (matrix1->width != matrix2->height) return NULL;
+void print_matrix(matrix *m) {
+    char buf[64];
 
-    matrix *res = create_matrix(matrix2->width, matrix1->height);
-    if (!res) return NULL;
+    char dots[PRINT_DIGIT + 1];
+    for (size_t i = 0; i <= PRINT_DIGIT; i++) 
+        dots[i] = '.';
+    dots[PRINT_DIGIT] = '\0';
 
-    unsigned int i, j, k;
+    printf("Shape : (%ld, %ld)\n", m->width, m->height);
+    for (size_t y = 0; y < m->height; y++) {
+        if (y == MAX_PRINT_ROWS / 2 && m->height > MAX_PRINT_ROWS) {
 
-    for (i = 0; i < res->height; i++) {  // Line result
-        for (j = 0; j < res->width; j++) {  // Column result
-            float tmp_res = 0;
-            for (k = 0; k < matrix1->width; k++) {  // Sum for this place
-                // matrix1[i][k] * matrix2[k][j]
-                tmp_res += *get_elt(matrix1, k, i) * *get_elt(matrix2, j, k);
+            for (size_t x = 0; x < m->width; x++) {
+                // printf("(%ld, %ld)", x, y);
+
+                if (x == MAX_PRINT_COLS / 2 && m->width > MAX_PRINT_COLS) {
+                    printf("%s ", dots);
+                    x = m->width - 6;
+                }
+
+                else printf("%s ", dots);
             }
-            *get_elt(res, j, i) = tmp_res;
-        }
-    }
+            y = m->height - (MAX_PRINT_ROWS / 2 + 1);
+        } else {
 
-    return res;
-}
+            for (size_t x = 0; x < m->width; x++) {
+                // printf("(%ld, %ld)", x, y);
 
+                if (x == MAX_PRINT_COLS / 2 && m->width > MAX_PRINT_COLS) {
+                        printf("%s ", dots);
+                        x = m->width - (MAX_PRINT_COLS / 2 + 1);
+                    }
 
-matrix *matrix_add(matrix *matrix1, matrix *matrix2) {
-    if (!matrix1 || !matrix2) return NULL;
-    if (matrix1->width != matrix2->width
-        || matrix1->height != matrix2->height) return NULL;
-
-    matrix *res = create_matrix(matrix1->width, matrix1->height);
-    if (!res) return NULL;
-
-    for (size_t i = 0; i < res->width; i++) {
-        for (size_t j = 0; j < res->height; j++) {
-            *get_elt(res, i, j) = *get_elt(matrix1, i, j)
-                                + *get_elt(matrix2, i, j);
-        }
-    }
-
-    return res;
-}
-
-
-void print_mat(matrix *matrix) {
-    unsigned int i, j;
-    for (i = 0; i < matrix->width; i++) {
-        for (j = 0; j < matrix->height; j++) {
-            printf("%.2f ", matrix->values[i * matrix->width + j]);
-            if (j == 4 && matrix->height > 10) {
-                j = matrix->height - 6;
-                printf(". . .");
+                else {
+                    snprintf(buf, sizeof(buf), "%f ", *get_matrix_elt(m, x, y));
+                    buf[PRINT_DIGIT] = '\0';
+                    printf("%s ", buf);
+                }
             }
         }
         printf("\n");
-        if (i == 4 && matrix->width > 10) {
-            i = matrix->width - 6;
-            printf(".\n.\n.\n");
-        }
     }
     printf("\n");
 }
 
 
-int matrix_compare(matrix *matrix1, matrix *matrix2) {
-    if (!matrix1 || !matrix2) return -1;
-    if (matrix1->width != matrix2->width
-        || matrix1->height != matrix2->height) return 0;
-    
-    for (size_t i = 0; i < matrix1->width; i++) {
-        for (size_t j = 0; j < matrix1->height; j++) {
-            if (*get_elt(matrix1, i, j) != *get_elt(matrix2, i, j)) return 0;
+matrix *matrix_add(matrix *m1, matrix *m2) {
+    if (!m1 || !m2) return NULL;
+    if (m1->width != m2->width || m1->height != m2->height) return NULL;
+
+    matrix *res = create_matrix(m1->width, m1->height);
+    if (!res) return NULL;
+
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            *get_matrix_elt(res, x, y) = *get_matrix_elt(m1, x, y)
+            + *get_matrix_elt(m2, x, y);
         }
     }
 
-    return 1;
+    return res;
+}
+
+
+matrix *matrix_mul(matrix *m1, matrix *m2) {
+    if (!m1 || !m2) return NULL;
+    if (m1->width != m2->height) return NULL;
+
+    matrix *res = create_matrix(m2->width, m1->height);
+    if (!res) return NULL;
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            double tmp = 0;
+            for (size_t k = 0; k < m1->width; k++) {
+                tmp += *get_matrix_elt(m1, k, y) * *get_matrix_elt(m2, x, k);
+            }
+            *get_matrix_elt(res, x, y) = tmp;
+        }
+    }
+
+    return res;
+}
+
+
+matrix *matrix_mul_scal(matrix *m1, double scalar) {
+    if (!m1) return NULL;
+
+    matrix *res = create_matrix(m1->width, m1->height);
+    if (!res) return NULL;
+
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            *get_matrix_elt(res, x, y) *= scalar;
+        }
+    }
+
+    return res;
+}
+
+
+int matrix_compare(matrix *m1, matrix *m2) {
+    if (!m1 || !m2) return -1;
+    if (m1->width != m2->width || m1->height != m2->height) return 2;
+
+    for (size_t y = 0; y < m1->height; y++) {
+        for (size_t x = 0; x < m1->width; x++) {
+            if (*get_matrix_elt(m1, x, y) != *get_matrix_elt(m2, x, y)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+
+matrix *matrix_fill(size_t width, size_t height, double value) {
+    matrix *res = create_matrix(width, height);
+
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            *get_matrix_elt(res, x, y) = value;
+        }
+    }
+
+    return res;
+}
+
+
+matrix *identity(size_t size) {
+    matrix *res = create_matrix(size, size);
+
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            if (x == y)
+                *get_matrix_elt(res, x, y) = 1.0;
+            else
+                *get_matrix_elt(res, x, y) = 0.0;
+        }
+    }
+
+    return res;
+}
+
+
+matrix *arange(size_t width, size_t height) {
+    matrix *res = create_matrix(width, height);
+
+    double value = 1.0;
+    for (size_t y = 0; y < res->height; y++) {
+        for (size_t x = 0; x < res->width; x++) {
+            *get_matrix_elt(res, x, y) = value;
+            value += 1.0;
+        }
+    }
+
+    return res;
 }

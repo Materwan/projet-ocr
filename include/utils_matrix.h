@@ -3,10 +3,26 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
+#define MAX_PRINT_ROWS 10       // even number please
+#define MAX_PRINT_COLS 10       // even number please
+#define PRINT_DIGIT 5           // number of caracter to display (include '-' sign)
+
+/*
+ * Intuition :
+ * width = number of columns
+ * height = number of lines
+ * (x, y) xth column, yth line
+ */
+
+
+// Matrix are usually used for model weight
+// that's why I create matrix_mul and not array_mul
+// and why I created 2 different structures
 typedef struct {
-    float *values;
-    unsigned int width, height;
+    double *values;
+    size_t width, height;
 } matrix;
 
 /*
@@ -24,7 +40,7 @@ typedef struct {
  *          NULL: if fail
  * 
  */
-matrix *create_matrix(unsigned int witdh, unsigned int height);
+matrix *create_matrix(size_t width, size_t height);
 
 /*
  *
@@ -33,11 +49,11 @@ matrix *create_matrix(unsigned int witdh, unsigned int height);
  *      Description: Free a matrix
  * 
  */
-void free_matrix(matrix *matrix);
+void free_matrix(matrix *m);
 
 /*
  *
- *      Function get_elt
+ *      Function get_matrix_elt
  *
  *      Description: Get the pointer to the x column, y row
  * 
@@ -51,70 +67,142 @@ void free_matrix(matrix *matrix);
  *          NULL: if fail
  * 
  */
-float *get_elt(matrix *matrix, int x, int y);
+double *get_matrix_elt(matrix *matrix, size_t x, size_t y);
 
 /*
  *
- *      Function matrix_mul
+ *      Function print_matrix
  *
- *      Description: Calculate the matrix multiplication and return
- *                   a new allocated matrix.
+ *      Description: Display the elements of the matrix
  * 
  *      Arguments:
- *          matrix1: an allocated matrix
- *          matrix2: an allocatde matrix
+ *          matrix: the matrix to print
  * 
- *      Return:
- *          matrix: the resulted matrix if success
- *          NULL: if fail
  * 
  */
-matrix *matrix_mul(matrix *matrix1, matrix *matrix2);
+void print_matrix(matrix *m);
 
 /*
  *
  *      Function matrix_add
  *
- *      Description: Calculate the matrix addition and return
- *                   a new allocated matrix.
+ *      Description: Create a matrix resulting of the addition of two other
  * 
  *      Arguments:
- *          matrix1: an allocated matrix
- *          matrix2: an allocatde matrix
+ *          m1: the first matrix
+ *          m2: the second matrix
  * 
  *      Return:
- *          matrix: the resulted matrix if success
+ *          matrix: if success
  *          NULL: if fail
  * 
  */
-matrix *matrix_add(matrix *matrix1, matrix *matrix2);
+matrix *matrix_add(matrix *m1, matrix *m2);
 
 /*
  *
- *      Function print_mat
+ *      Function matrix_mul
  *
- *      Description: Display a matrix.
+ *      Description: Create a matrix resulting
+ *                   of the multiplication of two other
  * 
  *      Arguments:
- *          matrix: an allocated matrix
- * 
- */
-void print_mat(matrix *matrix);
-
-/*
- *
- *      Function matrix_compare
- *
- *      Description: Verify if 2 matrix is equal (aij = bij)
- * 
- *      Arguments:
- *          matrix1: an allocated matrix
- *          matrix2: an allocatde matrix
+ *          m1: the first matrix
+ *          m2: the second matrix
  * 
  *      Return:
- *          int: 1 if equal, -1 if any matrix is NULL, 0 else
+ *          matrix: if success
+ *          NULL: if fail
  * 
  */
-int matrix_compare(matrix *matrix1, matrix *matrix2);
+matrix *matrix_mul(matrix *m1, matrix *m2);
+
+/*
+ *
+ *      Function matrix_mul_scal
+ *
+ *      Description: Create a matrix resulting
+ *                   of the scalar multiplication of a matrix
+ * 
+ *      Arguments:
+ *          m1: the matrix
+ *          scalar: the scalar
+ * 
+ *      Return:
+ *          matrix: if success
+ *          NULL: if fail
+ * 
+ */
+matrix *matrix_mul_scal(matrix *m, double scalar);
+
+/*
+ *
+ *      Function matrix_mul_scal
+ *
+ *      Description: Comapre two matrix (aij = bij)
+ * 
+ *      Arguments:
+ *          m1: the first matrix
+ *          m2: the second matrix
+ * 
+ *      Return:
+ *          0: matrix are equal
+ *          -1: error
+ *          1: at least one value differ
+ *          2: sizes different
+ * 
+ */
+int matrix_compare(matrix *m1, matrix *m2);
+
+/*
+ *
+ *      Function matrix_fill
+ *
+ *      Description: Create a matrix full of `value`
+ * 
+ *      Arguments:
+ *          width: the number of columns
+ *          height: the number of rows
+ *          value: the value to fill with
+ * 
+ *      Return:
+ *          matrix: if success
+ *          NULL: if fail
+ * 
+ */
+matrix *matrix_fill(size_t width, size_t height, double value);
+
+/*
+ *
+ *      Function identity
+ *
+ *      Description: Create a identity matrix of width, height = size
+ * 
+ *      Arguments:
+ *          size: the width, heigth of the matrix
+ * 
+ *      Return:
+ *          matrix: if success
+ *          NULL: if fail
+ * 
+ */
+matrix *identity(size_t size);
+
+/*
+ *
+ *      Function identity
+ *
+ *      Description: Create a matrix with values from 1 to n
+ * 
+ *      Arguments:
+ *          width: the number of columns
+ *          height: the number of rows
+ * 
+ *      Return:
+ *          matrix: if success
+ *          NULL: if fail
+ * 
+ */
+matrix *arange(size_t width, size_t height);
 
 #endif
