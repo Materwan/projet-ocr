@@ -1,24 +1,16 @@
 #include <SDL2/SDL.h>
 #include <stdio.h>
 
-int interface(void){
-	/* 		
-	 *
-	 *		SDL_Init() initializes the requested subsystems.
-	 * 		SDL_INIT_VIDEO -> initialize only the video subsystem
-	 * 		returns 0 on success 
-	 *
-	 */
+int interface(void){ 		
+	 //		SDL_Init() initializes the requested subsystems.
+	 // 	SDL_INIT_VIDEO -> initialize only the video subsystem
+	 // 	returns 0 on success 
 	if(SDL_Init(SDL_INIT_VIDEO) != 0){
-		/* 		
-		 * 		SDL_GetError() returns a string describing the last SDL error
-		 */
+		 // 		SDL_GetError() returns a string describing the last SDL error
 		fprintf(stderr, "Erreur SDL_Init: %s\n", SDL_GetError());
         	return 1;
-	}
-	/* 		
-	 * 		SDL_CreateWindow(title, pos_x, pos_y, width, height, flags)
-	 */
+	}		
+	 //	SDL_CreateWindow(title, pos_x, pos_y, width, height, flags)
 	SDL_Window *window = SDL_CreateWindow("OCR Word Search Solver",
 			SDL_WINDOWPOS_CENTERED,
 			SDL_WINDOWPOS_CENTERED,
@@ -31,13 +23,9 @@ int interface(void){
 		SDL_Quit();
 		return 1;
 	}
-	/* 		
-	 *
-	 *		SDL_CreateRenderer(window, driver_index, flags)
-	 * 		driver_index = -1 -> let SDL automatically choose the first
-	 * 		available (GPU) driver 
-	 *
-	 */
+	 //		SDL_CreateRenderer(window, driver_index, flags)
+	 //		driver_index = -1 -> let SDL automatically choose the first
+	 //		available (GPU) driver 
 	SDL_Renderer *renderer = SDL_CreateRenderer(window,-1,
 			SDL_RENDERER_ACCELERATED |		// use the GPU if available
 			SDL_RENDERER_PRESENTVSYNC);		// sync display to the refresh rate
