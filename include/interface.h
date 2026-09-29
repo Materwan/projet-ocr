@@ -9,9 +9,6 @@
  *		then run the main event loop until the user closes the window
  *		or presses Escape.
  *
- *		Arguments:
- *			None
- *
  *		Return:
  *			0 on success (normal window closure)
  *			1 on failure to initialize SDL, the window, or the renderer
