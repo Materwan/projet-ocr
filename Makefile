@@ -1,18 +1,26 @@
 # Makefile
 
 NAME_ALL = main
-NAME_SOLVER = solver
+DEPS_ALL = src/main.c
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 
-all: src/main.c
+all: $(DEPS_ALL)
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
 
 solver: src/solver.c
-	$(CC) $(CFLAGS) $^ -o $(NAME_SOLVER)
+	$(CC) $(CFLAGS) $^ -o solver
+
+%: src/%.c
+	$(CC) $(CFLAGS) $^ -o $@
+
+test_%: tests/test_%.c src/%.c
+	$(CC) $(CFLAGS) $^ -o $@.bin
+	./$@.bin
 
 clean: 
-	$(RM) main solver
+	$(RM) $(NAME_ALL) solver
+	$(RM) test_*.bin
 
-.PHONY: all solver clean
+.PHONY: all clean

@@ -1,5 +1,29 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+/*
+ *
+ *      Function free_grid
+ * 
+ *      Description: Free the memory allocated for the grid
+ *
+ *      Arguments:
+ *          grid: Pointer to the grid
+ *          grid_size: Size of the grid
+ * 
+ *      Return:
+ *          None
+ */
+
+void free_grid(char **grid, size_t grid_size)
+{
+    for (size_t i = 0; i < grid_size; i++)
+    {
+        free(grid[i]);
+    }
+    free(grid);
+}
 
 /*
  *
@@ -17,6 +41,7 @@
  *          2: missing argument(s)
  *          3: file does not contain only capital letters
  *          4: file does not exist
+ *          9: memory allocation failed
  * 
  */
 
@@ -35,6 +60,18 @@ int main(int argc, char **argv)
         printf("error: file does not exist: %s\n", argv[1]);
         return 4;
     }
+    char **grid = NULL;
+    size_t grid_size = 0;
+    grid = malloc(sizeof(char *) * 1);
+    if (grid == NULL)
+    {
+        // Memory allocation failed
+        printf("error: malloc failed\n");
+        fclose(file);
+        return 9;
+    }
+    grid[grid_size] = NULL;
+    grid_size++;
     char *line = NULL;
     size_t len = 0;
     ssize_t line_len = 0;
@@ -44,8 +81,40 @@ int main(int argc, char **argv)
         {
             line[line_len -1] = '\0';
         }
-        printf("'%s'\n",line);
+        if (strlen(line) == 0)
+        {
+            continue;
+        }
+        char **temp = realloc(grid, (grid_size + 1) * sizeof(char *));
+        if (temp == NULL)
+        {
+            // Memory allocation failed
+            printf("error: realloc failed\n");
+            free(line);
+            fclose(file);
+            free_grid(grid, grid_size);
+            return 9;
+        }
+        grid = temp;
+		grid[grid_size - 1] = strdup(line);
+        if (grid[grid_size - 1] == NULL)
+        {
+            // Memory allocation failed
+            printf("error: strdup failed\n");
+            free(line);
+            fclose(file);
+            free_grid(grid, grid_size - 1);
+            return 9;
+        }
+        grid[grid_size] = NULL;
+        grid_size++;
     }
+    for (size_t i = 0; i < grid_size - 1; i++)
+    {
+        printf("'%s'\n", grid[i]);
+    }
+    // Call of the search_word function
+    free_grid(grid, grid_size - 1);
     free(line);
     fclose(file);
     return 0;
