@@ -19,6 +19,18 @@ test_%: tests/test_%.c src/%.c
 	$(CC) $(CFLAGS) $^ -o $@.bin
 	./$@.bin
 
+test_utils_random: tests/test_utils_random.c src/utils_random.c
+	$(CC) $(CFLAGS) $^ -o $@.bin -lm
+	./$@.bin
+
+test_utils_matrix: tests/test_utils_matrix.c src/utils_matrix.c src/utils_random.c
+	$(CC) $(CFLAGS) $^ -o $@.bin -lm
+	./$@.bin
+
+test_ai: tests/test_ai.c src/ai.c src/utils_matrix.c src/utils_array.c src/utils_random.c
+	$(CC) $(CFLAGS) $^ -o $@.bin -lm
+	./$@.bin
+
 clean: 
 	$(RM) $(NAME_ALL) solver
 	$(RM) test_*.bin

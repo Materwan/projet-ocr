@@ -154,7 +154,7 @@ matrix *matrix_fill(size_t width, size_t height, double value) {
 }
 
 
-matrix *identity(size_t size) {
+matrix *identity_matrix(size_t size) {
     matrix *res = create_matrix(size, size);
 
     for (size_t y = 0; y < res->height; y++) {
@@ -170,7 +170,7 @@ matrix *identity(size_t size) {
 }
 
 
-matrix *arange(size_t width, size_t height) {
+matrix *arange_matrix(size_t width, size_t height) {
     matrix *res = create_matrix(width, height);
 
     double value = 1.0;
@@ -182,4 +182,31 @@ matrix *arange(size_t width, size_t height) {
     }
 
     return res;
+}
+
+
+void matrix_map(matrix *m, matrix_mapping_function func) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = func(*get_matrix_elt(m, x, y));
+        }
+    }
+}
+
+
+void matrix_ReLu_initialize(matrix *m, unsigned int n_in) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = random_weight_ReLu(n_in);
+        }
+    }
+}
+
+
+void matrix_sig_initialize(matrix *m, unsigned int n_in) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = random_weight_sig(n_in);
+        }
+    }
 }

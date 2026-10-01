@@ -174,7 +174,7 @@ static void identity_rec(array *res, size_t *pos, size_t depth) {
 }
 
 
-array *identity(size_t size, size_t dimension) {
+array *identity_array(size_t size, size_t dimension) {
     size_t *shape = malloc(sizeof(size_t) * dimension);
     for (size_t i = 0; i < dimension; i++)
         shape[i] = size;
@@ -188,7 +188,7 @@ array *identity(size_t size, size_t dimension) {
 }
 
 
-array *arange(size_t *shape, size_t dimension) {
+array *arange_array(size_t *shape, size_t dimension) {
     array *res = create_array(shape, dimension);
 
     double value = 1.0;
@@ -198,4 +198,21 @@ array *arange(size_t *shape, size_t dimension) {
     }
 
     return res;
+}
+
+
+size_t *copy_shape(size_t *shape, size_t dim) {
+    if (!shape) return NULL;
+    size_t *res = malloc(sizeof(size_t) * dim);
+    for (size_t i = 0; i < dim; i++)
+        res[i] = shape[i];
+
+    return res;
+}
+
+
+void array_map(array *a, array_mapping_function func) {
+    for (size_t i = 0; i < a->size; i++) {
+        a->values[i] = func(a->values[i]);
+    }
 }

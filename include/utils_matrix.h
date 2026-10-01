@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "utils_random.h"
 
 #define MAX_PRINT_ROWS 10       // even number please
 #define MAX_PRINT_COLS 10       // even number please
@@ -24,6 +25,10 @@ typedef struct {
     double *values;
     size_t width, height;
 } matrix;
+
+
+typedef double(* matrix_mapping_function)(double);
+
 
 /*
  *
@@ -186,7 +191,7 @@ matrix *matrix_fill(size_t width, size_t height, double value);
  *          NULL: if fail
  * 
  */
-matrix *identity(size_t size);
+matrix *identity_matrix(size_t size);
 
 /*
  *
@@ -203,6 +208,46 @@ matrix *identity(size_t size);
  *          NULL: if fail
  * 
  */
-matrix *arange(size_t width, size_t height);
+matrix *arange_matrix(size_t width, size_t height);
+
+/*
+ *
+ *      Function matrix_map
+ *
+ *      Description: Apply a function to all value of a matrix
+ *                   do not create a new matrix
+ * 
+ *      Arguments:
+ *          m: the matrix
+ *          height: the number of rows
+ * 
+ */
+void matrix_map(matrix *m, matrix_mapping_function func);
+
+/*
+ *
+ *      Function matrix_ReLu_initialize
+ *
+ *      Description: Initialize value of a matrix for ReLu activation
+ * 
+ *      Arguments:
+ *          m: the matrix
+ *          n_in: the number of input values
+ * 
+ */
+void matrix_ReLu_initialize(matrix *m, unsigned int n_in);
+
+/*
+ *
+ *      Function matrix_sig_initialize
+ *
+ *      Description: Initialize value of a matrix for sig/tanh activation
+ * 
+ *      Arguments:
+ *          m: the matrix
+ *          n_in: the number of input values
+ * 
+ */
+void matrix_sig_initialize(matrix *m, unsigned int n_in);
 
 #endif
