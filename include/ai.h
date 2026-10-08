@@ -70,6 +70,14 @@ typedef struct {
 } model;
 
 
+typedef struct {
+    size_t *shape;
+    size_t dim;
+    size_t size;
+    matrix **matrixs;
+} tensor;
+
+
 /*
  *
  *      Function create_dense_layer
@@ -207,5 +215,17 @@ void init_model(model *m);
  * 
  */
 void summary(model *m);
+
+
+void free_tensor(tensor *t);
+
+
+void print_tensor(tensor *t);
+
+
+tensor *array_to_tensor(array *a);
+
+
+tensor *forward_propagation(model *m, tensor *input);
 
 #endif
