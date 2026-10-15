@@ -20,8 +20,12 @@ array *create_array(size_t *shape, size_t dimension) {
 
 
 void free_array(array *a) {
-    free(a->values);
-    free(a->shape);
+    if (a == NULL)
+        return;
+    if (a->values != NULL)
+        free(a->values);
+    if (a->shape != NULL)
+        free(a->shape);
     free(a);
 }
 

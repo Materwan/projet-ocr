@@ -1,227 +1,181 @@
-#include <stdio.h>
+#include "../include/preprocessing.h"
+#include "../include/utils_array.h"
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "../include/preprocessing_utils.h"
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include <stdio.h>
+#include <stddef.h>
 
-
-
-/*Image *create_image(
-    int width,
-    int height,
-    char mnumber[2],
-    int maxcolor,
-    enum image_type image_type,
-    void *pixels
-) {
-    Image *image = malloc(sizeof(Image));
-    if (!image) return NULL;
-    image->width = width;
-    image->height = height;
-    image->mnumber[0] = mnumber[0];
-    image->mnumber[1] = mnumber[1];
-    image->maxcolor = maxcolor;
-    image->image_type = image_type;
-    if (image_type == GRAY) {
-        image->gray_pixels = (struct gray_pixel*)pixels;
-    } else if (image_type == COLOR) {
-        image->color_pixels = (struct colored_pixel*)pixels;
+Image *load_image(const char *filename)
+{
+    SDL_Surface *loaded = IMG_Load(filename);
+    if (loaded == NULL)
+    {
+        fprintf(stderr, "IMG_Load: %s\n", IMG_GetError());
+        return NULL;
     }
+    SDL_Surface *surf = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_FreeSurface(loaded);
+    if (surf == NULL)
+    {
+        fprintf(stderr, "SDL_Convert: %s\n", SDL_GetError());
+        return NULL;
+    }
+    Image *image = malloc(sizeof(Image));
+    if (image == NULL)
+    {
+        SDL_FreeSurface(surf);
+        return NULL;
+    }
+    image->height = surf->h;
+    image->width = surf->w;
+    image->filename = filename;
+    image->gray_pixels = NULL;
+    image->color_pixels = malloc(image->height * image->width * sizeof(Pixel));
+    if (image->color_pixels == NULL)
+    {
+        free(image);
+        SDL_FreeSurface(surf);
+        return NULL;
+    }
+    if (SDL_LockSurface(surf) != 0)
+    {
+        fprintf(stderr, "SDL_LockSurface: %s\n", SDL_GetError());
+        free(image->color_pixels);
+        free(image);
+        SDL_FreeSurface(surf);
+        return NULL;
+    }
+    for (size_t y = 0; y < (size_t)surf->h; y++)
+    {
+        Pixel *dst = image->color_pixels + y * (size_t)surf->w;
+        const unsigned char *src = (const unsigned char *)surf->pixels
+                                 + y * (size_t)surf->pitch;
+        for (size_t x = 0; x < (size_t)surf->w; x++)
+        {
+            Uint32 pixel_value;
+            Uint8 r, g, b, a;
+            memcpy(&pixel_value, src + x * sizeof(pixel_value),
+                sizeof(pixel_value));
+            SDL_GetRGBA(pixel_value, surf->format, &r, &g, &b, &a);
+            dst[x].r = r;
+            dst[x].g = g;
+            dst[x].b = b;
+            dst[x].a = a;
+        }
+    }
+    SDL_UnlockSurface(surf);
+    SDL_FreeSurface(surf);
     return image;
 }
 
-void free_image(Image *image) {
-    if (image->image_type == GRAY) {
-        free(image->gray_pixels);
-    } else if (image->image_type == COLOR) {
-        free(image->color_pixels);
+int image_to_gray(Image *image)
+{
+    if (image == NULL || image->color_pixels == NULL)
+        return -1;
+    size_t n = image->width * image->height;
+    if (image->gray_pixels == NULL)
+    {
+        image->gray_pixels = malloc(n * sizeof(*image->gray_pixels));
+        if (image->gray_pixels == NULL)
+            return -1;
     }
+    for (size_t i = 0; i < n; i++)
+    {
+        const Pixel *p = &image->color_pixels[i];
+        image->gray_pixels[i].gray = (unsigned int)(0.299 * p->r
+            + 0.587 * p->g + 0.114 * p->b + 0.5);
+    }
+    return 0;
+}
+
+int save_image(Image *image, const char *filename, enum image_type image_type)
+{
+    if (image == NULL || filename == NULL)
+        return -1;
+    if (image_type != COLOR && image_type != GRAY)
+        return -1;
+    if ((image_type == COLOR && image->color_pixels == NULL)
+        || (image_type == GRAY && image->gray_pixels == NULL))
+        return -1;
+    SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormat(
+        0, (int)image->width, (int)image->height, 32,
+        SDL_PIXELFORMAT_RGBA32);
+    if (surf == NULL)
+    {
+        fprintf(stderr, "SDL_CreateRGBSurface: %s\n", SDL_GetError());
+        return -1;
+    }
+    if (SDL_LockSurface(surf) != 0)
+    {
+        fprintf(stderr, "SDL_LockSurface: %s\n", SDL_GetError());
+        SDL_FreeSurface(surf);
+        return -1;
+    }
+    for (size_t y = 0; y < image->height; y++)
+    {
+        Uint32 *dst = (Uint32 *)((Uint8 *)surf->pixels + y * surf->pitch);
+        for (size_t x = 0; x < image->width; x++)
+        {
+            size_t index = y * image->width + x;
+            if (image_type == COLOR)
+            {
+                Pixel pixel = image->color_pixels[index];
+                dst[x] = SDL_MapRGBA(surf->format, pixel.r, pixel.g,
+                    pixel.b, pixel.a);
+            }
+            else
+            {
+                unsigned int gray = image->gray_pixels[index].gray;
+                dst[x] = SDL_MapRGBA(surf->format, gray, gray, gray, 255);
+            }
+        }
+    }
+    SDL_UnlockSurface(surf);
+    int ret = IMG_SavePNG(surf, filename);
+    SDL_FreeSurface(surf);
+    if (ret != 0)
+    {
+        fprintf(stderr, "IMG_SavePNG: %s\n", IMG_GetError());
+        return -1;
+    }
+    return 0;
+}
+
+void free_image(Image *image)
+{
+    if (image == NULL)
+        return;
+    if (image->color_pixels != NULL)
+        free(image->color_pixels);
+    if (image->gray_pixels != NULL)
+        free(image->gray_pixels);
     free(image);
 }
 
-
-Image *load_image(char *file_name) {
-    FILE *fp = file_name == NULL ? stdin : fopen(file_name, "r");
-
-    if (fp == NULL) {
-        perror("fopen");
-        return NULL;
-    }
-
-    char magic[3];
-    struct colored_pixel *pixels = malloc(sizeof(struct colored_pixel))
-
-    if (img == NULL) {
-        if (fp != stdin)
-            fclose(fp);
-        return NULL;
-    }
-
-    if (fscanf(fp, "%2s", magic) != 1 ||
-        magic[0] != 'P' || magic[1] != '3') {
-        fprintf(stderr, "Format PPM unsupported\n");
-        free(img);
-        if (fp != stdin)
-            fclose(fp);
-        return NULL;
-    }
-
-    if (fscanf(fp, "%d %d", &img->width, &img->height) != 2 ||
-        img->width <= 0 || img->height <= 0) {
-        fprintf(stderr, "Dimensions invalides\n");
-        free(img);
-        if (fp != stdin)
-            fclose(fp);
-        return NULL;
-    }
-
-    if (fscanf(fp, "%d", &img->maxcolor) != 1) {
-        fprintf(stderr, "Valeur maximale invalide\n");
-        free(img);
-        if (fp != stdin)
-            fclose(fp);
-        return NULL;
-    }
-
-    size_t count = (size_t)img->width * (size_t)img->height;
-    img->matrix = malloc(count * sizeof(*img->matrix));
-
-    if (img->matrix == NULL) {
-        free(img);
-        if (fp != stdin)
-            fclose(fp);
-        return NULL;
-    }
-
-    for (size_t i = 0; i < count; i++) {
-        if (fscanf(fp, "%u %u %u",
-                   &img->matrix[i].r,
-                   &img->matrix[i].g,
-                   &img->matrix[i].b) != 3) {
-            fprintf(stderr, "Pixel invalide à l'indice %zu\n", i);
-            free(img->matrix);
-            free(img);
-            if (fp != stdin)
-                fclose(fp);
-            return NULL;
-        }
-    }
-
-    if (fp != stdin)
-        fclose(fp);
-
-    return img;
-
-
-}
-
-
-struct colored_image *read_image(char *file_name) {
-    unsigned char magic[SIZE];
-    FILE *file = fopen(file_name, "rb");
-
-    if (!file || fread(magic, 1, SIZE, file) != SIZE) {
-        fprintf(stderr, "Failure to read file magic.\n");
-        return 1;
-    }
-
-    Decimal
-    for (size_t i = 0; i < SIZE; i++)
-        printf("%d ", magic[i]);
-    printf("\n");
-
-    Hexadecimal
-    for (size_t i = 0; i < SIZE; i++)
-        printf("%02X ", magic[i]);
-    printf("\n");
-
-    fclose(file);
-}
-
-struct gray_image *to_gray(struct colored_image *colored_image) {
-    struct gray_image *res = malloc(sizeof(struct gray_image));
-    unsigned int r;
-    unsigned int g;
-    unsigned int b;
-
-    res->width = colored_image->width;
-    res->height = colored_image->height;
-    res->mnumber[0] = 'P';
-    res->mnumber[1] = '5';
-    res->maxcolor = colored_image->maxcolor;
-    res->matrix = malloc(res->width * res->height * sizeof(struct gray_pixel));
-
-    for (int i = 0; i < colored_image->width * colored_image->height; i++) {
-        r = colored_image->matrix[i].r;
-        g = colored_image->matrix[i].g;
-        b = colored_image->matrix[i].b;
-
-        struct gray_pixel gray_pixel;
-        gray_pixel.gray = (299 * r + 587 * g + 114 * b) / 1000;
-
-        res->matrix[i] = gray_pixel;
-    }
-
-    return res;
-    
-}
-
-int write_gray_image(const struct gray_image *img, const char *file_name)
+array *gray_image_to_array(Image *image)
 {
-    if (img == NULL || file_name == NULL)
-        return -1;
-
-    FILE *fp = fopen(file_name, "w");
-    if (fp == NULL) {
-        perror("fopen");
-        return -1;
+    if (image == NULL || image->gray_pixels == NULL)
+        return NULL;
+    size_t *shape = malloc(3 * sizeof(*shape));
+    if (shape == NULL)
+    {
+        return NULL;
     }
-
-    fprintf(fp, "P5\n");
-    fprintf(fp, "%d %d\n", img->width, img->height);
-    fprintf(fp, "%d\n", img->maxcolor);
-
-    for (int i = 0; i < img->height; i++) {
-        for (int j = 0; j < img->width; j++) {
-            fprintf(fp, "%u ", img->matrix[i * img->width + j].gray);
-        }
-        fprintf(fp, "\n");
+    shape[0] = image->height;
+    shape[1] = image->width;
+    shape[2] = 1;
+    array *res = create_array(shape, 3);
+    if (res == NULL)
+    {
+        free(shape);
+        return NULL;
     }
-
-    fclose(fp);
-    return 0;
-}
-*/
-int main(void) {
-    SDL_Surface *image = IMG_Load("test.png");
-    if (image == NULL) {
-        fprintf(stderr, "Erreur de chargement : %s\n", IMG_GetError());
-        // gérer l'erreur
+    size_t n = image->width * image->height;
+    for (size_t i = 0; i < n; i++){
+        res->values[i] = (double)image->gray_pixels[i].gray;
     }
-    printf("%d", image->pixels);
-
-    return 0;
-    /*struct colored_image *colored_image = read_image("image.ppm");
-    struct gray_image *gray_image = to_gray(colored_image);
-
-    for (int i = 0; i < colored_image->height; i++) {
-        for (int j = 0; j < colored_image->width; j++) {
-            printf("(%d, %d, %d) ", colored_image->matrix[i * colored_image->width + j].r,
-                colored_image->matrix[i * colored_image->width + j].g,
-                colored_image->matrix[i * colored_image->width + j].b);
-        }
-        printf("\n");
-    }
-
-    write_gray_image(gray_image, "gray_image.pgm");
-
-    free(colored_image);
-    free(colored_image->matrix);
-    free(gray_image);
-    free(gray_image->matrix);
-
-    return 0;*/
+    return res;
 }

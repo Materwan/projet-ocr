@@ -10,10 +10,6 @@ solver
 *.o
 *.obj
 *.out
-<<<<<<< HEAD
-*.png
-*.jpg
-=======
 
 ## ignore editor and build metadata files
 .vscode
@@ -21,4 +17,3 @@ solver
 
 ## ignore test files
 *.bin
->>>>>>> origin/main
