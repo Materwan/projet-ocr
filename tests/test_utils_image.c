@@ -1,4 +1,4 @@
-#include "../include/utils_image.h"
+#include "../include/preprocessing.h"
 
 int main(void)
 {
@@ -7,14 +7,16 @@ int main(void)
         return 1;
 
     image_to_gray(image);
-    if (save_image(image, "tests/bin/gris.png") != 0)
+    if (save_image(image, "tests/bin/gris.png", GRAY) != 0)
     {
-        free(image->pixels);
+        free(image->gray_pixels);
+        free(image->color_pixels);
         free(image);
         return 1;
     }
 
-    free(image->pixels);
+    free(image->gray_pixels);
+    free(image->color_pixels);
     free(image);
     return 0;
 }
