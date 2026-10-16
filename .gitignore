@@ -17,3 +17,6 @@ solver
 
 ## ignore test files
 *.bin
+
+## ignore image in png
+*.png
