@@ -1,60 +1,124 @@
+#include <err.h>
+#include <stdlib.h>
 #include <SDL2/SDL.h>
-#include <stdio.h>
+#include "../include/interface.h"
+#include "../include/utils_interface.h"
 
-int interface(void){ 		
-	 //		SDL_Init() initializes the requested subsystems.
-	 // 	SDL_INIT_VIDEO -> initialize only the video subsystem
-	 // 	returns 0 on success 
-	if(SDL_Init(SDL_INIT_VIDEO) != 0){
-		 // 	SDL_GetError() returns a string describing the last SDL error
-		fprintf(stderr, "Erreur SDL_Init: %s\n", SDL_GetError());
-        	return 1;
-	}		
-	 //	SDL_CreateWindow(title, pos_x, pos_y, width, height, flags)
-	SDL_Window *window = SDL_CreateWindow("OCR Word Search Solver",
-			SDL_WINDOWPOS_CENTERED,
-			SDL_WINDOWPOS_CENTERED,
-			800,
-			600,
-			SDL_WINDOW_SHOWN |		//window is visible as soon as it's created
-			SDL_WINDOW_RESIZABLE);	// user can resize the window
-	if(window == NULL){
-		fprintf(stderr, "Erreur SDL_CreateWindow: %s\n", SDL_GetError());
-		SDL_Quit();
-		return 1;
-	}
-	 //		SDL_CreateRenderer(window, driver_index, flags)
-	 //		driver_index = -1 -> let SDL automatically choose the first
-	 //		available (GPU) driver 
-	SDL_Renderer *renderer = SDL_CreateRenderer(window,-1,
-			SDL_RENDERER_ACCELERATED |	// use the GPU if available
-			SDL_RENDERER_PRESENTVSYNC);	// sync display to the refresh rate
-	if(renderer == NULL){
-		fprintf(stderr, "Erreur SDL_CreateRenderer: %s\n",
-				SDL_GetError());SDL_DestroyWindow(window);
-		SDL_Quit();
-		return 1;
-	}
-	int running = 1;
-	while(running){		// loop indefinitely while "running" equals 1
-		SDL_Event event;
-		while(SDL_PollEvent(&event)){	
-	// removes an event from the queue and stores it in "event"; 
-	// returns 1 if there was an event, 0 if the queue is empty
-			if(event.type == SDL_QUIT){
-				running = 0;
-			}
-			if(event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE){
-				running = 0;
-			}
-		}
-		SDL_SetRenderDrawColor(renderer, 30, 30, 46, 255);
-		SDL_RenderClear(renderer);
-		SDL_RenderPresent(renderer);
-	}
-	SDL_DestroyRenderer(renderer);
-	SDL_DestroyWindow(window);
-	SDL_Quit();
-	return 0;
+/*
+ *
+ *      Function interface
+ *
+ *      Description: Open the window and display the 2 screens
+ *          screen 0: menu   (Exemple, Parcourir, Ouvrir, Quit)
+ *          screen 1: solver (Resoudre, Retour, Quit)
+ *          All SDL resources are freed before the function returns
+ *          (or before exiting on an initialization error).
+ *
+ *      Arguments:
+ *          None
+ *
+ *      Return:
+ *          None
+ *
+ */
+
+void interface(void)
+{
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+        errx(EXIT_FAILURE, "SDL_Init: %s", SDL_GetError());
+
+    SDL_Window *window = SDL_CreateWindow("OCR Word Search Solver",
+            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, 0);
+    if (window == NULL)
+    {
+        // Copy the message before SDL_Quit() invalidates it
+        char msg[256];
+        SDL_snprintf(msg, sizeof(msg), "%s", SDL_GetError());
+        SDL_Quit();
+        errx(EXIT_FAILURE, "SDL_CreateWindow: %s", msg);
+    }
+
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
+            SDL_RENDERER_ACCELERATED);
+    if (renderer == NULL)
+    {
+        char msg[256];
+        SDL_snprintf(msg, sizeof(msg), "%s", SDL_GetError());
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        errx(EXIT_FAILURE, "SDL_CreateRenderer: %s", msg);
+    }
+
+    // Image area (shared by the 2 screens)
+    SDL_Rect image_area = { .x = 40, .y = 60, .w = 400, .h = 400 };
+
+    // Buttons of screen 0 (menu)
+    struct button exemple   = { { 480,  60, 260, 60 }, "EXEMPLE" };
+    struct button parcourir = { { 480, 150, 260, 60 }, "PARCOURIR" };
+    struct button ouvrir    = { { 480, 240, 260, 60 }, "OUVRIR" };
+    struct button quit      = { { 620, 500, 120, 60 }, "QUIT" };
+
+    // Buttons of screen 1 (solver)
+    struct button resoudre  = { { 480, 100, 260, 100 }, "RESOUDRE" };
+    struct button retour    = { { 480, 480, 130,  60 }, "RETOUR" };
+
+    int screen = 0;     // current screen: 0 = menu, 1 = solver
+    int running = 1;    // main loop stops when it becomes 0
+    SDL_Event event;
+
+    while (running)
+    {
+        // Events
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
+                running = 0;
+
+            if (event.type == SDL_KEYDOWN
+                && event.key.keysym.sym == SDLK_ESCAPE)
+                running = 0;
+
+            if (event.type == SDL_MOUSEBUTTONDOWN)
+            {
+                int x = event.button.x;
+                int y = event.button.y;
+
+                // Quit is at the same place on both screens
+                if (is_inside(&quit.rect, x, y))
+                    running = 0;
+                else if (screen == 0 && is_inside(&ouvrir.rect, x, y))
+                    screen = 1;     // does not open anything for now
+                else if (screen == 1 && is_inside(&retour.rect, x, y))
+                    screen = 0;
+            }
+        }
+
+        // Drawing: background first, then the current screen
+        SDL_SetRenderDrawColor(renderer, 30, 30, 46, 255);
+        SDL_RenderClear(renderer);
+
+        if (screen == 0)
+        {
+            draw_image_area(renderer, &image_area, "APERCU DE L'IMAGE");
+            draw_button(renderer, &exemple);
+            draw_button(renderer, &parcourir);
+            draw_button(renderer, &ouvrir);
+            draw_button(renderer, &quit);
+        }
+        else
+        {
+            draw_image_area(renderer, &image_area, "IMAGE");
+            draw_button(renderer, &resoudre);
+            draw_button(renderer, &retour);
+            draw_button(renderer, &quit);
+        }
+
+        SDL_RenderPresent(renderer);
+        SDL_Delay(16);  // ~60 frames per second
+    }
+
+    // Free all SDL resources (reverse order of creation)
+    SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 }
-
