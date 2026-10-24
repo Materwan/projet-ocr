@@ -15,6 +15,21 @@ typedef struct {
         Coordinates coordinates;
 } Search_result;
 
-Search_result search_word(char **grid, int grid_size, char *word);
+/*
+ *
+ *      Function search_word
+ *
+ *      Description: Search for a word in the grid
+ *
+ *      Arguments:
+ *          grid: Pointer to the grid
+ *          row_count: Number of rows in the grid
+ *          word: The word to search for
+ *
+ *      Return:
+ *         Search_result: The result of the search
+ *
+ */
+Search_result search_word(char **grid, size_t row_count, char *word);
 
 #endif // SEARCH_WORD_H
