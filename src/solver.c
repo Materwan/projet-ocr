@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../include/search_word.h"
 
 /*
  *
@@ -109,11 +110,21 @@ int main(int argc, char **argv)
         grid[grid_size] = NULL;
         grid_size++;
     }
-    for (size_t i = 0; i < grid_size - 1; i++)
-    {
-        printf("'%s'\n", grid[i]);
-    }
+    // for (size_t i = 0; i < grid_size - 1; i++)
+    // {
+    //     printf("'%s'\n", grid[i]);
+    // }
     // Call of the search_word function
+    Search_result res = search_word(grid, grid_size, argv[2]);
+    if (res.status == STATUS_NOT_FOUND || res.status == STATUS_ERROR)
+    {
+        printf("Not found\n");
+    }
+    else
+    {
+        printf("(%d,%d)", res.coordinates.x_0, res.coordinates.y_0);
+		printf("(%d,%d)\n", res.coordinates.x_1, res.coordinates.y_1);
+    }
     free_grid(grid, grid_size - 1);
     free(line);
     fclose(file);
