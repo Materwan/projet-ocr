@@ -70,13 +70,11 @@ int main(int argc, char **argv)
     while ((line_len = getline(&line, &len, file)) != -1)
     {
         if (line_len > 0 && line[line_len - 1] == '\n')
-        {
-            line[line_len - 1] = '\0';
-        }
+            line[--line_len] = '\0';
+        if (line_len > 0 && line[line_len - 1] == '\r')
+            line[--line_len] = '\0';
         if (strlen(line) == 0)
-        {
             continue;
-        }
         char **temp = realloc(grid, (row_count + 1) * sizeof(char *));
         if (temp == NULL)
         {
