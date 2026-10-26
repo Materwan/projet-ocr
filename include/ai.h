@@ -7,75 +7,33 @@
 
 #include <string.h>
 
-typedef enum {
-    DENSE,
-    CONV2D,
-    MAXPOOL2D
-} layer_type;
-
-
-typedef enum {
-    ReLu,
-    SIG,
-    TANH,
-    NONE
-} activation_function;
-
 
 typedef struct {
+
     matrix *weights;
     matrix *bias;
 
-    size_t units;       // Number of neurones
-} dense_layer;
+    size_t units;
 
-typedef struct {
-    array *kernels;
-    matrix *bias;
+    matrix *last_in;
+    matrix *last_act;
 
-    size_t stride;      // The space between each calcul
-    size_t padding;     // The padding policy
-    size_t k_size;      // The width, height kernel
-    size_t filter;      // Number of filters
-} conv2d_layer;
-
-typedef struct {
-    size_t poll_size;   // The width, height of the pooling
-    size_t stride;      // The space between each calcul
-} maxpool2d_layer;
-
-typedef struct {
-    layer_type type;
-    activation_function activation;
-
-    union {
-        dense_layer dense;
-        conv2d_layer conv;
-        maxpool2d_layer maxpool;
-    } data;
-
-    size_t *input_shape;    // Shape
-    size_t input_dim;       // Nb dimensions
-    size_t *output_shape;   // Shape
-    size_t output_dim;      // Nb dimensions
+    size_t input_width;
+    size_t input_height;
+    size_t output_width;
+    size_t output_height;
 } layer;
 
 typedef struct {
-    size_t *input_shape;    // Shape
-    size_t input_dim;       // Nb dimensions
+    size_t input_width;
+    size_t input_height;
+
     layer **layers;
     size_t nb_layers;
-    size_t *output_shape;   // Shape
-    size_t output_dim;      // Nb dimensions
+    
+    size_t output_width;
+    size_t output_height;
 } model;
-
-
-typedef struct {
-    size_t *shape;
-    size_t dim;
-    size_t size;
-    matrix **matrixs;
-} tensor;
 
 
 /*
@@ -86,57 +44,14 @@ typedef struct {
  * 
  *      Arguments:
  *          units: the number of neurones
- *          act: the activation function
  * 
  *      Return:
  *          layer: if success
  *          NULL: if fail
  * 
  */
-layer* create_dense_layer(size_t units, activation_function act);
+layer* create_dense_layer(size_t units);
 
-/*
- *
- *      Function create_conv2d_layer
- *
- *      Description: Create a non initialized convolution layer
- * 
- *      Arguments:
- *          filter: the number of filters
- *          k_size: the size of the kernel
- *          stride: the space between each calcul
- *          padding: the padding state
- *          act: the activation function
- * 
- *      Return:
- *          layer: if success
- *          NULL: if fail
- * 
- */
-layer* create_conv2d_layer(
-    size_t filter,
-    size_t k_size,
-    size_t stride,
-    size_t padding,
-    activation_function act
-);
-
-/*
- *
- *      Function create_maxpool_layer
- *
- *      Description: Create a maxpooling layer
- * 
- *      Arguments:
- *          pool_size: the size of the pooling
- *          stride: the space between each calcul
- * 
- *      Return:
- *          layer: if success
- *          NULL: if fail
- * 
- */
-layer* create_maxpool_layer(size_t pool_size, size_t stride);
 
 /*
  *
@@ -153,7 +68,7 @@ layer* create_maxpool_layer(size_t pool_size, size_t stride);
  *          NULL: if fail
  * 
  */
-model *create_model(size_t *input_shape, size_t input_dim);
+model *create_model(size_t input_width, size_t input_height);
 
 /*
  *
@@ -217,15 +132,13 @@ void init_model(model *m);
 void summary(model *m);
 
 
-void free_tensor(tensor *t);
+matrix *forward_propagation(model *m, matrix *input);
 
-
-void print_tensor(tensor *t);
-
-
-tensor *array_to_tensor(array *a);
-
-
-tensor *forward_propagation(model *m, tensor *input);
+/*
+ * On success, returns one allocated weight and bias gradient per layer.
+ * The caller must pass NULL-initialized outputs and free each matrix and
+ * both arrays.
+ */
+int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db);
 
 #endif

@@ -118,7 +118,7 @@ matrix *matrix_mul_scal(matrix *m1, double scalar) {
 
     for (size_t y = 0; y < res->height; y++) {
         for (size_t x = 0; x < res->width; x++) {
-            *get_matrix_elt(res, x, y) *= scalar;
+            *get_matrix_elt(res, x, y) = *get_matrix_elt(m1, x, y) * scalar;
         }
     }
 
@@ -209,4 +209,30 @@ void matrix_sig_initialize(matrix *m, unsigned int n_in) {
             *get_matrix_elt(m, x, y) = random_weight_sig(n_in);
         }
     }
+}
+
+
+matrix *copy_matrix(matrix *m) {
+    matrix *res = create_matrix(m->width, m->height);
+
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(res, x, y) = *get_matrix_elt(m, x, y);
+        }
+    }
+
+    return res;
+}
+
+
+matrix *transpose(matrix *m) {
+    matrix *res = create_matrix(m->height, m->width);
+
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(res, y, x) = *get_matrix_elt(m, x, y);
+        }
+    }
+
+    return res;
 }

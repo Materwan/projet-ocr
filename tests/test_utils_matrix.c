@@ -35,6 +35,28 @@ int test_matrix_mul() {
     return res;
 }
 
+int test_matrix_mul_scal() {
+    printf("Test matrix scalar mul :\n");
+
+    matrix *mat = arange_matrix(3, 2);
+    matrix *expected = create_matrix(3, 2);
+    for (size_t i = 0; i < 6; i++) {
+        expected->values[i] = mat->values[i] * 2.0;
+    }
+
+    matrix *result = matrix_mul_scal(mat, 2.0);
+    int res = matrix_compare(result, expected);
+    if (res == 0) printf("Test passed\n");
+    else printf("Test failed\n");
+
+    free_matrix(mat);
+    free_matrix(expected);
+    free_matrix(result);
+
+    printf("\n");
+    return res;
+}
+
 int test_matrix_add() {
     printf("Test matrix add :\n");
     float ls[9] = { 2, 2, 3, 4, 6, 6, 7, 8, 10 };
@@ -79,6 +101,7 @@ int main(void) {
 
     test_matrix_add();
     test_matrix_mul();
+    test_matrix_mul_scal();
 
     matrix *m = arange_matrix(5, 5);
     print_matrix(m);

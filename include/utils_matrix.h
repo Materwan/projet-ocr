@@ -250,4 +250,34 @@ void matrix_ReLu_initialize(matrix *m, unsigned int n_in);
  */
 void matrix_sig_initialize(matrix *m, unsigned int n_in);
 
+/*
+ *
+ *      Function copy_matrix
+ *
+ *      Description: Create a deep copy of a matrix.
+ * 
+ *      Arguments:
+ *          m: the matrix to copy
+ * 
+ *      Return:
+ *          matrix
+ * 
+ */
+matrix *copy_matrix(matrix *m);
+
+/*
+ *
+ *      Function transpose
+ *
+ *      Description: Create the transpose of a matrix.
+ * 
+ *      Arguments:
+ *          m: the matrix to make the transpose
+ * 
+ *      Return:
+ *          matrix
+ * 
+ */
+matrix *transpose(matrix *m);
+
 #endif

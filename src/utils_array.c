@@ -45,7 +45,6 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
     printf("[");
     for (size_t i = 0; i < dim; i++) {
 
-        // Troncature : on affiche les premiers, puis "...", puis les derniers
         if (truncate && i == MAX_DIMENSION_PRINT / 2) {
             printf(is_last_dim ? " ... , " : " ...,\n");
             if (!is_last_dim) {
@@ -94,7 +93,9 @@ void print_array(array *a) {
 }
 
 
-static void array_mul_scal_rec(array *a, array *res, size_t *pos, size_t depth, double scalar) {
+static void array_mul_scal_rec(
+    array *a, array *res, size_t *pos, size_t depth, double scalar
+) {
     size_t dim = a->shape[depth];
     int is_last_dim = (depth == a->dimension - 1);
 
@@ -124,7 +125,9 @@ array *array_mul_scal(array *a, double scalar) {
 }
 
 
-static void array_fill_rec(array *res, size_t *pos, size_t depth, double value) {
+static void array_fill_rec(
+    array *res, size_t *pos, size_t depth, double value
+) {
     size_t dim = res->shape[depth];
     int is_last_dim = (depth == res->dimension - 1);
 
