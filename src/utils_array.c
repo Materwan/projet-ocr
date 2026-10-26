@@ -33,7 +33,7 @@ void free_array(array *a) {
 double *get_array_elt(array *a, size_t *pos) {
     size_t size = a->size;
     double *arr = a->values;
-    for (size_t i = 0;i<a->dimention;i++)
+    for (size_t i = 0;i<a->dimension;i++)
         if (pos[i]>= a->shape[i]) return 0;
     for (size_t d = 0; d < a->dimension; d++) {
         size /= a->shape[d];

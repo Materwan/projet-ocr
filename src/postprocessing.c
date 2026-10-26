@@ -15,8 +15,8 @@ double filter(array* image, array* kernel, size_t x, size_t y)
         {
             pos[1] = ybis+y;
             poskern[1]  = ybis;
-            value = *get_array_elt(image, size_t *pos);
-            solution +=  value*(*get_array_elt(kernel, size_t *poskenr));
+            value = *get_array_elt(image,pos);
+            solution +=  value*(*get_array_elt(kernel,poskern));
         }
     }
     free(poskern);
@@ -32,20 +32,27 @@ array* convolution(array* image,array* kernel, size_t strip)
                     -kernel->shape[0]-1)/strip+1);
     size_t new_hei = floor((image->shape[1]+2*(image->shape[1]-1)
                     -kernel->shape[1]-1)/strip+1);
-    size_t shape = malloc(sizeof(size_t)*2);
+    size_t *shape = malloc(sizeof(size_t)*2);
     shape[0] = new_wid;
     shape[1] = new_hei;
     array* new_array = create_array(shape,2);
     if (!new_array)
         return NULL;
+    size_t *pos = malloc(2*sizeof(size_t));
     size_t index = 0;
+    size_t indey = 0;
     for (size_t x = 0;x<image->shape[0];x+=strip)
     {
+        pos[0] = index;
+        indey = 0;
         for (size_t y = 0;y<image->shape[1];y+=strip)
         {
-            new_array->value[index] = filter(image,kernel,x,y);
-            index++;
+            pos[1] = indey;
+            *get_array_elt(new_array,pos) = filter(image,kernel,x,y);
+            indey++;
         }
+        index++;
     }
+    free(pos);
     return new_array;
 }

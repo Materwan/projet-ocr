@@ -6,14 +6,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "utils_matrix.h"
 #include "utils_array.h"
 
 /*
  *
  *      Function filter
  *
- *      Description: calculate the sum of matrix_image(i,j)*matrix_kernel(i,j)
+ *      Description: calculate the sum of array_image(i,j)*array_kernel(i,j)
  * 
  *      Arguments:
  *          struct array* image: a image
@@ -22,12 +21,12 @@
  *          size_t y: a vertical position of a pixel
  *          
  *      Return:
- *          double: the sum of matrix_image(i,j)*matrix_kernel(i,j) with (x,y) 
+ *          double: the sum of array_image(i,j)*array_kernel(i,j) with (x,y) 
  *               the position of the pixel in the left corner of the kernel
  * 
  */
 
-double filter(struct array* image, struct array* kernel, size_t x, size_t y);
+double filter(array* image,array* kernel, size_t x, size_t y);
 
 /*
  *
