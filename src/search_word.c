@@ -3,21 +3,6 @@
 #include <string.h>
 #include <ctype.h>
 
-static bool has_uneven_rows(char **grid, size_t row_count)
-{
-    for (size_t i = 1; i < row_count; i++)
-    {
-        if (strlen(grid[i]) != strlen(grid[0]))
-            return true;
-    }
-    return false;
-}
-
-static char to_upper(char c)
-{
-    return (char) toupper((unsigned char) c);
-}
-
 typedef struct {
     int dx;
     int dy;
@@ -30,6 +15,23 @@ static const Direction directions[] = {
 };
 
 #define DIRECTION_COUNT (sizeof(directions) / sizeof(directions[0]))
+
+// Returns true if any row has a different length than the first one
+static bool has_uneven_rows(char **grid, size_t row_count)
+{
+    for (size_t i = 1; i < row_count; i++)
+    {
+        if (strlen(grid[i]) != strlen(grid[0]))
+            return true;
+    }
+    return false;
+}
+
+// Returns the uppercase version of c
+static char to_upper(char c)
+{
+    return (char) toupper((unsigned char) c);
+}
 
 Search_result search_word(char **grid, size_t row_count, char *word)
 {
@@ -50,6 +52,7 @@ Search_result search_word(char **grid, size_t row_count, char *word)
                 for (size_t z = 0; z < DIRECTION_COUNT; z++)
                 {
                     size_t word_pos = 1;
+                    // Current position while walking in direction z
                     long ii = i;
                     long jj = j;
                     while (word_pos < word_len)
