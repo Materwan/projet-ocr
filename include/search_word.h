@@ -11,7 +11,8 @@ typedef struct {
 
 typedef struct {
         Status status;
-        char *method;
+        // error_message is NULL unless status is STATUS_ERROR
+        const char *error_message;
         Coordinates coordinates;
 } Search_result;
 

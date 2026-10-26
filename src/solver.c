@@ -42,6 +42,7 @@ void free_grid(char **grid, size_t row_count)
  *          2: missing argument(s)
  *          3: file is empty
  *          4: file does not exist
+ *          5: invalid grid or word
  *          9: memory allocation failed
  *
  */
@@ -110,7 +111,13 @@ int main(int argc, char **argv)
     }
     // Call of the search_word function
     Search_result res = search_word(grid, row_count, argv[2]);
-    if (res.status == STATUS_NOT_FOUND || res.status == STATUS_ERROR)
+    if (res.status == STATUS_ERROR)
+    {
+        printf("error: %s\n", res.error_message);
+        free_grid(grid, row_count);
+        return 5;
+    }
+    if (res.status == STATUS_NOT_FOUND)
     {
         printf("Not found\n");
         free_grid(grid, row_count);

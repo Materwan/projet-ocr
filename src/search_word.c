@@ -33,8 +33,8 @@ static const Direction directions[] = {
 
 Search_result search_word(char **grid, size_t row_count, char *word)
 {
-    if (grid == NULL || row_count == 0 || word == NULL)
-        return (Search_result){STATUS_ERROR, "error", {0, 0, 0, 0}};
+    if (grid == NULL || row_count == 0 || word == NULL || strlen(word) == 0)
+        return (Search_result){STATUS_ERROR, "invalid_arguments", {0, 0, 0, 0}};
     if (has_uneven_rows(grid, row_count))
         return (Search_result){STATUS_ERROR, "uneven_rows", {0, 0, 0, 0}};
     size_t column_count = strlen(grid[0]);
@@ -63,11 +63,11 @@ Search_result search_word(char **grid, size_t row_count, char *word)
                         word_pos++;
                     }
                     if (word_pos == word_len)
-                        return (Search_result){STATUS_FOUND, "search_word",
+                        return (Search_result){STATUS_FOUND, NULL,
                             {j, i, jj, ii}};
                 }
             }
         }
     }
-    return (Search_result){STATUS_NOT_FOUND, "search_word", {0, 0, 0, 0}};
+    return (Search_result){STATUS_NOT_FOUND, NULL, {0, 0, 0, 0}};
 }
