@@ -2,14 +2,12 @@
 
 NAME_ALL = main
 NAME_SOLVER = solver
-DEPS_ALL = src/main.c
 
 CC = gcc
 CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
 SDLFLAGS = -lSDL2
 
-all: $(DEPS_ALL)
-	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
+all: $(NAME_ALL) $(NAME_SOLVER)
 
 interface: src/interface.c
 	$(CC) $(CFLAGS) $(SDLFLAGS) $^ -o interface
