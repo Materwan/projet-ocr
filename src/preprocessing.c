@@ -159,15 +159,14 @@ array *gray_image_to_array(Image *image)
 {
     if (image == NULL || image->gray_pixels == NULL)
         return NULL;
-    size_t *shape = malloc(3 * sizeof(*shape));
+    size_t *shape = malloc(2 * sizeof(*shape));
     if (shape == NULL)
     {
         return NULL;
     }
     shape[0] = image->height;
     shape[1] = image->width;
-    shape[2] = 1;
-    array *res = create_array(shape, 3);
+    array *res = create_array(shape, 2);
     if (res == NULL)
     {
         free(shape);

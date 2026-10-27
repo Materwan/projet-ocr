@@ -63,8 +63,9 @@ int main(void) {
 
     free_array(gray_array);
     free_array(kernel_horizontal);
-    free_array(kernel_horizontal);
+    free_array(kernel_vertical);
     free_array(convolution_horizontal);
-    free_array(convolution_horizontal);
+    free_array(convolution_vertical);
     free(pos);
+    return 0;
 }
