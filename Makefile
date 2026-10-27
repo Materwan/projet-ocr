@@ -9,7 +9,7 @@ BUILD    	:= build
 BIN 		:= bin
 
 CPPFLAGS 	:= -I$(INC_DIR)
-CFLAGS   	:= -Wall -Wextra -Werror -std=gnu17 -g -MMD -MP
+CFLAGS   	:= -Wall -Wextra -Werror -fsanitize=address -std=gnu17 -g -MMD -MP
 LDLIBS   	:= -lSDL2 -lm
 
 # common library, except main.c
