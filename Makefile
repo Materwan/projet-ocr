@@ -4,7 +4,10 @@ NAME_ALL = main
 DEPS_ALL = src/main.c
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
+CFLAGS = -Wall -Wextra -Werror -g
+ifneq ($(OS),Windows_NT)
+CFLAGS += -fsanitize=address
+endif
 
 all: $(DEPS_ALL)
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
@@ -27,7 +30,7 @@ test_utils_matrix: tests/test_utils_matrix.c src/utils_matrix.c src/utils_random
 	$(CC) $(CFLAGS) $^ -o $@.bin -lm
 	./$@.bin
 
-test_ai: tests/test_ai.c src/ai.c src/utils_matrix.c src/utils_array.c src/utils_random.c
+test_ai: tests/test_ai.c src/ai.c src/loss.c src/utils_matrix.c src/utils_array.c src/utils_random.c
 	$(CC) $(CFLAGS) $^ -o $@.bin -lm
 	./$@.bin
 

@@ -8,14 +8,29 @@
 #include <string.h>
 
 
+typedef enum {
+    RELU,
+    SIG,
+    NONE
+} activation_function;
+
+
+typedef enum {
+    LOSS_MSE,
+    LOSS_BCE
+} loss_function;
+
+
 typedef struct {
 
     matrix *weights;
     matrix *bias;
 
     size_t units;
+    activation_function act;
 
     matrix *last_in;
+    matrix *last_z;
     matrix *last_act;
 
     size_t input_width;
@@ -30,6 +45,7 @@ typedef struct {
 
     layer **layers;
     size_t nb_layers;
+    loss_function loss;
     
     size_t output_width;
     size_t output_height;
@@ -50,7 +66,7 @@ typedef struct {
  *          NULL: if fail
  * 
  */
-layer* create_dense_layer(size_t units);
+layer* create_dense_layer(size_t units, activation_function activation);
 
 
 /*
@@ -68,7 +84,7 @@ layer* create_dense_layer(size_t units);
  *          NULL: if fail
  * 
  */
-model *create_model(size_t input_width, size_t input_height);
+model *create_model(size_t input_width, size_t input_height, loss_function loss);
 
 /*
  *
@@ -140,5 +156,24 @@ matrix *forward_propagation(model *m, matrix *input);
  * both arrays.
  */
 int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db);
+
+
+void update(model *m, matrix **dW, matrix **db, double learning_rate);
+
+
+double activation_derivative(activation_function act, double z);
+
+/*
+ * Loss courante du modèle (dernier forward obligatoire) :
+ * MSE = moyenne des carrés, BCE = log loss binaire.
+ * Renvoie -1.0 si les formes ne correspondent pas.
+ */
+double compute_loss(model *m, matrix *y_true);
+
+/*
+ * Remplit dZ (déjà alloué, forme du dernier last_act) avec
+ * dL/dz de la couche de sortie, par échantillon. Formes déjà validées.
+ */
+void loss_derivative(model *m, matrix *y_true, matrix *dZ);
 
 #endif

@@ -79,7 +79,7 @@ void print_array(array *a) {
 
     printf("Shape : (");
     for (size_t i = 0; i < a->dimension; i++) {
-        printf("%zu%s", a->shape[i], (i + 1 < a->dimension) ? ", " : "");
+        printf("%lu%s", (unsigned long)a->shape[i], (i + 1 < a->dimension) ? ", " : "");
     }
     printf(")\n");
 
