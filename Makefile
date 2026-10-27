@@ -1,70 +1,44 @@
-# Makefile
-NAME     	:= ocr
-CC       	:= gcc
+CC       := gcc
+CPPFLAGS := -Iinclude
+CFLAGS   := -Wall -Wextra -Werror -g -fsanitize=address -MMD -MP
+LDLIBS   := -lSDL2 -lm
 
-SRC_DIR  	:= src
-INC_DIR  	:= include
-TEST_DIR 	:= tests
-BUILD    	:= build
-BIN 		:= bin
-
-CPPFLAGS 	:= -I$(INC_DIR)
-CFLAGS   	:= -Wall -Wextra -Werror -fsanitize=address -std=gnu17 -g -MMD -MP
-LDLIBS   	:= -lSDL2 -lm
+SRC_DIR  := src
+TEST_DIR := tests
+BUILD    := build
+BIN      := bin
 
 # common library, except main.c
-LIB_SRCS := search_word array matrix random
-LIB_OBJS := $(addprefix $(BUILD)/,$(addsuffix .o,$(LIB_SRCS)))
-OBJS     := $(LIB_OBJS) $(BUILD)/main.o
-DEPS     := $(OBJS:.o=.d)
+LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
+TESTS := $(addprefix $(BIN)/test_,array matrix random search_word)
 
-RETURN_ocr     		:= $(OBJS)
-RETURN_solver   	:= $(BUILD)/solver.o $(BUILD)/search_word.o
-RETURN_interface	:= $(BUILD)/interface.o
+all: $(BIN)/ocr $(BIN)/solver $(BIN)/interface
 
-RETURN_BINS 		:= $(addprefix $(BIN)/,ocr solver interface)
-
-# deps for test files (TEST_DEPS_<file name> := <dep 1> except principal file)
-TEST_DEPS_array 		:= 
-TEST_DEPS_matrix 		:= 
-TEST_DEPS_random 		:= 
-TEST_DEPS_search_word 	:= 
-
-TESTS := $(patsubst $(TEST_DIR)/%.c,$(BUILD)/%,$(wildcard $(TEST_DIR)/test_*.c))
-
-all: $(RETURN_BINS)
-
-$(BIN)/ocr: $(RETURN_ocr) | $(BIN)
+$(BIN)/ocr: $(BUILD)/main.o $(LIB) | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BIN)/solver: $(RETURN_solver) | $(BIN)
+# solver only needs search_word, interface only needs its own object
+$(BIN)/solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BIN)/interface: $(RETURN_interface) | $(BIN)
+$(BIN)/%: $(BUILD)/%.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BIN):
-	mkdir -p $@
-
-$(NAME): $(OBJS)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+# each test = test_<x>.c linked with <x>.o
+$(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 $(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-# each test link to test_<x>.c with build/<x>.o
-$(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o \
-                 $(addprefix $(BUILD)/,$(TEST_DEPS_$*)) | $(BUILD)
-	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -o $@ $(LDLIBS)
+test: $(TESTS)
+	for t in $(TESTS); do ./$$t || exit 1; done
 
-$(BUILD):
+$(BUILD) $(BIN):
 	mkdir -p $@
 
-test: $(TESTS)
-	@set -e; for t in $(TESTS); do echo "--- $$t"; ./$$t; done
-
 clean:
-	$(RM) -r $(BUILD) $(BIN) $(NAME)
+	rm -rf $(BUILD) $(BIN)
 
 -include $(wildcard $(BUILD)/*.d)
 
