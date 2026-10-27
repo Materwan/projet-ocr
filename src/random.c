@@ -1,4 +1,4 @@
-#include "../include/utils_random.h"
+#include "../include/random.h"
 
 double get_random(double max) {
     return ((double)rand() / RAND_MAX) * 2.0 * max - max;
