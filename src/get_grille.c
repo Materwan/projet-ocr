@@ -34,7 +34,7 @@ size_t * get_number_black_pixel_per_column(array * image)
     return count;
 }
 
-size_t * occurence_proxi(size_t * sum, size_t size, size_t proxi)
+size_t * occurence_approx(size_t * sum, size_t size, size_t approx)
 {
     if (!sum) return NULL;
     size_t * occ = realloc(sum,size*sizeof(size_t));
@@ -45,7 +45,7 @@ size_t * occurence_proxi(size_t * sum, size_t size, size_t proxi)
         count = 0;
         for (size_t y = x; y < size; y++)
         {
-            if (*(occ+x)-proxi<=*(occ+y)&&*(occ+x)+proxi>=*(occ+y))
+            if (*(occ+x)-approx<=*(occ+y)&&*(occ+x)+approx>=*(occ+y))
                 count++;
         }
     *(occ+x) = count;

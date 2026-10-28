@@ -44,14 +44,14 @@ size_t * get_number_black_pixel_per_column(array * image);
 
 /*
  *
- *      Function occurence_proxi
+ *      Function occurence_approx
  *
  *      Description: count the occurence with a approximation of the value
  * 
  *      Arguments:
  *          size_t * sum: the list of value
  *          size_t size: the size of the sum
- *          size_t proxi: margin of error
+ *          size_t approx: margin of error
  *          
  *      Return:
  *          NULL: error
@@ -59,6 +59,6 @@ size_t * get_number_black_pixel_per_column(array * image);
  * 
  */
 
-size_t * occurence_proxi(size_t * sum, size_t size, size_t proxi);
+size_t * occurence_approx(size_t * sum, size_t size, size_t approx);
 
 #endif // GET_GRILLE_H
