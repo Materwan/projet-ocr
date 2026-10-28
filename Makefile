@@ -4,13 +4,14 @@ NAME_ALL = main
 DEPS_ALL = src/main.c
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g
-ifneq ($(OS),Windows_NT)
-CFLAGS += -fsanitize=address
-endif
+CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
+SDLFLAGS = -lSDL2
 
 all: $(DEPS_ALL)
 	$(CC) $(CFLAGS) $^ -o $(NAME_ALL)
+
+interface: src/interface.c
+	$(CC) $(CFLAGS) $(SDLFLAGS) $^ -o interface
 
 solver: src/solver.c
 	$(CC) $(CFLAGS) $^ -o solver
@@ -35,7 +36,7 @@ test_ai: tests/test_ai.c src/ai.c src/loss.c src/utils_matrix.c src/utils_array.
 	./$@.bin
 
 clean: 
-	$(RM) $(NAME_ALL) solver
+	$(RM) $(NAME_ALL) solver interface
 	$(RM) test_*.bin
 
 .PHONY: all clean
