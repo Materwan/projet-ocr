@@ -13,17 +13,23 @@ TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/te
 
 all: main solver
 
-main: $(BUILD)/main.o $(LIB)
+main: $(BUILD)/main.o $(LIB) | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
-solver: $(BUILD)/solver.o $(BUILD)/search_word.o
+solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
-test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o
+test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+
+$(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -c $(LDLIBS) -o $@
 
 test: $(TESTS)
 	for t in $(TESTS); do ./$$t || exit 1; done
+
+$(BUILD) $(BIN):
+	mkdir -p $@
 
 clean:
 	rm -rf $(BUILD) $(BIN)
