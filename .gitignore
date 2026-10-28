@@ -1,8 +1,8 @@
 # .gitignore
 
 # output files
-bin
-build
+bin/
+build/
 
 ## ignore compiler files
 *.a
