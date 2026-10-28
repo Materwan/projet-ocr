@@ -1,29 +1,37 @@
-# Makefile
+CC       := gcc
+CFLAGS   := -Wall -Wextra -Werror -g -fsanitize=address
+LDLIBS   := -lSDL2 -lm
 
-NAME_ALL = main
-NAME_SOLVER = solver
+SRC_DIR  := src
+TEST_DIR := tests
+BUILD    := build
+BIN      := bin
 
-CC = gcc
-CFLAGS = -Wall -Wextra -Werror -g -fsanitize=address
-SDLFLAGS = -lSDL2
+# common library, except main.c
+LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
+TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/test_*.c))
 
-all: $(NAME_ALL) $(NAME_SOLVER)
+all: main solver
 
-interface: src/interface.c
-	$(CC) $(CFLAGS) $(SDLFLAGS) $^ -o interface
+main: $(BUILD)/main.o $(LIB) | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
-solver: src/solver.c src/search_word.c
-	$(CC) $(CFLAGS) $^ -o $(NAME_SOLVER)
+solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
-%: src/%.c
-	$(CC) $(CFLAGS) $^ -o $@
+test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
-test_%: tests/test_%.c src/%.c
-	$(CC) $(CFLAGS) $^ -o $@.bin
-	./$@.bin
+$(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -c $(LDLIBS) -o $@
+
+test: $(TESTS)
+	for t in $(TESTS); do ./$$t || exit 1; done
+
+$(BUILD) $(BIN):
+	mkdir -p $@
 
 clean:
-	$(RM) $(NAME_ALL) $(NAME_SOLVER) interface
-	$(RM) test_*.bin
+	rm -rf $(BUILD) $(BIN)
 
-.PHONY: all solver clean
+.PHONY: all test clean

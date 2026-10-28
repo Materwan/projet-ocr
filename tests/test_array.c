@@ -1,4 +1,4 @@
-#include "../include/utils_array.h"
+#include "../include/array.h"
 
 int main(void) {
 
