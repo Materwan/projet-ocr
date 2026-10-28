@@ -23,9 +23,9 @@ test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
 $(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
-	$(CC) $(CFLAGS) $^ -c $(LDLIBS) -o $@
+	$(CC) $(CFLAGS) $^ -c -o $@
 
-test: $(TESTS)
+tests: $(TESTS)
 	for t in $(TESTS); do ./$$t || exit 1; done
 
 $(BUILD) $(BIN):
@@ -34,4 +34,4 @@ $(BUILD) $(BIN):
 clean:
 	rm -rf $(BUILD) $(BIN)
 
-.PHONY: all test clean
+.PHONY: all tests clean
