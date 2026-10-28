@@ -75,7 +75,7 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
 
 
 void print_array(array *a) {
-    if (!a) return;
+    if (!a) { printf("NULL\n"); return; };
 
     printf("Shape : (");
     for (size_t i = 0; i < a->dimension; i++) {

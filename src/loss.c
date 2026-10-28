@@ -1,11 +1,5 @@
 #include "../include/ai.h"
 
-#include <math.h>
-
-#define LOSS_EPS 1e-12
-
-
-// BCE par échantillon, avec clamp : log(0) = -inf.
 static double bce_per_sample(double a, double y) {
     double p = a;
     if (p < LOSS_EPS) p = LOSS_EPS;

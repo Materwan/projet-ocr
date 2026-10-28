@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "utils_random.h"
+#include "random.h"
 
 #define MAX_PRINT_ROWS 10       // even number please
 #define MAX_PRINT_COLS 10       // even number please

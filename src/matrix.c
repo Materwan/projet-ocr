@@ -27,6 +27,7 @@ double *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
 
 
 void print_matrix(matrix *m) {
+    if (!m) { printf("NULL\n"); return; };
     char buf[64];
 
     char dots[PRINT_DIGIT + 1];

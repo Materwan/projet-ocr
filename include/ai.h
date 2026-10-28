@@ -1,11 +1,17 @@
 #ifndef AI_H
 #define AI_H
 
-#include "utils_array.h"
-#include "utils_matrix.h"
-#include "utils_random.h"
+#include "array.h"
+#include "matrix.h"
+#include "random.h"
 
 #include <string.h>
+#include <math.h>
+
+
+#define LOSS_EPS 1e-12
+#define MAX_UNITS 16384
+#define MAX_INPUT_SIZE 16384
 
 
 typedef enum {
@@ -96,8 +102,12 @@ model *create_model(size_t input_width, size_t input_height, loss_function loss)
  *          m: the model
  *          l: the layer to add
  * 
+ *      Return:
+ *          0: on success
+ *          1: on fail
+ * 
  */
-void add_layer(model *m, layer *l);
+int add_layer(model *m, layer *l);
 
 /*
  *
@@ -132,8 +142,13 @@ void destroy_model(model *m);
  *      Arguments:
  *          m: the model
  * 
+ *      Return:
+ *          0: on success
+ *          1: on fail
+ *          2: on layer init fail
+ * 
  */
-void init_model(model *m);
+int init_model(model *m);
 
 /*
  *
@@ -147,32 +162,103 @@ void init_model(model *m);
  */
 void summary(model *m);
 
-
+/*
+ *
+ *      Function forward_propagation
+ *
+ *      Description: Calculate the prediction of the model for an input
+ * 
+ *      Arguments:
+ *          m: the model
+ *          input: the input values
+ * 
+ *      Return:
+ *          matrix: the prediction
+ * 
+ */
 matrix *forward_propagation(model *m, matrix *input);
 
 /*
- * On success, returns one allocated weight and bias gradient per layer.
- * The caller must pass NULL-initialized outputs and free each matrix and
- * both arrays.
+ *
+ *      Function activation_derivative
+ *
+ *      Description: Give the value of the derivate of the
+ *                   activation function on z act'(z)
+ * 
+ *      Arguments:
+ *          act: the activation function
+ *          z: the value at which calculate the derivate
+ * 
+ *      Return:
+ *          double: the derivate at z
+ * 
  */
-int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db);
-
-
-void update(model *m, matrix **dW, matrix **db, double learning_rate);
-
-
 double activation_derivative(activation_function act, double z);
 
 /*
- * Loss courante du modèle (dernier forward obligatoire) :
- * MSE = moyenne des carrés, BCE = log loss binaire.
- * Renvoie -1.0 si les formes ne correspondent pas.
+ *
+ *      Function back_propagation
+ *
+ *      Description: Calculate the gradient of the prams
+ * 
+ *      Arguments:
+ *          m: the model
+ *          y_true: the expected output
+ *          dW: the gradients of the weigths
+ *          db: the gradients of the bias
+ * 
+ *      Return:
+ *          0: on success
+ *          1: on fail
+ * 
+ */
+int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db);
+
+/*
+ *
+ *      Function back_propagation
+ *
+ *      Description: Calculate the gradient of the prams
+ * 
+ *      Arguments:
+ *          m: the model
+ *          dW: the gradients of the weigths
+ *          db: the gradients of the bias
+ *          learning_rate: the prams factor modification
+ * 
+ *      Return:
+ *          0: on success
+ *          1: on fail
+ * 
+ */
+int update(model *m, matrix **dW, matrix **db, double learning_rate);
+
+/*
+ *
+ *      Function compute_loss
+ * 
+ *      Description: Compute the loss of the last prediction of a model
+ * 
+ *      Arguments:
+ *          m: the model
+ *          y_true: the excpected values
+ * 
+ *      Return:
+ *          double: the loss
  */
 double compute_loss(model *m, matrix *y_true);
 
 /*
- * Remplit dZ (déjà alloué, forme du dernier last_act) avec
- * dL/dz de la couche de sortie, par échantillon. Formes déjà validées.
+ * 
+ *      Function loss_derivative
+ * 
+ *      Description: Calculate the derivate of the loss of the activations
+ * 
+ *      Arguments:
+ *          m: the model
+ *          y_true: the excpected values
+ *          dZ: the activation gradient
+ * 
  */
 void loss_derivative(model *m, matrix *y_true, matrix *dZ);
 
