@@ -9,11 +9,11 @@
  *
  *      Function extract_letter
  *
- *      Description: Extract a lettre from the position of the cell.
+ *      Description: Extract a letter from the position of the cell.
  * 
  *      Arguments:
  *          image: the image from which extract the letter
- *          cell: the cellule position to extract
+ *          cell: the cell position to extract
  *          
  *      Return:
  *          NULL: error

@@ -1,5 +1,5 @@
-#ifndef GET_GRILLE_H
-#define GET_GRILLE_H
+#ifndef GET_GRID_H
+#define GET_GRID_H
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "utils_array.h"
+#include "array.h"
 #include "image.h"
 
 

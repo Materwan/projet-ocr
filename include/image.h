@@ -4,14 +4,15 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 #include "../include/array.h"
 
-typedef struct { unsigned int r, g, b, a; } ColoredPixel;
+typedef struct { unsigned char r, g, b, a; } ColoredPixel;
 
-typedef struct { unsigned int gray; } GrayPixel;
+typedef struct { unsigned char gray; } GrayPixel;
 
-typedef struct { int black; } BinaryPixel; // black is a boolean
+typedef struct { bool black; } BinaryPixel; // black is a boolean
 
 typedef enum {
     COLOR,

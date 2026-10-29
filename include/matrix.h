@@ -1,5 +1,5 @@
-#ifndef UTILS_MATRIX_H
-#define UTILS_MATRIX_H
+#ifndef MATRIX_H
+#define MATRIX_H
 
 #include <stdlib.h>
 #include <stdio.h>

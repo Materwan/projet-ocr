@@ -151,6 +151,8 @@ void free_image(Image *image)
         free(image->color_pixels);
     if (image->gray_pixels != NULL)
         free(image->gray_pixels);
+    if (image->binary_pixels != NULL)
+        free(image->binary_pixels);
     free(image);
 }
 

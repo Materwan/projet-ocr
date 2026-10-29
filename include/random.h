@@ -1,5 +1,5 @@
-#ifndef UTILS_RANDOM_H
-#define UTILS_RANDOM_H
+#ifndef RANDOM_H
+#define RANDOM_H
 
 #include <stdlib.h>
 #include <stdio.h>

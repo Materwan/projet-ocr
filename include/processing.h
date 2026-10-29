@@ -1,5 +1,5 @@
-#ifndef POSTPROCESSING_H
-#define POSTPROCESSING_H
+#ifndef PROCESSING_H
+#define PROCESSING_H
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <stdio.h>

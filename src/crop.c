@@ -9,6 +9,7 @@ Image *extract_letter(const Image *image, Rect cell) {
 
 
 int extract_all(const Image *image, Grid *grid) {
+    (void)image;
     (void)grid;
 
     return 1;
