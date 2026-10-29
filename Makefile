@@ -26,6 +26,10 @@ $(BIN)/test_processing: $(BUILD)/array.o $(BUILD)/image.o
 
 $(BIN)/test_image: $(BUILD)/array.o
 
+$(BIN)/test_crop: $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o
+
+$(BIN)/test_get_grid: $(BUILD)/array.o $(BUILD)/image.o
+
 test_%: $(BIN)/test_% ;
 
 $(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
