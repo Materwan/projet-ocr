@@ -6,6 +6,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include <math.h>
+
+#define SAUVOLA_RADIUS 7
+#define SAUVOLA_K 0.3
+#define SAUVOLA_R 128.0
 
 Image *load_image(const char *filename)
 {
@@ -32,6 +37,7 @@ Image *load_image(const char *filename)
     image->width = surf->w;
     image->filename = filename;
     image->gray_pixels = NULL;
+    image->binary_pixels = NULL;
     image->color_pixels = malloc(image->height * image->width * sizeof(ColoredPixel));
     if (image->color_pixels == NULL)
     {
@@ -84,20 +90,96 @@ int image_to_gray(Image *image)
     for (size_t i = 0; i < n; i++)
     {
         const ColoredPixel *p = &image->color_pixels[i];
-        image->gray_pixels[i].gray = (unsigned int)(0.299 * p->r
+        image->gray_pixels[i].gray = (unsigned char)(0.299 * p->r
             + 0.587 * p->g + 0.114 * p->b + 0.5);
     }
     return 0;
+}
+
+static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
+    size_t width, size_t height)
+{
+    size_t stride = width + 1;
+    double *sum = calloc(stride * (height + 1), sizeof(*sum));
+    double *sum_sq = calloc(stride * (height + 1), sizeof(*sum_sq));
+    if (sum == NULL || sum_sq == NULL)
+    {
+        free(sum);
+        free(sum_sq);
+        return -1;
+    }
+
+    for (size_t y = 0; y < height; y++)
+    {
+        for (size_t x = 0; x < width; x++)
+        {
+            double value = gray[y * width + x].gray;
+            sum[(y + 1) * stride + x + 1] = value + sum[y * stride + x + 1]
+                + sum[(y + 1) * stride + x] - sum[y * stride + x];
+            sum_sq[(y + 1) * stride + x + 1] = value * value
+                + sum_sq[y * stride + x + 1] + sum_sq[(y + 1) * stride + x]
+                - sum_sq[y * stride + x];
+        }
+    }
+
+    for (size_t y = 0; y < height; y++)
+    {
+        size_t y0 = y > SAUVOLA_RADIUS ? y - SAUVOLA_RADIUS : 0;
+        size_t y1 = y + SAUVOLA_RADIUS < height ? y + SAUVOLA_RADIUS : height - 1;
+        for (size_t x = 0; x < width; x++)
+        {
+            size_t x0 = x > SAUVOLA_RADIUS ? x - SAUVOLA_RADIUS : 0;
+            size_t x1 = x + SAUVOLA_RADIUS < width ? x + SAUVOLA_RADIUS : width - 1;
+            double count = (double)((x1 - x0 + 1) * (y1 - y0 + 1));
+
+            double window_sum = sum[(y1 + 1) * stride + x1 + 1]
+                - sum[y0 * stride + x1 + 1] - sum[(y1 + 1) * stride + x0]
+                + sum[y0 * stride + x0];
+            double window_sum_sq = sum_sq[(y1 + 1) * stride + x1 + 1]
+                - sum_sq[y0 * stride + x1 + 1] - sum_sq[(y1 + 1) * stride + x0]
+                + sum_sq[y0 * stride + x0];
+
+            double mean = window_sum / count;
+            double variance = window_sum_sq / count - mean * mean;
+            if (variance < 0.0)
+                variance = 0.0;
+            double threshold = mean
+                * (1.0 + SAUVOLA_K * (sqrt(variance) / SAUVOLA_R - 1.0));
+
+            binary[y * width + x].black = gray[y * width + x].gray <= threshold;
+        }
+    }
+
+    free(sum);
+    free(sum_sq);
+    return 0;
+}
+
+int gray_image_to_binary(Image *image)
+{
+    if (image == NULL || image->gray_pixels == NULL)
+        return -1;
+    size_t n = image->width * image->height;
+    if (image->binary_pixels == NULL)
+    {
+        image->binary_pixels = malloc(n * sizeof(*image->binary_pixels));
+        if (image->binary_pixels == NULL)
+            return -1;
+    }
+    // TODO: denoise the binary pixels
+    return sauvola_binarize(image->gray_pixels, image->binary_pixels,
+        image->width, image->height);
 }
 
 int save_image(Image *image, const char *filename, image_type image_type)
 {
     if (image == NULL || filename == NULL)
         return -1;
-    if (image_type != COLOR && image_type != GRAY)
+    if (image_type != COLOR && image_type != GRAY && image_type != BINARY)
         return -1;
     if ((image_type == COLOR && image->color_pixels == NULL)
-        || (image_type == GRAY && image->gray_pixels == NULL))
+        || (image_type == GRAY && image->gray_pixels == NULL)
+        || (image_type == BINARY && image->binary_pixels == NULL))
         return -1;
     SDL_Surface *surf = SDL_CreateRGBSurfaceWithFormat(
         0, (int)image->width, (int)image->height, 32,
@@ -125,10 +207,15 @@ int save_image(Image *image, const char *filename, image_type image_type)
                 dst[x] = SDL_MapRGBA(surf->format, pixel.r, pixel.g,
                     pixel.b, pixel.a);
             }
+            else if (image_type == GRAY)
+            {
+                unsigned char gray = image->gray_pixels[index].gray;
+                dst[x] = SDL_MapRGBA(surf->format, gray, gray, gray, 255);
+            }
             else
             {
-                unsigned int gray = image->gray_pixels[index].gray;
-                dst[x] = SDL_MapRGBA(surf->format, gray, gray, gray, 255);
+                unsigned char value = image->binary_pixels[index].black ? 0 : 255;
+                dst[x] = SDL_MapRGBA(surf->format, value, value, value, 255);
             }
         }
     }

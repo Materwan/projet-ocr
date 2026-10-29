@@ -12,7 +12,7 @@ typedef struct { unsigned char r, g, b, a; } ColoredPixel;
 
 typedef struct { unsigned char gray; } GrayPixel;
 
-typedef struct { bool black; } BinaryPixel; // black is a boolean
+typedef struct { bool black; } BinaryPixel; // black = true for a black pixel, false for a white one
 
 typedef enum {
     COLOR,
@@ -21,7 +21,7 @@ typedef enum {
 } image_type;
 
 typedef struct {
-    const char *filename;           // NULL if no file
+    const char *filename; // NULL if no file
     size_t width;
     size_t height;
 
@@ -83,14 +83,31 @@ int image_to_gray(Image *image);
 
 /*
  *
+ *      Function gray_image_to_binary
+ *
+ *      Description: Convert the gray pixels of an image into binary pixels
+ *                   using Sauvola's local threshold
+ *
+ *      Arguments:
+ *          image: the image to convert (gray_pixels must be set)
+ *
+ *      Return:
+ *          0: if success
+ *          -1: if fail
+ *
+ */
+int gray_image_to_binary(Image *image);
+
+/*
+ *
  *      Function save_image
  *
  *      Description: Save an image to a file
- * 
+ *
  *      Arguments:
  *          image: pointer to the image to save
  *          filename: path to the output file
- *          image_type: COLOR or GRAY, the representation to save
+ *          image_type: COLOR, GRAY or BINARY, the representation to save
  * 
  *      Return:
  *          0: if success
