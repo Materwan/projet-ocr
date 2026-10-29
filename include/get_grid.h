@@ -1,12 +1,26 @@
 #ifndef GET_GRILLE_H
 #define GET_GRILLE_H
+
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
 #include "utils_array.h"
+#include "image.h"
+
+
+typedef struct { size_t x, y, w, h; } Rect;
+
+
+typedef struct {
+    size_t width;       // Number of columns
+    size_t height;      // Number of rows
+    Rect **rectangles;  // The list of rectangle of lettrers
+    Image **images;     // The list of images of letters
+} Grid;
 
 /*
  *
@@ -22,7 +36,6 @@
  *          size_t *: sum of black pixel per line
  * 
  */
-
 size_t * get_number_black_pixel_per_line(array * image);
 
 /*
@@ -39,7 +52,6 @@ size_t * get_number_black_pixel_per_line(array * image);
  *          size_t *: sum of black pixel per column
  * 
  */
-
 size_t * get_number_black_pixel_per_column(array * image);
 
 /*
@@ -58,7 +70,22 @@ size_t * get_number_black_pixel_per_column(array * image);
  *          size_t *: list of occurence
  * 
  */
-
 size_t * occurence_approx(size_t * sum, size_t size, size_t approx);
+
+/*
+ *
+ *      Function get_grid
+ *
+ *      Description: extract the grid from an image
+ * 
+ *      Arguments:
+ *          array * image: te image
+ *          
+ *      Return:
+ *          NULL: error
+ *          Grid *: the grid
+ * 
+ */
+Grid *get_grid(array *image);
 
 #endif // GET_GRILLE_H

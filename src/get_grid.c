@@ -1,4 +1,4 @@
-#include "../include/get_grille.h"
+#include "../include/get_grid.h"
 
 size_t * get_number_black_pixel_per_line(array * image)
 {
@@ -51,4 +51,10 @@ size_t * occurence_approx(size_t * sum, size_t size, size_t approx)
     *(occ+x) = count;
     }
     return occ;
+}
+
+Grid *get_grid(array *image) {
+    (void)image;
+
+    return NULL;
 }

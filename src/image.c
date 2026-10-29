@@ -1,5 +1,4 @@
-#include "../include/preprocessing.h"
-#include "../include/utils_array.h"
+#include "../include/image.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
@@ -91,7 +90,7 @@ int image_to_gray(Image *image)
     return 0;
 }
 
-int save_image(Image *image, const char *filename, enum image_type image_type)
+int save_image(Image *image, const char *filename, image_type image_type)
 {
     if (image == NULL || filename == NULL)
         return -1;

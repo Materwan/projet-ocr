@@ -1,29 +1,52 @@
-#ifndef PREPROCESSING_H
-#define PREPROCESSING_H
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-#include "utils_array.h"
+#ifndef IMAGE_H
+#define IMAGE_H
 
-typedef struct { 
-    unsigned int r, g, b, a; 
-} Pixel;
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 
-typedef struct {
-    unsigned int gray;
-} GrayPixel;
+#include "../include/utils_array.h"
 
-typedef struct {
-    const char *filename;
-    size_t width;
-    size_t height;
-    Pixel *color_pixels;
-    GrayPixel *gray_pixels;
-} Image;
+typedef struct { unsigned int r, g, b, a; } ColoredPixel;
 
-enum image_type {
+typedef struct { unsigned int gray; } GrayPixel;
+
+typedef struct { bool black; } BinaryPixel;
+
+typedef enum {
     COLOR,
     GRAY,
-};
+    BINARY
+} image_type;
+
+typedef struct {
+    const char *filename;           // NULL if no file
+    size_t width;
+    size_t height;
+
+    // NULL by default
+    ColoredPixel *color_pixels;
+    GrayPixel *gray_pixels;
+    BinaryPixel *binary_pixels;
+    
+} Image;
+
+/*
+ *
+ *      Function create_image
+ *
+ *      Description: Create a blank image
+ * 
+ *      Arguments:
+ *          w: the width
+ *          h: the height
+ * 
+ *      Return:
+ *          Image*: if success
+ *          NULL: if fail
+ * 
+ */
+Image *create_image(size_t w, size_t h);
 
 /*
  *
@@ -73,7 +96,7 @@ int image_to_gray(Image *image);
  *          -1: if fail
  * 
  */
-int save_image(Image *image, const char *filename, enum image_type image_type);
+int save_image(Image *image, const char *filename, image_type image_type);
 
 /*
  *
@@ -106,4 +129,4 @@ void free_image(Image *image);
  */
 array *gray_image_to_array(Image *image);
 
-#endif // PREPROCESSING_H
+#endif
