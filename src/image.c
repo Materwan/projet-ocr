@@ -243,9 +243,9 @@ void free_image(Image *image)
     free(image);
 }
 
-array *gray_image_to_array(Image *image)
+array *binary_image_to_array(Image *image)
 {
-    if (image == NULL || image->gray_pixels == NULL)
+    if (image == NULL || image->binary_pixels == NULL)
         return NULL;
     size_t *shape = malloc(2 * sizeof(*shape));
     if (shape == NULL)
@@ -262,7 +262,7 @@ array *gray_image_to_array(Image *image)
     }
     size_t n = image->width * image->height;
     for (size_t i = 0; i < n; i++){
-        res->values[i] = (double)image->gray_pixels[i].gray;
+        res->values[i] = (double)image->binary_pixels[i].black;
     }
     return res;
 }
