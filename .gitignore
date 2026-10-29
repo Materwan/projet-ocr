@@ -1,8 +1,8 @@
 # .gitignore
 
-## ignore executable files
-main
-solver
+# output files
+bin/
+build/
 
 ## ignore compiler files
 *.a
@@ -14,6 +14,3 @@ solver
 ## ignore editor and build metadata files
 .vscode
 .dist
-
-## ignore test files
-*.bin
