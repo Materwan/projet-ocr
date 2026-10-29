@@ -66,7 +66,8 @@ size_t * get_number_black_pixel_per_column(array * image);
  *          size_t size: the size of the sum
  *          size_t * grid: the list already malloc 
  *                      with the position of line/column in result
- *          double percent: a percentage to maque value >= percent * size
+ *          double mini: the minimum of black pixel 
+ *                         to be count as a line/column
  *          
  *      Return:
  *          0: error or don't have line/column
