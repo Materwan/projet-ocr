@@ -12,7 +12,7 @@ size_t * get_number_black_pixel_per_line(array * image)
         for (size_t y = 0;y<image->shape[0];y++)
         {
             pos[0] = y;
-            if (!*get_array_elt(image,pos))
+            if (*get_array_elt(image,pos))
                 count[x]++;
         }
     }
@@ -31,7 +31,7 @@ size_t * get_number_black_pixel_per_column(array * image)
         for (size_t y = 0;y<image->shape[1];y++)
         {
             pos[1] = y;
-            if (!*get_array_elt(image,pos))
+            if (*get_array_elt(image,pos))
                 count[x]++;
         }
     }
@@ -150,25 +150,16 @@ size_t clean(size_t * grid, size_t size, size_t margin)
     if (!grid || !size) return 0;
     size = regroup(grid, size);
     size_t * distance = get_distance(grid,size);
-    for (size_t k = 0; k < size-1; k++)
-        printf("%ld,",distance[k]);
-    printf("\n");
     if (!distance) return size;
     size_t elt = occurence(distance, size-1, margin);
-    printf("%ld\n",elt);
     size_t index = all_equal(distance, size-1, elt, margin);
     size_t save;
     while (index < size)
     {
-        printf("%ld\n",index);
         save = delete_in_grid(grid,size,distance,index+1);
         if (save == size) {free(distance); return 0;}
         size = save;
-        for (size_t k = 0; k < size-1; k++)
-            printf("%ld,",distance[k]);
-        printf("\n");
         elt = occurence(distance, size-1, margin);
-        printf("%ld\n",elt);
         index = all_equal(distance, size-1, elt, margin);
     }
     free(distance);

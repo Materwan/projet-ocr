@@ -8,7 +8,8 @@ int main(void)
     if (image_black == NULL)
         return 1;
     image_to_gray(image_black);
-    array * image = gray_image_to_array(image_black);
+    gray_image_to_binary(image_black);
+    array * image = binary_image_to_array(image_black);
     free_image(image_black);
     if (!image) return 1;
 
