@@ -8,7 +8,7 @@ BUILD    := build
 BIN      := bin
 
 # common library, except main.c
-LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
+LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o interface.o utils_interface.o)
 TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/test_*.c))
 
 all: main solver
