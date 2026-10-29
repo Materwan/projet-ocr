@@ -12,7 +12,7 @@ size_t * get_number_black_pixel_per_line(array * image)
         for (size_t y = 0;y<image->shape[0];y++)
         {
             pos[0] = y;
-            if (*get_array_elt(image,pos))
+            if (!*get_array_elt(image,pos))
                 count[x]++;
         }
     }
@@ -31,7 +31,7 @@ size_t * get_number_black_pixel_per_column(array * image)
         for (size_t y = 0;y<image->shape[1];y++)
         {
             pos[1] = y;
-            if (*get_array_elt(image,pos))
+            if (!*get_array_elt(image,pos))
                 count[x]++;
         }
     }
