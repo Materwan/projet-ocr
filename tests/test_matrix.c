@@ -1,4 +1,4 @@
-#include "../include/utils_matrix.h"
+#include "../include/matrix.h"
 
 int test_matrix_mul() {
     printf("Test matrix mul :\n");
