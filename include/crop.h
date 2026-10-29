@@ -62,4 +62,23 @@ Image *letter_normalize_size(const Image *image);
  */
 int extract_all(const Image *image, Grid *grid);
 
+/*
+ *
+ *      Function shrink_rectangles
+ *
+ *      Description: Shrink every rectangle of the grid by margin pixels on
+ *                   each side, to keep the lines of the grid out of the
+ *                   letters. To call before extract_all.
+ *
+ *      Arguments:
+ *          grid: the grid that contain the rectangles
+ *          margin: the number of pixels removed on each side
+ *
+ *      Return:
+ *          0: on success
+ *          1: on fail (a rectangle would become empty, the grid is unchanged)
+ *
+ */
+int shrink_rectangles(Grid *grid, size_t margin);
+
 #endif

@@ -111,3 +111,28 @@ int extract_all(const Image *image, Grid *grid) {
 
     return 0;
 }
+
+
+int shrink_rectangles(Grid *grid, size_t margin) {
+    if (!grid || !grid->rectangles) return 1;
+
+    // check every cell first, the grid is left untouched on failure
+    for (size_t row = 0; row < grid->height; row++) {
+        for (size_t col = 0; col < grid->width; col++) {
+            Rect cell = grid->rectangles[row][col];
+            if (cell.w <= 2 * margin || cell.h <= 2 * margin) return 1;
+        }
+    }
+
+    for (size_t row = 0; row < grid->height; row++) {
+        for (size_t col = 0; col < grid->width; col++) {
+            Rect *cell = &grid->rectangles[row][col];
+            cell->x += margin;
+            cell->y += margin;
+            cell->w -= 2 * margin;
+            cell->h -= 2 * margin;
+        }
+    }
+
+    return 0;
+}

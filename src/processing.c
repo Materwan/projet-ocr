@@ -1,52 +1,98 @@
-#include "../include/processing.h"
-#include <math.h>
+#include "../include/crop.h"
 
-double filter(array* image, array* kernel, size_t x, size_t y)
-{
-    size_t *pos = malloc(2*sizeof(size_t));
-    size_t *poskern = malloc(2*sizeof(size_t));
-    double solution = 0;
-    double *value;
-    for (size_t xbis = 0;xbis<kernel->shape[0];xbis++)
-    {
-        pos[0] = xbis+x;
-        poskern[0]  = xbis;
-        for (size_t ybis = 0;ybis<kernel->shape[1];ybis++)
-        {
-            pos[1] = ybis+y;
-            poskern[1]  = ybis;
-            value = get_array_elt(image,pos);
-            if (value)
-                solution +=  *(value)*(*get_array_elt(kernel,poskern));
+#define LETTER_MARGIN 5
+
+/*
+ *      Processing pipeline: image -> grayscale -> binary -> cells of the grid
+ *      -> image with a red square around each letter.
+ *
+ *      Usage: processing <input image> <output image>
+ */
+int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        fprintf(stderr, "Usage: %s <input image> <output image>\n", argv[0]);
+        return 1;
+    }
+
+    int ret = 1;
+    Image *image = NULL;
+    array *binary = NULL;
+    Grid *grid = NULL;
+    ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
+
+    // load and binarize the image
+    image = load_image(argv[1]);
+    if (!image) return ret;
+    if (image_to_gray(image) || gray_image_to_binary(image)) {
+        free_image(image);
+        return ret;
+    }
+
+    // detect the cells of the grid, then keep the grid lines out of them
+    binary = binary_image_to_array(image);
+    if (!binary) {
+        free_image(image);
+        return ret;
+    }
+    grid = get_grid(binary);
+    if (!grid) {
+        fprintf(stderr, "No grid found in %s\n", argv[1]);
+        free_array(binary);
+        free_image(image);
+        return ret;
+    }
+    if (shrink_rectangles(grid, LETTER_MARGIN)) {
+        fprintf(stderr, "Cells too small for a margin of %d\n", LETTER_MARGIN);
+        free_array(binary);
+        free_image(image);
+        if (grid) {
+            for (size_t row = 0; row < grid->height; row++)
+                free(grid->rectangles[row]);
+            free(grid->rectangles);
+            free(grid);
+        }
+        return ret;
+    }
+
+    // red square around each letter
+    for (size_t row = 0; row < grid->height; row++) {
+        for (size_t col = 0; col < grid->width; col++) {
+            Rect cell = grid->rectangles[row][col];
+
+            for (size_t x = cell.x; x < cell.x + cell.w; x++) {
+                image->color_pixels[cell.y * image->width + x] = red;
+                image->color_pixels[(cell.y + cell.h - 1) * image->width + x] = red;
+            }
+            for (size_t y = cell.y; y < cell.y + cell.h; y++) {
+                image->color_pixels[y * image->width + cell.x] = red;
+                image->color_pixels[y * image->width + cell.x + cell.w - 1] = red;
+            }
         }
     }
-    free(poskern);
-    free(pos);
-    return solution;
-}
 
-array* convolution(array* image,array* kernel, size_t strip)
-{
-    if (!image || !kernel || image->dimension != 2 || !strip)
-        return NULL;
-    size_t new_wid = (image->shape[0] - kernel->shape[0]) / strip + 1;
-    size_t new_hei = (image->shape[1] - kernel->shape[1]) / strip + 1;
-    size_t *shape = malloc(sizeof(size_t)*2);
-    shape[0] = new_wid;
-    shape[1] = new_hei;
-    array* new_array = create_array(shape,2);
-    if (!new_array)
-        return NULL;
-    size_t pos[2];
-    for (size_t x = 0; x < new_wid; x++)
-    {
-        pos[0] = x;
-        for (size_t y = 0; y < new_hei; y++)
-        {
-            pos[1] = y;
-            *get_array_elt(new_array, pos) =
-                filter(image, kernel, x * strip, y * strip);
+    if (save_image(image, argv[2], COLOR)) {
+        free_array(binary);
+        free_image(image);
+        if (grid) {
+            for (size_t row = 0; row < grid->height; row++)
+                free(grid->rectangles[row]);
+            free(grid->rectangles);
+            free(grid);
         }
+        return ret;
     }
-    return new_array;
+    printf("%zu x %zu letters detected, saved at %s\n",
+        grid->width, grid->height, argv[2]);
+    ret = 0;
+
+    free_array(binary);
+    free_image(image);
+    if (grid) {
+        for (size_t row = 0; row < grid->height; row++)
+            free(grid->rectangles[row]);
+        free(grid->rectangles);
+        free(grid);
+    }
+
+    return ret;
 }

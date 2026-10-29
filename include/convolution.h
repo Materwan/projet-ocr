@@ -1,5 +1,5 @@
-#ifndef PROCESSING_H
-#define PROCESSING_H
+#ifndef CONVOLUTION_H
+#define CONVOLUTION_H
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <stdio.h>
@@ -46,4 +46,4 @@ double filter(array* image,array* kernel, size_t x, size_t y);
 
 array* convolution(array* image,array* kernel, size_t strip);
 
-#endif // POSTPROCESSING_H
+#endif // CONVOLUTION_H
