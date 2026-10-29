@@ -29,7 +29,7 @@ typedef struct {
  *      Description: count sum of black pixel per line
  * 
  *      Arguments:
- *          struct array* image: a image binary black and white in 2 dimension
+ *          array* image: a image binary black and white in 2 dimension
  *          
  *      Return:
  *          NULL: error
@@ -45,7 +45,7 @@ size_t * get_number_black_pixel_per_line(array * image);
  *      Description: count sum of black pixel per column
  * 
  *      Arguments:
- *          struct array* image: a image binary black and white in 2 dimension
+ *          array* image: a image binary black and white in 2 dimension
  *          
  *      Return:
  *          NULL: error
@@ -176,20 +176,67 @@ size_t all_equal(size_t * distance, size_t size, size_t elt, size_t margin);
  *
  *      Function clean
  *
- *      Description: 
+ *      Description: delete all the line/column that are not part of the grid
  * 
  *      Arguments:
- *          size_t * distance: the list of distance of between values in grid
- *          size_t size: the size of distance
- *          size_t elt: the comparative value (with a margin error)
+ *          size_t * grid: the list of position of line/column
+ *          size_t size: the size of the grid
  *          size_t margin: margin of error
  *          
  *      Return:
- *          size: all the element are equal to elt
- *          size_t: the first index of the element not equal to elt
+ *          0: error
+ *          size_t: the new size of the grid
  * 
  */
 size_t clean(size_t * grid, size_t size, size_t margin);
+
+/*
+ *
+ *      Function get_clean_line
+ *
+ *      Description: get the line of the grid
+ * 
+ *      Arguments:
+ *          array* image: a image binary black and white in 2 dimension
+ *          size_t * grid_l: the list already malloc 
+ *                      with the position of line in result
+ *          double percent: the percentage of black pixel on a line
+ *                          to be count as a line
+ *          size_t margin: margin of error
+ *          
+ *      Return:
+ *          0: error
+ *          size_t: the new size of the grid_l
+ * 
+ */
+size_t get_clean_line(array * image,
+    size_t * grid_l,
+    double percent,
+    size_t margin);
+
+/*
+ *
+ *      Function get_clean_column
+ *
+ *      Description: get the column of the grid
+ * 
+ *      Arguments:
+ *          array* image: a image binary black and white in 2 dimension
+ *          size_t * grid_c: the list already malloc 
+ *                      with the position of column in result
+ *          double percent: the percentage of black pixel on a column
+ *                          to be count as a column
+ *          size_t margin: margin of error
+ *          
+ *      Return:
+ *          0: error
+ *          size_t: the new size of the grid_c
+ * 
+ */
+size_t get_clean_column(array * image,
+    size_t * grid_c,
+    double percent,
+    size_t margin);
 
 /*
  *
@@ -198,7 +245,7 @@ size_t clean(size_t * grid, size_t size, size_t margin);
  *      Description: extract the grid from an image
  * 
  *      Arguments:
- *          array * image: te image
+ *          array * image: the image
  *          
  *      Return:
  *          NULL: error
