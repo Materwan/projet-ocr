@@ -133,9 +133,9 @@ void free_image(Image *image);
 
 /*
  *
- *      Function gray_image_to_array
+ *      Function binary_image_to_array
  *
- *      Description: Convert the grayscale pixels of an image to an array
+ *      Description: Convert the binary pixels of an image to an array
  *
  *      Arguments:
  *          image: pointer to the image to convert
@@ -145,6 +145,6 @@ void free_image(Image *image);
  *          NULL: if fail
  *
  */
-array *gray_image_to_array(Image *image);
+array *binary_image_to_array(Image *image);
 
 #endif
