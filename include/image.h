@@ -1,5 +1,5 @@
-#ifndef PREPROCESSING_H
-#define PREPROCESSING_H
+#ifndef IMAGE_H
+#define IMAGE_H
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -129,4 +129,4 @@ int save_image(Image *image, const char *filename, enum image_type image_type);
  */
 void free_image(Image *image);
 
-#endif // PREPROCESSING_H
+#endif // IMAGE_H

@@ -1,4 +1,4 @@
-#include "../include/preprocessing.h"
+#include "../include/image.h"
 #include "../include/array.h"
 #include <stdio.h>
 #include <math.h>
