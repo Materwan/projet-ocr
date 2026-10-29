@@ -56,8 +56,8 @@ int main(void)
     size_t size_c = detect_line_column(column,
         image->shape[0],
         grid_c,
-        0.5*image->shape[1]);
-    printf("===detect_line_column test with column and percent = 0.5===\n");
+        0.25*image->shape[1]);
+    printf("===detect_line_column test with column and percent = 0.25===\n");
     printf("size_c= %ld\n",size_c);
     for (size_t x = 0; x < size_c; x++)
         printf("%ld,",grid_c[x]);
@@ -76,8 +76,8 @@ int main(void)
     free(grid_l);
 
     //Test clean up of column
-    size_c = get_clean_column(image,grid_c,0.5,10);
-    printf("===get_clean_column test with percent= 0.75 and margin= 20===\n");
+    size_c = get_clean_column(image,grid_c,0.25,10);
+    printf("===get_clean_column test with percent= 0.25 and margin= 20===\n");
     printf("size_c= %ld\n",size_c);
     for (size_t x = 0; x < size_c; x++)
         printf("%ld, ",grid_c[x]);

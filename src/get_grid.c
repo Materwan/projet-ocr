@@ -117,7 +117,7 @@ size_t delete_in_grid(size_t * grid,
     size_t * distance,
     size_t index)
 {
-    if (!grid || !distance || index>=size) return size;
+    if (!grid || !distance || index>size) return size;
     if (index && index < size-1)
         *(distance+index-1) = *(distance+index-1)+*(distance+index);
     for (size_t i = index; i < size-2; i++)
@@ -138,12 +138,11 @@ size_t all_equal(size_t * distance, size_t size, size_t elt, size_t margin)
         *(distance+count) >= mini &&
         *(distance+count) <= elt+margin)
         count++;
-    if (count >= size-2)
+    if (count >= size-1)
         return count + 1;
-    if (*(distance+count+1) >= mini &&
-        *(distance+count+1) <= elt+margin)
-        return count;
-    return count + 1;
+    if (!count&&*(distance+count)+*(distance+count-1) <= elt+margin)
+        return count-1;
+    return count;
 }
 
 size_t clean(size_t * grid, size_t size, size_t margin)
@@ -151,17 +150,25 @@ size_t clean(size_t * grid, size_t size, size_t margin)
     if (!grid || !size) return 0;
     size = regroup(grid, size);
     size_t * distance = get_distance(grid,size);
+    for (size_t k = 0; k < size-1; k++)
+        printf("%ld,",distance[k]);
+    printf("\n");
     if (!distance) return size;
     size_t elt = occurence(distance, size-1, margin);
+    printf("%ld\n",elt);
     size_t index = all_equal(distance, size-1, elt, margin);
     size_t save;
     while (index < size)
     {
+        printf("%ld\n",index);
         save = delete_in_grid(grid,size,distance,index+1);
-        if (save == size)
-            return 0;
+        if (save == size) {free(distance); return 0;}
         size = save;
+        for (size_t k = 0; k < size-1; k++)
+            printf("%ld,",distance[k]);
+        printf("\n");
         elt = occurence(distance, size-1, margin);
+        printf("%ld\n",elt);
         index = all_equal(distance, size-1, elt, margin);
     }
     free(distance);
@@ -252,11 +259,12 @@ Grid *get_grid(array *image)
         }
     }
 
+    free(grid_l);
+    free(grid_c);
+
     Grid *grid = malloc(sizeof(Grid));
     if (!grid)
     {
-        free(grid_l);
-        free(grid_c);
         for (size_t k = 0; k < size_l-1; k++)
             free(all_rect[k]);
         free(all_rect);
