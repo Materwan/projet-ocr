@@ -32,7 +32,7 @@ Image *load_image(const char *filename)
     image->width = surf->w;
     image->filename = filename;
     image->gray_pixels = NULL;
-    image->color_pixels = malloc(image->height * image->width * sizeof(Pixel));
+    image->color_pixels = malloc(image->height * image->width * sizeof(ColoredPixel));
     if (image->color_pixels == NULL)
     {
         free(image);
@@ -49,7 +49,7 @@ Image *load_image(const char *filename)
     }
     for (size_t y = 0; y < (size_t)surf->h; y++)
     {
-        Pixel *dst = image->color_pixels + y * (size_t)surf->w;
+        ColoredPixel *dst = image->color_pixels + y * (size_t)surf->w;
         const unsigned char *src = (const unsigned char *)surf->pixels
                                  + y * (size_t)surf->pitch;
         for (size_t x = 0; x < (size_t)surf->w; x++)
@@ -83,7 +83,7 @@ int image_to_gray(Image *image)
     }
     for (size_t i = 0; i < n; i++)
     {
-        const Pixel *p = &image->color_pixels[i];
+        const ColoredPixel *p = &image->color_pixels[i];
         image->gray_pixels[i].gray = (unsigned int)(0.299 * p->r
             + 0.587 * p->g + 0.114 * p->b + 0.5);
     }
@@ -121,7 +121,7 @@ int save_image(Image *image, const char *filename, image_type image_type)
             size_t index = y * image->width + x;
             if (image_type == COLOR)
             {
-                Pixel pixel = image->color_pixels[index];
+                ColoredPixel pixel = image->color_pixels[index];
                 dst[x] = SDL_MapRGBA(surf->format, pixel.r, pixel.g,
                     pixel.b, pixel.a);
             }

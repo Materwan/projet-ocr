@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "utils_array.h"
+#include "array.h"
 
 /*
  *

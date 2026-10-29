@@ -5,13 +5,13 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "../include/utils_array.h"
+#include "../include/array.h"
 
 typedef struct { unsigned int r, g, b, a; } ColoredPixel;
 
 typedef struct { unsigned int gray; } GrayPixel;
 
-typedef struct { bool black; } BinaryPixel;
+typedef struct { int black; } BinaryPixel; // black is a boolean
 
 typedef enum {
     COLOR,

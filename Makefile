@@ -1,6 +1,6 @@
 CC       := gcc
 CFLAGS   := -Wall -Wextra -Werror -g -fsanitize=address
-LDLIBS   := -lSDL2 -lm
+LDLIBS   := -lSDL2 -lSDL2_image -lm
 
 SRC_DIR  := src
 TEST_DIR := tests
@@ -19,8 +19,14 @@ main: $(BUILD)/main.o $(LIB) | $(BIN)
 solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
-test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+$(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+$(BIN)/test_processing: $(BUILD)/array.o $(BUILD)/image.o
+
+$(BIN)/test_image: $(BUILD)/array.o
+
+test_%: $(BIN)/test_% ;
 
 $(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -c -o $@

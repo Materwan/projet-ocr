@@ -1,5 +1,5 @@
-#include "../include/postprocessing.h"
-#include "../include/preprocessing.h"
+#include "../include/image.h"
+#include "../include/processing.h"
 
 int main(void) {
 

@@ -1,4 +1,4 @@
-#include "../include/preprocessing.h"
+#include "../include/image.h"
 
 int main(void)
 {
