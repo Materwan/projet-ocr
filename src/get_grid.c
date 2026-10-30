@@ -219,7 +219,6 @@ Grid *get_grid(array *image)
     double percent = 0.5;
     size_t margin = 50;
 
-    // grid_l: y of the horizontal lines (rows), grid_c: x of the vertical lines (columns)
     size_t size_l = get_clean_column(image, grid_l, percent, margin);
     if (size_l < 2) {free(grid_l); free(grid_c); return NULL;}
     size_t size_c = get_clean_line(image, grid_c, percent, margin);
