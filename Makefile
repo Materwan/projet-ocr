@@ -20,8 +20,10 @@ solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
 processing: $(BUILD)/processing.o $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o $(BUILD)/crop.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
 ai: $(BUILD)/ai.o $(BUILD)/matrix.o $(BUILD)/random.o $(BUILD)/loss.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
 
 $(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
