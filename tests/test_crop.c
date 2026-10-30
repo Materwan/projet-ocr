@@ -1,0 +1,110 @@
+#include "../include/crop.h"
+
+#include <assert.h>
+
+int test_extract_letter(char *filename) {
+
+    Image *image = load_image(filename);
+    assert(image);
+
+    assert(!image_to_gray(image));
+    assert(!gray_image_to_binary(image));
+
+    Rect rect_fail = { .x = 1000, .y = 1000, .w = 1000, .h = 1000};
+    Image *extract_fail = extract_letter(image, rect_fail);
+    assert(!extract_fail);
+
+    Rect rect_success = { .x = 200, .y = 100, .w = 300, .h = 100};
+    Image *extract_success = extract_letter(image, rect_success);
+    assert(extract_success);
+    assert(extract_success->width == 300);
+    assert(extract_success->height == 100);
+    assert(extract_success->binary_pixels);
+
+    free_image(image);
+    free_image(extract_success);
+
+    return 0;
+
+}
+
+
+int test_letter_normalize(char *filename) {
+
+    char resize_path[] = "resize.png";
+
+    Image *image = load_image(filename);
+    assert(image);
+
+    assert(!image_to_gray(image));
+    assert(!gray_image_to_binary(image));
+
+    Rect rect = { .x = 200, .y = 100, .w = 300, .h = 100};
+    Image *extract = extract_letter(image, rect);
+
+    Image *resize_success = letter_normalize_size(extract);
+    assert(resize_success);
+    assert(resize_success->binary_pixels);
+
+    assert(!save_image(resize_success, resize_path, BINARY));
+    printf("Resized image saved at %s\n", resize_path);
+
+    free_image(image);
+    free_image(extract);
+    free_image(resize_success);
+
+    return 0;
+
+}
+
+
+int test_extract_all(char *filename) {
+
+    Image *image = load_image(filename);
+    assert(image);
+
+    assert(!image_to_gray(image));
+    assert(!gray_image_to_binary(image));
+
+    array *image_array = binary_image_to_array(image);
+
+    Grid *grid = get_grid(image_array);
+
+    printf("%ld, %ld\n", grid->width, grid->height);
+
+    assert(!extract_all(image, grid));
+    assert(grid->images);
+
+    free_array(image_array);
+    free_image(image);
+    for (size_t row = 0; row < grid->height; row++) {
+        for (size_t col = 0; col < grid->width; col++)
+            free(grid->images[row][col].binary_pixels);
+        free(grid->images[row]);
+        free(grid->rectangles[row]);
+    }
+    free(grid->images);
+    free(grid->rectangles);
+    free(grid);
+
+    return 0;
+
+}
+
+
+int main(int argc, char *argv[]) {
+    if (argc != 2) {
+        printf("No file provided\n");
+        return 1;
+    }
+
+    char *filename = argv[1];
+
+    if (test_extract_letter(filename)) return 1;
+    if (test_letter_normalize(filename)) return 1;
+    if (test_extract_all(filename)) return 1;
+
+    printf("Test crop passed\n");
+
+    return 0;
+}

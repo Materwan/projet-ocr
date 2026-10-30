@@ -20,8 +20,12 @@ array *create_array(size_t *shape, size_t dimension) {
 
 
 void free_array(array *a) {
-    free(a->values);
-    free(a->shape);
+    if (a == NULL)
+        return;
+    if (a->values != NULL)
+        free(a->values);
+    if (a->shape != NULL)
+        free(a->shape);
     free(a);
 }
 
@@ -29,6 +33,8 @@ void free_array(array *a) {
 double *get_array_elt(array *a, size_t *pos) {
     size_t size = a->size;
     double *arr = a->values;
+    for (size_t i = 0;i<a->dimension;i++)
+        if (pos[i]>= a->shape[i]) return 0;
     for (size_t d = 0; d < a->dimension; d++) {
         size /= a->shape[d];
         arr = arr + (pos[d] * size);
@@ -44,7 +50,6 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
 
     printf("[");
     for (size_t i = 0; i < dim; i++) {
-
         if (truncate && i == MAX_DIMENSION_PRINT / 2) {
             printf(is_last_dim ? " ... , " : " ...,\n");
             if (!is_last_dim) {

@@ -1,6 +1,6 @@
 CC       := gcc
 CFLAGS   := -Wall -Wextra -Werror -g -fsanitize=address
-LDLIBS   := -lSDL2 -lm
+LDLIBS   := -lSDL2 -lSDL2_image -lm
 
 SRC_DIR  := src
 TEST_DIR := tests
@@ -11,7 +11,7 @@ BIN      := bin
 LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
 TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/test_*.c))
 
-all: main solver ai
+all: main solver processing ai
 
 main: $(BUILD)/main.o $(LIB) | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
@@ -19,11 +19,20 @@ main: $(BUILD)/main.o $(LIB) | $(BIN)
 solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
-ai: $(BUILD)/ai.o $(BUILD)/matrix.o $(BUILD)/random.o $(BUILD)/loss.o
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+processing: $(BUILD)/processing.o $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o $(BUILD)/crop.o | $(BIN)
+
+ai: $(BUILD)/ai.o $(BUILD)/matrix.o $(BUILD)/random.o $(BUILD)/loss.o | $(BIN)
 
 $(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+$(BIN)/test_convolution: $(BUILD)/array.o $(BUILD)/image.o
+
+$(BIN)/test_image: $(BUILD)/array.o
+
+$(BIN)/test_crop: $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o
+
+$(BIN)/test_get_grid: $(BUILD)/array.o $(BUILD)/image.o
 
 $(BIN)/test_ai: $(BUILD)/loss.o $(BUILD)/matrix.o $(BUILD)/array.o $(BUILD)/random.o
 

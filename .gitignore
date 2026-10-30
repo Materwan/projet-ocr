@@ -14,3 +14,6 @@ build/
 ## ignore editor and build metadata files
 .vscode
 .dist
+
+## ignore image in png
+*.png
