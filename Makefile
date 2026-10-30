@@ -11,7 +11,7 @@ BIN      := bin
 LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
 TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/test_*.c))
 
-all: main solver
+all: main solver ai
 
 main: $(BUILD)/main.o $(LIB) | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
@@ -19,8 +19,17 @@ main: $(BUILD)/main.o $(LIB) | $(BIN)
 solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
 
-test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
+ai: $(BUILD)/ai.o $(BUILD)/matrix.o $(BUILD)/random.o $(BUILD)/loss.o
 	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+
+$(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+$(BIN)/test_ai: $(BUILD)/loss.o $(BUILD)/matrix.o $(BUILD)/array.o $(BUILD)/random.o
+
+$(BIN)/test_matrix: $(BUILD)/random.o
+
+test_%: $(BIN)/test_% ;
 
 $(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -c -o $@
