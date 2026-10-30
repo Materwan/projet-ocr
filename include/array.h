@@ -21,6 +21,9 @@ typedef struct {
 } array;
 
 
+typedef double(* array_mapping_function)(double);
+
+
 /*
  *
  *      Function create_array
@@ -128,7 +131,7 @@ array *array_fill(size_t *shape, size_t dimension, double value);
  *          NULL: if fail
  * 
  */
-array *identity(size_t size, size_t dimension);
+array *identity_array(size_t size, size_t dimension);
 
 /*
  *
@@ -145,6 +148,37 @@ array *identity(size_t size, size_t dimension);
  *          NULL: if fail
  * 
  */
-array *arange(size_t *shape, size_t dimension);
+array *arange_array(size_t *shape, size_t dimension);
+
+/*
+ *
+ *      Function copy_shape
+ *
+ *      Description: Create an allocated copy of a shape
+ * 
+ *      Arguments:
+ *          shape: the size of each dimension
+ *          dimension: the number of dimension
+ * 
+ *      Return:
+ *          size_t: if success
+ *          NULL: if fail
+ * 
+ */
+size_t *copy_shape(size_t *shape, size_t dim);
+
+/*
+ *
+ *      Function array_map
+ *
+ *      Description: Apply a function to all value of an array
+ *                   do not create a new array
+ * 
+ *      Arguments:
+ *          a: the array
+ *          height: the number of rows
+ * 
+ */
+void array_map(array *a, array_mapping_function func);
 
 #endif
