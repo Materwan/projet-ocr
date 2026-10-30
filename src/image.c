@@ -20,7 +20,9 @@ Image *load_image(const char *filename)
         fprintf(stderr, "IMG_Load: %s\n", IMG_GetError());
         return NULL;
     }
-    SDL_Surface *surf = SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_RGBA32, 0);
+    SDL_Surface *surf = SDL_ConvertSurfaceFormat(
+        loaded, SDL_PIXELFORMAT_RGBA32, 0
+    );
     SDL_FreeSurface(loaded);
     if (surf == NULL)
     {
@@ -38,7 +40,9 @@ Image *load_image(const char *filename)
     image->filename = filename;
     image->gray_pixels = NULL;
     image->binary_pixels = NULL;
-    image->color_pixels = malloc(image->height * image->width * sizeof(ColoredPixel));
+    image->color_pixels = malloc(
+        image->height * image->width * sizeof(ColoredPixel)
+    );
     if (image->color_pixels == NULL)
     {
         free(image);
@@ -124,12 +128,15 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
 
     for (size_t y = 0; y < height; y++)
     {
-        size_t y0 = y > SAUVOLA_RADIUS ? y - SAUVOLA_RADIUS : 0;
-        size_t y1 = y + SAUVOLA_RADIUS < height ? y + SAUVOLA_RADIUS : height - 1;
+        size_t y0 = (y > SAUVOLA_RADIUS ?
+            y - SAUVOLA_RADIUS : 0);
+        size_t y1 = (y + SAUVOLA_RADIUS < height ?
+            y + SAUVOLA_RADIUS : height - 1);
         for (size_t x = 0; x < width; x++)
         {
             size_t x0 = x > SAUVOLA_RADIUS ? x - SAUVOLA_RADIUS : 0;
-            size_t x1 = x + SAUVOLA_RADIUS < width ? x + SAUVOLA_RADIUS : width - 1;
+            size_t x1 = x + SAUVOLA_RADIUS < width ?
+                x + SAUVOLA_RADIUS : width - 1;
             double count = (double)((x1 - x0 + 1) * (y1 - y0 + 1));
 
             double window_sum = sum[(y1 + 1) * stride + x1 + 1]
@@ -146,7 +153,9 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
             double threshold = mean
                 * (1.0 + SAUVOLA_K * (sqrt(variance) / SAUVOLA_R - 1.0));
 
-            binary[y * width + x].black = gray[y * width + x].gray <= threshold;
+            binary[y * width + x].black = (
+                gray[y * width + x].gray <= threshold
+            );
         }
     }
 
@@ -214,7 +223,8 @@ int save_image(Image *image, const char *filename, image_type image_type)
             }
             else
             {
-                unsigned char value = image->binary_pixels[index].black ? 0 : 255;
+                unsigned char value = (image->binary_pixels[index].black ?
+                    0 : 255);
                 dst[x] = SDL_MapRGBA(surf->format, value, value, value, 255);
             }
         }
@@ -268,7 +278,8 @@ array *binary_image_to_array(Image *image)
 }
 
 // Return the pixel nearest to (x, y), or white if it is outside the image.
-// Pixel centers are at integer coordinates, so the image spans -0.5 to width - 0.5.
+// Pixel centers are at integer coordinates,
+// so the image spans -0.5 to width - 0.5.
 static ColoredPixel sample_colored(const ColoredPixel *src, size_t width,
     size_t height, double x, double y)
 {

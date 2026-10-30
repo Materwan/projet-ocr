@@ -35,7 +35,8 @@ void print_matrix(matrix *m) {
         dots[i] = '.';
     dots[PRINT_DIGIT] = '\0';
 
-    printf("Shape : (%lu, %lu)\n", (unsigned long)m->width, (unsigned long)m->height);
+    printf("Shape : (%lu, %lu)\n", (unsigned long)m->width,
+        (unsigned long)m->height);
     for (size_t y = 0; y < m->height; y++) {
         if (y == MAX_PRINT_ROWS / 2 && m->height > MAX_PRINT_ROWS) {
 

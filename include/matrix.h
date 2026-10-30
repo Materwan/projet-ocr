@@ -8,7 +8,8 @@
 
 #define MAX_PRINT_ROWS 10       // even number please
 #define MAX_PRINT_COLS 10       // even number please
-#define PRINT_DIGIT 5           // number of caracter to display (include '-' sign)
+#define PRINT_DIGIT 5           // number of caracter to display
+                                // (include '-' sign)
 
 /*
  * Intuition :

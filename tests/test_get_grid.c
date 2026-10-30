@@ -4,7 +4,7 @@
 int main(void)
 {
     //Load image
-    Image *image_black = load_image("bin/level_1_image_1_binary.png");
+    Image *image_black = load_image("images/level_1_image_1.png");
     if (image_black == NULL)
         return 1;
     image_to_gray(image_black);

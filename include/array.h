@@ -6,8 +6,8 @@
 #include <string.h>
 
 #define MAX_DIMENSION_PRINT 6  // even number please
-#define PRINT_DIGIT 5          // number of caracter to display (include '-' sign)
-
+#define PRINT_DIGIT 5          // number of caracter to display
+                               // (include '-' sign)
 
 // Array are used to store N dimensions elements, for example
 // the dataset (images to train the model) are

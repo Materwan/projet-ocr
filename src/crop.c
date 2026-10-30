@@ -22,7 +22,8 @@ Image *extract_letter(const Image *image, Rect cell) {
     for (size_t y = 0; y < cell.h; y++) {
         for (size_t x = 0; x < cell.w; x++) {
             res->binary_pixels[y * cell.w + x] =
-                image->binary_pixels[(y + cell.y) * image->width + (x + cell.x)];
+                image->binary_pixels[(y + cell.y) *
+                    image->width + (x + cell.x)];
         }
     }
 
@@ -39,7 +40,8 @@ Image *letter_normalize_size(const Image *image) {
     res->width = LETTER_SIZE;
     res->height = LETTER_SIZE;
 
-    res->binary_pixels = malloc(sizeof(BinaryPixel) * LETTER_SIZE * LETTER_SIZE);
+    res->binary_pixels = malloc(sizeof(BinaryPixel) *
+        LETTER_SIZE * LETTER_SIZE);
     if (!res->binary_pixels) {
         free(res);
         return NULL;
@@ -58,7 +60,8 @@ Image *letter_normalize_size(const Image *image) {
             size_t black = 0, total = 0;
             for (size_t sy = y0; sy < y1; sy++)
                 for (size_t sx = x0; sx < x1; sx++) {
-                    black += image->binary_pixels[sy * image->width + sx].black;
+                    black += image->binary_pixels[sy *
+                        image->width + sx].black;
                     total++;
                 }
             res->binary_pixels[y * LETTER_SIZE + x].black =

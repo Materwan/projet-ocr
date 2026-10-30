@@ -93,12 +93,11 @@ int test_extract_all(char *filename) {
 
 
 int main(int argc, char *argv[]) {
-    if (argc != 2) {
-        printf("No file provided\n");
-        return 1;
-    }
 
-    char *filename = argv[1];
+    char *filename;
+    if (argc != 2) {
+        filename = "images/level_1_image_1.png";
+    } else filename = argv[1];
 
     if (test_extract_letter(filename)) return 1;
     if (test_letter_normalize(filename)) return 1;

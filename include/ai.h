@@ -90,7 +90,11 @@ layer* create_dense_layer(size_t units, activation_function activation);
  *          NULL: if fail
  * 
  */
-model *create_model(size_t input_width, size_t input_height, loss_function loss);
+model *create_model(
+    size_t input_width,
+    size_t input_height,
+    loss_function loss
+);
 
 /*
  *
@@ -261,5 +265,38 @@ double compute_loss(model *m, matrix *y_true);
  * 
  */
 void loss_derivative(model *m, matrix *y_true, matrix *dZ);
+
+/*
+ * 
+ *      Function train
+ * 
+ *      Description: The main loop of model training
+ * 
+ *      Arguments:
+ *          m: the model
+ *          X: the inputs
+ *          y_true: the excpected values
+ *          epoch: the number of turns
+ *          lr: the learning rate
+ *          losses: the losses history
+ *          accuracies: the accuracies history
+ * 
+ *      Return:
+ *          0: if success
+ *          1: for bad argument
+ *          2: for forward propagation error
+ *          3: for backward propagation error
+ *          4: for update error
+ * 
+ */
+int train(
+    model *m,
+    matrix *X,
+    matrix *y_true,
+    size_t epoch,
+    double lr,
+    double **losses,
+    double **accuracies
+);
 
 #endif

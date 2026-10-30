@@ -61,11 +61,13 @@ int main(int argc, char *argv[]) {
 
             for (size_t x = cell.x; x < cell.x + cell.w; x++) {
                 image->color_pixels[cell.y * image->width + x] = red;
-                image->color_pixels[(cell.y + cell.h - 1) * image->width + x] = red;
+                image->color_pixels[(cell.y + cell.h - 1) *
+                    image->width + x] = red;
             }
             for (size_t y = cell.y; y < cell.y + cell.h; y++) {
                 image->color_pixels[y * image->width + cell.x] = red;
-                image->color_pixels[y * image->width + cell.x + cell.w - 1] = red;
+                image->color_pixels[y * image->width + cell.x +
+                    cell.w - 1] = red;
             }
         }
     }

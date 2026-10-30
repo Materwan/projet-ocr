@@ -12,7 +12,8 @@ typedef struct { unsigned char r, g, b, a; } ColoredPixel;
 
 typedef struct { unsigned char gray; } GrayPixel;
 
-typedef struct { bool black; } BinaryPixel; // black = true for a black pixel, false for a white one
+// black = true for a black pixel, false for a white one
+typedef struct { bool black; } BinaryPixel;
 
 typedef enum {
     COLOR,
@@ -151,7 +152,8 @@ array *binary_image_to_array(Image *image);
  *
  *      Function rotate_image
  *
- *      Description: Rotate the image by an angle in degrees (clockwise on screen).
+ *      Description: Rotate the image by an angle in degrees
+ *                   (clockwise on screen).
  *                   Gray and binary pixels are freed after a rotation.
  *
  *      Arguments:
