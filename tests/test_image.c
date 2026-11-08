@@ -1,4 +1,4 @@
-#include "../include/image.h"
+#include <image/image.h>
 
 int main(int argc, char **argv)
 {

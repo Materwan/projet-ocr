@@ -18,25 +18,46 @@ EPITA S3 project, 2026/2027.
 
 ## Installation
 
-You need gcc, make, SDL2 and SDL2_image:
+You need gcc, make, SDL2 and SDL2_image (`pkg-config` is optional, it only
+finds the SDL flags):
 
 ```bash
-sudo apt install build-essential libsdl2-dev libsdl2-image-dev
+sudo apt install build-essential pkg-config libsdl2-dev libsdl2-image-dev
 ```
 
 Then, from the project root:
 
 ```bash
-make            # builds main, solver, processing and ai into bin/
-make solver     # builds only the solver (no SDL needed)
-make processing # builds only the image pipeline
-make ai         # builds only the ai
-make tests      # builds and runs every unit test
-make clean      # removes build/ and bin/
+make            # build every program in the project root
+make solver     # build one program: ai processing solver ocr interface
+make clean      # remove build/ and the programs
 ```
 
-Objects go to `build/`, executables to `bin/`. The Makefile compiles with
-`-Wall -Wextra -Werror` and AddressSanitizer.
+Objects go to `build/`, which is git-ignored. `solver` does not need SDL, to
+build or to run. Every file compiles with `-Wall -Wextra`. Two options, to
+combine with a `make clean` when you change them:
+
+```bash
+make SANITIZE=1   # AddressSanitizer
+make WERROR=1     # warnings are errors (used by the CI)
+```
+
+`make style` checks the 80 columns and trailing spaces rules.
+
+## Tests
+
+There is one test program per file in `tests/`. They run from the project
+root, because some load `images/*.png`.
+
+```bash
+make tests               # build and run every test
+make test_crop           # build one test only (build/tests/test_crop)
+make run_test_crop       # build and run one test
+```
+
+To add a test, create `tests/test_<name>.c`: `make tests` picks it up. If it
+needs a module, add one line in the "Tests" block of the `Makefile`, for
+example `$(T)test_convolution: $(PROCESSING) $(IMAGE) $(COMMON)`.
 
 ## Usage
 
@@ -54,7 +75,7 @@ DIKCILEOKC
 ```
 
 ```bash
-./bin/solver grid.txt HORIZONTAL
+./solver grid.txt HORIZONTAL
 (0,0)(9,0)
 ```
 
@@ -72,28 +93,36 @@ Exit codes: `0` found, `1` not found, `2` missing argument, `3` empty file,
 around each detected letter:
 
 ```bash
-./bin/processing images/level_1_image_1.png output.png
+./processing images/level_1_image_1.png output.png
 # 17 x 17 letters detected, saved at output.png
 ```
 
 Exit code `0` on success, `1` on any error (bad usage, image not loaded, no
 grid found, image not saved).
 
-Sample grids (levels 1 to 3) are in `images/`.
+One sample grid per level (1 to 3) is in `images/`.
 
 ### Graphical interface and neural network
 
-- `main` currently returns without doing anything. `interface()` (in
-  `src/interface.c`) opens an 800x600 window that closes with the window's
+- `ocr` (`apps/main.c`) currently returns without doing anything.
+- `interface` (`apps/interface.c`) opens an 800x600 window, drawn by
+  `interface()` in `src/interface/interface.c`, that closes with the window's
   close button or the Escape key.
-- `ai` runs a small training demo on a dense network (`src/ai.c`).
+- `ai` (`apps/ai.c`) runs a small training demo on a dense network
+  (`src/ai/ai.c`).
 
 ## Repository layout
 
 ```
-images/    sample grids (levels 1 to 3)
-include/   headers (.h), one per module
-src/       sources (.c), one per module, plus main.c, solver.c and processing.c
+apps/      executables, one file each: main (ocr), solver, processing, ai, interface
+images/    sample grids, one per level
+src/       one folder per module
+  common/      array, matrix and random numbers (no SDL)
+  image/       image loading and saving, grayscale and binary conversion (SDL)
+  processing/  grid detection, cropping and the full pipeline
+  ai/          dense neural network
+  solver/      word search in a text grid
+  interface/   SDL window
 tests/     unit tests, one file per module (test_<module>.c)
 ```
 

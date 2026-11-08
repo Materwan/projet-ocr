@@ -1,57 +1,99 @@
-CC       := gcc
-CFLAGS   := -Wall -Wextra -Werror -g -fsanitize=address
-LDLIBS   := -lSDL2 -lSDL2_image -lm
+# make                 build every program in the project root
+# make solver          build one program (ai processing solver ocr interface)
+# make tests           build and run every unit test
+# make test_crop       build one test only (build/tests/test_crop)
+# make run_test_crop   build and run one test
+# make style           check the 80 columns / trailing spaces rules
+# make clean           remove build/ and the programs
+#
+# Options: make SANITIZE=1 (AddressSanitizer), make WERROR=1 (-Werror).
+# Run "make clean" first when you change them.
 
-SRC_DIR  := src
-TEST_DIR := tests
-BUILD    := build
-BIN      := bin
+CC     := gcc
+BUILD  := build
+APPS   := ai processing solver ocr interface
 
-# common library, except main.c
-LIB   := $(addprefix $(BUILD)/,array.o matrix.o random.o search_word.o)
-TESTS := $(patsubst $(TEST_DIR)/test_%.c,$(BIN)/test_%,$(wildcard $(TEST_DIR)/test_*.c))
+SDL_CFLAGS := $(shell pkg-config --cflags sdl2 SDL2_image 2>/dev/null)
+SDL_LIBS   := $(shell pkg-config --libs sdl2 SDL2_image 2>/dev/null \
+                || echo -lSDL2 -lSDL2_image)
 
-all: main solver processing ai
+CFLAGS := -std=gnu11 -Wall -Wextra -O2 -g -Isrc $(SDL_CFLAGS) -MMD -MP
+LDLIBS := -lm
 
-main: $(BUILD)/main.o $(LIB) | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+ifdef SANITIZE
+CFLAGS  += -fsanitize=address -fno-omit-frame-pointer
+LDFLAGS += -fsanitize=address
+endif
+ifdef WERROR
+CFLAGS  += -Werror
+endif
 
-solver: $(BUILD)/solver.o $(BUILD)/search_word.o | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@
+# Objects of a module (src/<module>/*.c).
+obj = $(patsubst %.c,$(BUILD)/%.o,$(wildcard src/$(1)/*.c))
+COMMON     := $(call obj,common)
+AI         := $(call obj,ai)
+IMAGE      := $(call obj,image)
+INTERFACE  := $(call obj,interface)
+PROCESSING := $(call obj,processing)
+SOLVER     := $(call obj,solver)
 
-processing: $(BUILD)/processing.o $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o $(BUILD)/crop.o | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+TESTS := $(patsubst tests/%.c,%,$(wildcard tests/test_*.c))
+T     := $(BUILD)/tests/
+TEST_BINS := $(addprefix $(T),$(TESTS))
 
-ai: $(BUILD)/ai.o $(BUILD)/ml.o $(BUILD)/matrix.o $(BUILD)/random.o $(BUILD)/loss.o | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $(BIN)/$@ $(LDLIBS)
+link = $(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 
-$(BIN)/test_%: $(TEST_DIR)/test_%.c $(BUILD)/%.o | $(BIN)
-	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+all: $(APPS)
 
-$(BIN)/test_convolution: $(BUILD)/array.o $(BUILD)/image.o
+# Programs: apps/<name>.c plus the modules they need.
+solver processing ai interface: %: $(BUILD)/apps/%.o
+	$(link)
+ocr: $(BUILD)/apps/main.o
+	$(link)
 
-$(BIN)/test_image: $(BUILD)/array.o
+solver:     $(SOLVER) $(COMMON)
+ai:         $(AI) $(COMMON)
+processing: $(PROCESSING) $(IMAGE) $(COMMON)
+interface:  $(INTERFACE) $(COMMON)
+ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
-$(BIN)/test_crop: $(BUILD)/array.o $(BUILD)/image.o $(BUILD)/get_grid.o
+# Tests: tests/<name>.c plus the modules they need.
+$(TEST_BINS): $(T)%: $(T)%.o
+	$(link)
 
-$(BIN)/test_get_grid: $(BUILD)/array.o $(BUILD)/image.o
+$(T)test_array $(T)test_matrix $(T)test_random: $(COMMON)
+$(T)test_image: $(IMAGE) $(COMMON)
+$(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
+$(T)test_ml: $(AI) $(COMMON)
+$(T)test_search_word: $(SOLVER) $(COMMON)
 
-$(BIN)/test_ml: $(BUILD)/loss.o $(BUILD)/matrix.o $(BUILD)/array.o $(BUILD)/random.o
+# Only what uses SDL links it (solver does not).
+processing ocr interface: LDLIBS += $(SDL_LIBS)
+$(T)test_image $(T)test_crop $(T)test_get_grid: LDLIBS += $(SDL_LIBS)
 
-$(BIN)/test_matrix: $(BUILD)/random.o
+# Tests run from the project root: they load images/*.png.
+tests: $(TEST_BINS)
+	@for t in $(TEST_BINS); do echo "== $$t"; ./$$t || exit 1; done; \
+	echo "All tests passed"
 
-test_%: $(BIN)/test_% ;
+$(TESTS): %: $(T)%
+$(addprefix run_,$(TESTS)): run_%: %
+	./$(T)$*
 
-$(BUILD)/%.o: $(SRC_DIR)/%.c | $(BUILD)
-	$(CC) $(CFLAGS) $^ -c -o $@
+$(BUILD)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) -c $< -o $@
 
-tests: $(TESTS)
-	for t in $(TESTS); do ./$$t || exit 1; done
-
-$(BUILD) $(BIN):
-	mkdir -p $@
+style:
+	@find src apps tests -name '*.[ch]' | xargs awk ' \
+	  { l = $$0; gsub(/\t/, "    ", l) } \
+	  length(l) > 80 { print FILENAME ":" FNR ": over 80 columns"; bad = 1 } \
+	  /[ \t\r]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
+	  END { exit bad }'
 
 clean:
-	rm -rf $(BUILD) $(BIN)
+	rm -rf $(BUILD) $(APPS)
 
-.PHONY: all tests clean
+-include $(patsubst %.c,$(BUILD)/%.d,$(wildcard src/*/*.c apps/*.c tests/*.c))
+
+.PHONY: all tests style clean $(TESTS) $(addprefix run_,$(TESTS))
