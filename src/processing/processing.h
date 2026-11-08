@@ -1,0 +1,13 @@
+#ifndef PROCESSING_H
+#define PROCESSING_H
+
+#include <image/image.h>
+#include <processing/convolution.h>
+#include <processing/crop.h>
+#include <processing/get_grid.h>
+
+#include <stdio.h>
+
+int pipeline(char *input, char *output);
+
+#endif

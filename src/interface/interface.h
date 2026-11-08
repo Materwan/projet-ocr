@@ -13,10 +13,10 @@
  *          None
  *
  *      Return:
- *          None
+ *          0 on normal closure (errors call errx and exit)
  *
  */
 
-void interface(void);
+int interface(void);
 
 #endif

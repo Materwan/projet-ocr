@@ -1,4 +1,4 @@
-#include "../include/array.h"
+#include <common/array.h>
 
 
 array *create_array(size_t *shape, size_t dimension) {
@@ -20,8 +20,12 @@ array *create_array(size_t *shape, size_t dimension) {
 
 
 void free_array(array *a) {
-    free(a->values);
-    free(a->shape);
+    if (a == NULL)
+        return;
+    if (a->values != NULL)
+        free(a->values);
+    if (a->shape != NULL)
+        free(a->shape);
     free(a);
 }
 
@@ -29,6 +33,8 @@ void free_array(array *a) {
 double *get_array_elt(array *a, size_t *pos) {
     size_t size = a->size;
     double *arr = a->values;
+    for (size_t i = 0;i<a->dimension;i++)
+        if (pos[i]>= a->shape[i]) return 0;
     for (size_t d = 0; d < a->dimension; d++) {
         size /= a->shape[d];
         arr = arr + (pos[d] * size);
@@ -44,8 +50,6 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
 
     printf("[");
     for (size_t i = 0; i < dim; i++) {
-
-        // Troncature : on affiche les premiers, puis "...", puis les derniers
         if (truncate && i == MAX_DIMENSION_PRINT / 2) {
             printf(is_last_dim ? " ... , " : " ...,\n");
             if (!is_last_dim) {
@@ -76,11 +80,12 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
 
 
 void print_array(array *a) {
-    if (!a) return;
+    if (!a) { printf("NULL\n"); return; };
 
     printf("Shape : (");
     for (size_t i = 0; i < a->dimension; i++) {
-        printf("%zu%s", a->shape[i], (i + 1 < a->dimension) ? ", " : "");
+        printf("%lu%s", (unsigned long)a->shape[i],
+            (i + 1 < a->dimension) ? ", " : "");
     }
     printf(")\n");
 
@@ -94,7 +99,9 @@ void print_array(array *a) {
 }
 
 
-static void array_mul_scal_rec(array *a, array *res, size_t *pos, size_t depth, double scalar) {
+static void array_mul_scal_rec(
+    array *a, array *res, size_t *pos, size_t depth, double scalar
+) {
     size_t dim = a->shape[depth];
     int is_last_dim = (depth == a->dimension - 1);
 
@@ -124,7 +131,9 @@ array *array_mul_scal(array *a, double scalar) {
 }
 
 
-static void array_fill_rec(array *res, size_t *pos, size_t depth, double value) {
+static void array_fill_rec(
+    array *res, size_t *pos, size_t depth, double value
+) {
     size_t dim = res->shape[depth];
     int is_last_dim = (depth == res->dimension - 1);
 
@@ -174,7 +183,7 @@ static void identity_rec(array *res, size_t *pos, size_t depth) {
 }
 
 
-array *identity(size_t size, size_t dimension) {
+array *identity_array(size_t size, size_t dimension) {
     size_t *shape = malloc(sizeof(size_t) * dimension);
     for (size_t i = 0; i < dimension; i++)
         shape[i] = size;
@@ -188,7 +197,7 @@ array *identity(size_t size, size_t dimension) {
 }
 
 
-array *arange(size_t *shape, size_t dimension) {
+array *arange_array(size_t *shape, size_t dimension) {
     array *res = create_array(shape, dimension);
 
     double value = 1.0;
@@ -198,4 +207,21 @@ array *arange(size_t *shape, size_t dimension) {
     }
 
     return res;
+}
+
+
+size_t *copy_shape(size_t *shape, size_t dim) {
+    if (!shape) return NULL;
+    size_t *res = malloc(sizeof(size_t) * dim);
+    for (size_t i = 0; i < dim; i++)
+        res[i] = shape[i];
+
+    return res;
+}
+
+
+void array_map(array *a, array_mapping_function func) {
+    for (size_t i = 0; i < a->size; i++) {
+        a->values[i] = func(a->values[i]);
+    }
 }

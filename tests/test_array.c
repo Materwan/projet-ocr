@@ -1,4 +1,4 @@
-#include "../include/array.h"
+#include <common/array.h>
 
 int main(void) {
 
@@ -7,8 +7,8 @@ int main(void) {
     shape[1] = 3;
     shape[2] = 3;
 
-    array *a1 = arange(shape, 3);
-    array *a2 = identity(3, 3);
+    array *a1 = arange_array(shape, 3);
+    array *a2 = identity_array(3, 3);
 
     print_array(a1);
     print_array(a2);

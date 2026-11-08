@@ -1,5 +1,9 @@
 #ifndef SEARCH_WORD_H
 #define SEARCH_WORD_H
+
+#include <stdbool.h>
+#include <string.h>
+#include <ctype.h>
 #include <stddef.h>
 
 typedef enum {STATUS_FOUND, STATUS_NOT_FOUND, STATUS_ERROR} Status;

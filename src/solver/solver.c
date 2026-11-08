@@ -1,7 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "../include/search_word.h"
+#include <solver/solver.h>
 
 /*
  *
@@ -47,19 +44,15 @@ void free_grid(char **grid, size_t row_count)
  *
  */
 
-int main(int argc, char **argv)
+int solver(char *file_path, char *word)
 {
     // Missing argument(s)
-    if (argc < 3)
-    {
-        printf("error: missing argument(s). %s <file> <word>\n", argv[0]);
-        return 2;
-    }
-    FILE *file = fopen(argv[1], "r");
+
+    FILE *file = fopen(file_path, "r");
     // File does not exist
     if (file == NULL)
     {
-        printf("error: file does not exist: %s\n", argv[1]);
+        printf("error: file does not exist: %s\n", file_path);
         return 4;
     }
     char **grid = NULL;
@@ -108,7 +101,7 @@ int main(int argc, char **argv)
         return 3;
     }
     // Call of the search_word function
-    Search_result res = search_word(grid, row_count, argv[2]);
+    Search_result res = search_word(grid, row_count, word);
     if (res.status == STATUS_ERROR)
     {
         printf("error: %s\n", res.error_message);

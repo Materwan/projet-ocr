@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build + tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ASAN
+            sanitize: "1"
+          - name: no sanitizer
+            sanitize: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libsdl2-dev libsdl2-image-dev
+
+      - name: Build everything
+        run: make -j"$(nproc)" WERROR=1 SANITIZE=${{ matrix.sanitize }}
+
+      - name: Run all tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1
+        run: make -j"$(nproc)" WERROR=1 SANITIZE=${{ matrix.sanitize }} tests
+
+  style:
+    name: style — 80 columns, no trailing whitespace
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: make style
+
+  solver-without-sdl:
+    name: solver builds and links without SDL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build only the solver, without the SDL packages
+        run: make solver WERROR=1
+
+      - name: Assert no SDL in the solver's link line
+        run: |
+          if ldd solver | grep -qi libsdl; then
+            echo "solver links SDL, the README claim is false:"
+            ldd solver | grep -i libsdl
+            exit 1
+          fi
+          echo "solver does not link SDL."

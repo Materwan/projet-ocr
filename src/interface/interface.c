@@ -1,8 +1,8 @@
 #include <err.h>
 #include <stdlib.h>
 #include <SDL2/SDL.h>
-#include "../include/interface.h"
-#include "../include/utils_interface.h"
+#include <interface/interface.h>
+#include <interface/utils_interface.h>
 
 /*
  *
@@ -18,11 +18,11 @@
  *          None
  *
  *      Return:
- *          None
+ *          0 on normal closure (errors call errx and exit)
  *
  */
 
-void interface(void)
+int interface(void)
 {
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
         errx(EXIT_FAILURE, "SDL_Init: %s", SDL_GetError());
@@ -121,4 +121,5 @@ void interface(void)
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
+    return 0;
 }

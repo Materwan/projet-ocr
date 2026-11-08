@@ -14,3 +14,17 @@ build/
 ## ignore editor and build metadata files
 .vscode
 .dist
+
+## binaries copied to the root by make
+/ai
+/processing
+/solver
+/ocr
+/interface
+*.exe
+
+## images written by the tests
+*_grey.png
+*_binary.png
+*_rotated.png
+/resize.png

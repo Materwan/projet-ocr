@@ -1,4 +1,4 @@
-#include "../include/matrix.h"
+#include <common/matrix.h>
 
 
 matrix *create_matrix(size_t width, size_t height) {
@@ -22,19 +22,21 @@ void free_matrix(matrix *m) {
 
 
 double *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
-    return matrix->values + y * matrix->width + x; 
+    return matrix->values + y * matrix->width + x;
 }
 
 
 void print_matrix(matrix *m) {
+    if (!m) { printf("NULL\n"); return; };
     char buf[64];
 
     char dots[PRINT_DIGIT + 1];
-    for (size_t i = 0; i <= PRINT_DIGIT; i++) 
+    for (size_t i = 0; i <= PRINT_DIGIT; i++)
         dots[i] = '.';
     dots[PRINT_DIGIT] = '\0';
 
-    printf("Shape : (%ld, %ld)\n", m->width, m->height);
+    printf("Shape : (%lu, %lu)\n", (unsigned long)m->width,
+        (unsigned long)m->height);
     for (size_t y = 0; y < m->height; y++) {
         if (y == MAX_PRINT_ROWS / 2 && m->height > MAX_PRINT_ROWS) {
 
@@ -118,7 +120,7 @@ matrix *matrix_mul_scal(matrix *m1, double scalar) {
 
     for (size_t y = 0; y < res->height; y++) {
         for (size_t x = 0; x < res->width; x++) {
-            *get_matrix_elt(res, x, y) *= scalar;
+            *get_matrix_elt(res, x, y) = *get_matrix_elt(m1, x, y) * scalar;
         }
     }
 
@@ -154,7 +156,7 @@ matrix *matrix_fill(size_t width, size_t height, double value) {
 }
 
 
-matrix *identity(size_t size) {
+matrix *identity_matrix(size_t size) {
     matrix *res = create_matrix(size, size);
 
     for (size_t y = 0; y < res->height; y++) {
@@ -170,7 +172,7 @@ matrix *identity(size_t size) {
 }
 
 
-matrix *arange(size_t width, size_t height) {
+matrix *arange_matrix(size_t width, size_t height) {
     matrix *res = create_matrix(width, height);
 
     double value = 1.0;
@@ -178,6 +180,59 @@ matrix *arange(size_t width, size_t height) {
         for (size_t x = 0; x < res->width; x++) {
             *get_matrix_elt(res, x, y) = value;
             value += 1.0;
+        }
+    }
+
+    return res;
+}
+
+
+void matrix_map(matrix *m, matrix_mapping_function func) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = func(*get_matrix_elt(m, x, y));
+        }
+    }
+}
+
+
+void matrix_ReLu_initialize(matrix *m, unsigned int n_in) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = random_weight_ReLu(n_in);
+        }
+    }
+}
+
+
+void matrix_sig_initialize(matrix *m, unsigned int n_in) {
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(m, x, y) = random_weight_sig(n_in);
+        }
+    }
+}
+
+
+matrix *copy_matrix(matrix *m) {
+    matrix *res = create_matrix(m->width, m->height);
+
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(res, x, y) = *get_matrix_elt(m, x, y);
+        }
+    }
+
+    return res;
+}
+
+
+matrix *transpose(matrix *m) {
+    matrix *res = create_matrix(m->height, m->width);
+
+    for (size_t y = 0; y < m->height; y++) {
+        for (size_t x = 0; x < m->width; x++) {
+            *get_matrix_elt(res, y, x) = *get_matrix_elt(m, x, y);
         }
     }
 
