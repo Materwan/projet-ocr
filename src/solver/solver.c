@@ -47,7 +47,7 @@ void free_grid(char **grid, size_t row_count)
 int solver(char *file_path, char *word)
 {
     // Missing argument(s)
-    
+
     FILE *file = fopen(file_path, "r");
     // File does not exist
     if (file == NULL)

@@ -1,6 +1,0 @@
-add_subdirectory(common)
-add_subdirectory(ai)
-add_subdirectory(image)
-add_subdirectory(interface)
-add_subdirectory(processing)
-add_subdirectory(solver)

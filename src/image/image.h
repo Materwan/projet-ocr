@@ -39,7 +39,7 @@ typedef struct {
     ColoredPixel *color_pixels;
     GrayPixel *gray_pixels;
     BinaryPixel *binary_pixels;
-    
+
 } Image;
 
 /*
@@ -47,15 +47,15 @@ typedef struct {
  *      Function create_image
  *
  *      Description: Create a blank image
- * 
+ *
  *      Arguments:
  *          w: the width
  *          h: the height
- * 
+ *
  *      Return:
  *          Image*: if success
  *          NULL: if fail
- * 
+ *
  */
 Image *create_image(size_t w, size_t h);
 
@@ -64,14 +64,14 @@ Image *create_image(size_t w, size_t h);
  *      Function load_image
  *
  *      Description: Load an image from a file
- * 
+ *
  *      Arguments:
  *          filename: path to the image file
- * 
+ *
  *      Return:
  *          Image*: if success
  *          NULL: if fail
- * 
+ *
  */
 Image *load_image(const char *filename);
 
@@ -80,10 +80,10 @@ Image *load_image(const char *filename);
  *      Function image_to_gray
  *
  *      Description: Convert an image to grayscale
- * 
+ *
  *      Arguments:
  *          image: pointer to the image to convert
- * 
+ *
  *      Return:
  *          0: if success
  *          -1: if fail
@@ -118,11 +118,11 @@ int gray_image_to_binary(Image *image);
  *          image: pointer to the image to save
  *          filename: path to the output file
  *          image_type: COLOR, GRAY or BINARY, the representation to save
- * 
+ *
  *      Return:
  *          0: if success
  *          -1: if fail
- * 
+ *
  */
 int save_image(Image *image, const char *filename, image_type image_type);
 
@@ -131,13 +131,13 @@ int save_image(Image *image, const char *filename, image_type image_type);
  *      Function free_image
  *
  *      Description: Free the memory allocated for an image
- * 
+ *
  *      Arguments:
  *          image: pointer to the image to free
- * 
+ *
  *      Return:
  *          void
- * 
+ *
  */
 void free_image(Image *image);
 

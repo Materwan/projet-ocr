@@ -134,7 +134,7 @@ size_t all_equal(size_t * distance, size_t size, size_t elt, size_t margin)
     size_t mini = 0;
     if (elt>=margin)
         mini = elt-margin;
-    while (count < size && 
+    while (count < size &&
         *(distance+count) >= mini &&
         *(distance+count) <= elt+margin)
         count++;

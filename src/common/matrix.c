@@ -22,7 +22,7 @@ void free_matrix(matrix *m) {
 
 
 double *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
-    return matrix->values + y * matrix->width + x; 
+    return matrix->values + y * matrix->width + x;
 }
 
 
@@ -31,7 +31,7 @@ void print_matrix(matrix *m) {
     char buf[64];
 
     char dots[PRINT_DIGIT + 1];
-    for (size_t i = 0; i <= PRINT_DIGIT; i++) 
+    for (size_t i = 0; i <= PRINT_DIGIT; i++)
         dots[i] = '.';
     dots[PRINT_DIGIT] = '\0';
 

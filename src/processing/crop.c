@@ -72,7 +72,8 @@ Image *letter_normalize_size(const Image *image) {
 }
 
 
-// Free grid->images, also when it is only partially filled (unset entries are zeroed)
+// Free grid->images, also when it is only partially filled
+// (unset entries are zeroed)
 static void free_letters(Grid *grid) {
     for (size_t row = 0; row < grid->height; row++) {
         if (!grid->images[row]) continue;

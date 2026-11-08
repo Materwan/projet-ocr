@@ -32,7 +32,7 @@ int main(void)
     size_t * grid_l = malloc(image->shape[1]*sizeof(size_t));
     if (!grid_l) {free_array(image); free(line); free(column); return 1;}
     size_t * grid_c = malloc(image->shape[0]*sizeof(size_t));
-    if (!grid_c) 
+    if (!grid_c)
     {
         free_array(image);
         free(line);
@@ -51,7 +51,7 @@ int main(void)
     for (size_t x = 0; x < size_l; x++)
         printf("%ld,",grid_l[x]);
     printf("\n\n");
-    
+
     //Test detection of column
     size_t size_c = detect_line_column(column,
         image->shape[0],
@@ -62,11 +62,11 @@ int main(void)
     for (size_t x = 0; x < size_c; x++)
         printf("%ld,",grid_c[x]);
     printf("\n\n");
-    
+
     free(line);
     free(column);
 
-    //Test clean up of line 
+    //Test clean up of line
     size_l = get_clean_line(image,grid_l,0.75,10);
     printf("===get_clean_line test with percent= 0.75 and margin= 20===\n");
     printf("size_l= %ld\n",size_l);
@@ -83,7 +83,7 @@ int main(void)
         printf("%ld, ",grid_c[x]);
     printf("\n\n");
     free(grid_c);
-    
+
     free_array(image);
     return 0;
 }

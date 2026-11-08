@@ -6,7 +6,7 @@
 layer* create_dense_layer(size_t units, activation_function activation) {
     if (units == 0 || units > MAX_UNITS) return NULL;
     layer *res = malloc(sizeof(layer));
-    
+
     res->units = units;
     res->act = activation;
 
@@ -197,7 +197,7 @@ static matrix *forward_layer(layer *l, matrix *input) {
     if (l->act == RELU) matrix_map(res, ReLu);
     else if (l->act == SIG) matrix_map(res, sigmoid);
     free_matrix(tmp);
-    
+
     if (l->last_act) free_matrix(l->last_act);
     l->last_act = copy_matrix(res);
 

@@ -94,9 +94,9 @@ int test_backward(void) {
     CHECK(!db_bad);
 
     free_matrix(y_true_bad_size);
-    
+
     matrix *y_true = arange_matrix(64, 128);
-    
+
     matrix **dW;
     matrix **db;
     CHECK(!back_propagation(m_normal, y_true, &dW, &db));

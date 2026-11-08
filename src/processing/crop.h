@@ -12,7 +12,7 @@
  *      Function extract_letter
  *
  *      Description: Extract a letter from the position of the cell.
- * 
+ *
  *      Arguments:
  *          image: the image from which extract the letter
  *          cell: the cell position to extract (must be non empty and
@@ -22,7 +22,7 @@
  *          NULL: error
  *          image: the extracted image (binary pixels only), to free with
  *                 free_image
- * 
+ *
  */
 Image *extract_letter(const Image *image, Rect cell);
 
@@ -31,15 +31,15 @@ Image *extract_letter(const Image *image, Rect cell);
  *      Function letter_normalize_size
  *
  *      Description: Normalize the size of an image.
- * 
+ *
  *      Arguments:
  *          image: the image to resize
- *          
+ *
  *      Return:
  *          NULL: error
  *          Image: the normalized image (LETTER_SIZE x LETTER_SIZE, binary
  *                 pixels only), to free with free_image
- * 
+ *
  */
 Image *letter_normalize_size(const Image *image);
 
@@ -58,7 +58,7 @@ Image *letter_normalize_size(const Image *image);
  *      Return:
  *          0: on success
  *          1: on fail (grid->images is NULL and nothing is leaked)
- * 
+ *
  */
 int extract_all(const Image *image, Grid *grid);
 

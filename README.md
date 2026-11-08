@@ -18,57 +18,46 @@ EPITA S3 project, 2026/2027.
 
 ## Installation
 
-You need gcc, CMake (3.20 or later), SDL2 and SDL2_image:
+You need gcc, make, SDL2 and SDL2_image (`pkg-config` is optional, it only
+finds the SDL flags):
 
 ```bash
-sudo apt install build-essential cmake libsdl2-dev libsdl2-image-dev
+sudo apt install build-essential pkg-config libsdl2-dev libsdl2-image-dev
 ```
 
 Then, from the project root:
 
 ```bash
-cmake -S . -B build
-cmake --build build -j
+make            # build every program in the project root
+make solver     # build one program: ai processing solver ocr interface
+make clean      # remove build/ and the programs
 ```
 
-Executables go to `build/apps/`: `ocr`, `solver`, `processing`, `ai`,
-`interface`. Objects and binaries stay in `build/`, which is git-ignored, so
-`rm -rf build` is always a safe reset.
-
-Build a single target, where the Makefile used to have `make solver`:
+Objects go to `build/`, which is git-ignored. `solver` does not need SDL, to
+build or to run. Every file compiles with `-Wall -Wextra`. Two options, to
+combine with a `make clean` when you change them:
 
 ```bash
-cmake --build build --target solver   # does not link SDL
-cmake --build build --target help     # every target, tests included
+make SANITIZE=1   # AddressSanitizer
+make WERROR=1     # warnings are errors (used by the CI)
 ```
 
-Two options, both on by default:
-
-```bash
-cmake -S . -B build -DOCR_TESTS=OFF      # skip the unit tests
-cmake -S . -B build -DOCR_SANITIZE=OFF   # no AddressSanitizer
-```
-
-Every target compiles with `-Wall -Wextra -Werror` and, unless
-`OCR_SANITIZE=OFF`, AddressSanitizer; the flags are declared once in the
-`ocr_flags` interface library at the root.
+`make style` checks the 80 columns and trailing spaces rules.
 
 ## Tests
 
-There is one test binary per file in `tests/`, all registered with CTest:
+There is one test program per file in `tests/`. They run from the project
+root, because some load `images/*.png`.
 
 ```bash
-ctest --test-dir build --output-on-failure
-ctest --test-dir build -R test_crop                           # a single test
-ctest --test-dir build --output-on-failure --repeat until-fail:10
+make tests               # build and run every test
+make test_crop           # build one test only (build/tests/test_crop)
+make run_test_crop       # build and run one test
 ```
 
-Adding a test is one line in the `OCR_TESTS` list of `tests/CMakeLists.txt` —
-the test name and the library it needs — and CMake links the rest:
-
-```cmake
-"test_convolution:ocr_processing"
-```
+To add a test, create `tests/test_<name>.c`: `make tests` picks it up. If it
+needs a module, add one line in the "Tests" block of the `Makefile`, for
+example `$(T)test_convolution: $(PROCESSING) $(IMAGE) $(COMMON)`.
 
 ## Usage
 
@@ -86,7 +75,7 @@ DIKCILEOKC
 ```
 
 ```bash
-./build/apps/solver grid.txt HORIZONTAL
+./solver grid.txt HORIZONTAL
 (0,0)(9,0)
 ```
 
@@ -104,14 +93,14 @@ Exit codes: `0` found, `1` not found, `2` missing argument, `3` empty file,
 around each detected letter:
 
 ```bash
-./build/apps/processing images/level_1_image_1.png output.png
+./processing images/level_1_image_1.png output.png
 # 17 x 17 letters detected, saved at output.png
 ```
 
 Exit code `0` on success, `1` on any error (bad usage, image not loaded, no
 grid found, image not saved).
 
-Sample grids (levels 1 to 3) are in `images/`.
+One sample grid per level (1 to 3) is in `images/`.
 
 ### Graphical interface and neural network
 
@@ -126,8 +115,8 @@ Sample grids (levels 1 to 3) are in `images/`.
 
 ```
 apps/      executables, one file each: main (ocr), solver, processing, ai, interface
-images/    sample grids (levels 1 to 3)
-src/       one folder per module, each built as a static library ocr_<module>
+images/    sample grids, one per level
+src/       one folder per module
   common/      array, matrix and random numbers (no SDL)
   image/       image loading and saving, grayscale and binary conversion (SDL)
   processing/  grid detection, cropping and the full pipeline

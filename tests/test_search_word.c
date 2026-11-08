@@ -82,6 +82,7 @@ int main(void)
     Search_result r12 = search_word(grid, 9, "epita");
     CHECK(r12.status == STATUS_NOT_FOUND);
 
-    printf(check_failures ? "search_word tests FAILED\n" : "All search_word tests passed\n");
+    printf(check_failures ? "search_word tests FAILED\n"
+                          : "All search_word tests passed\n");
     return CHECK_SUMMARY();
 }
