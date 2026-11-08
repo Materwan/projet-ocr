@@ -1,6 +1,7 @@
+#include <solver/search_word.h>
+
 #include <assert.h>
 #include <stdio.h>
-#include "../include/search_word.h"
 
 int main(void)
 {

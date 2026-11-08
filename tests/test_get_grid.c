@@ -1,5 +1,4 @@
-#include "../include/image.h"
-#include "../include/get_grid.h"
+#include <processing/get_grid.h>
 
 int main(void)
 {

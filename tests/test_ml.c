@@ -1,4 +1,4 @@
-#include "../include/ai.h"
+#include <ai/ai.h>
 
 #include <assert.h>
 #include <math.h>

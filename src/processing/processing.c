@@ -1,4 +1,4 @@
-#include "../include/crop.h"
+#include "crop.h"
 
 #define LETTER_MARGIN 5
 
@@ -8,11 +8,7 @@
  *
  *      Usage: processing <input image> <output image>
  */
-int main(int argc, char *argv[]) {
-    if (argc != 3) {
-        fprintf(stderr, "Usage: %s <input image> <output image>\n", argv[0]);
-        return 1;
-    }
+int pipeline(char *input, char *output) {
 
     int ret = 1;
     Image *image = NULL;
@@ -21,7 +17,7 @@ int main(int argc, char *argv[]) {
     ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
 
     // load and binarize the image
-    image = load_image(argv[1]);
+    image = load_image(input);
     if (!image) return ret;
     if (image_to_gray(image) || gray_image_to_binary(image)) {
         free_image(image);
@@ -36,7 +32,7 @@ int main(int argc, char *argv[]) {
     }
     grid = get_grid(binary);
     if (!grid) {
-        fprintf(stderr, "No grid found in %s\n", argv[1]);
+        fprintf(stderr, "No grid found in %s\n", input);
         free_array(binary);
         free_image(image);
         return ret;
@@ -72,7 +68,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    if (save_image(image, argv[2], COLOR)) {
+    if (save_image(image, output, COLOR)) {
         free_array(binary);
         free_image(image);
         if (grid) {
@@ -84,7 +80,7 @@ int main(int argc, char *argv[]) {
         return ret;
     }
     printf("%zu x %zu letters detected, saved at %s\n",
-        grid->width, grid->height, argv[2]);
+        grid->width, grid->height, output);
     ret = 0;
 
     free_array(binary);

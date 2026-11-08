@@ -27,16 +27,48 @@ sudo apt install build-essential libsdl2-dev libsdl2-image-dev
 Then, from the project root:
 
 ```bash
-make            # builds main, solver, processing and ai into bin/
-make solver     # builds only the solver (no SDL needed)
-make processing # builds only the image pipeline
-make ai         # builds only the ai
-make tests      # builds and runs every unit test
-make clean      # removes build/ and bin/
+cmake -S . -B build
+cmake --build build -j
 ```
 
-Objects go to `build/`, executables to `bin/`. The Makefile compiles with
-`-Wall -Wextra -Werror` and AddressSanitizer.
+Executables go to `build/apps/`: `ocr`, `solver`, `processing`, `ai`,
+`interface`. Objects and binaries stay in `build/`, which is git-ignored, so
+`rm -rf build` is always a safe reset.
+
+Build a single target, where the Makefile used to have `make solver`:
+
+```bash
+cmake --build build --target solver   # no SDL needed
+cmake --build build --target help     # every target, tests included
+```
+
+Two options, both on by default:
+
+```bash
+cmake -S . -B build -DOCR_TESTS=OFF      # skip the unit tests
+cmake -S . -B build -DOCR_SANITIZE=OFF   # no AddressSanitizer
+```
+
+Every target compiles with `-Wall -Wextra -Werror` and, unless
+`OCR_SANITIZE=OFF`, AddressSanitizer; the flags are declared once in the
+`ocr_flags` interface library at the root.
+
+## Tests
+
+There is one test binary per file in `tests/`, all registered with CTest:
+
+```bash
+ctest --test-dir build --output-on-failure
+ctest --test-dir build -R test_crop                           # a single test
+ctest --test-dir build --output-on-failure --repeat until-fail:10
+```
+
+Adding a test is one line in the `OCR_TESTS` list of `tests/CMakeLists.txt` —
+the test name and the library it needs — and CMake links the rest:
+
+```cmake
+"test_convolution:ocr_processing"
+```
 
 ## Usage
 

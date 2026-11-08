@@ -1,4 +1,4 @@
-#include "../include/crop.h"
+#include "crop.h"
 
 Image *extract_letter(const Image *image, Rect cell) {
     if (!image || !image->binary_pixels) return NULL;

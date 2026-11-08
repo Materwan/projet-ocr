@@ -1,7 +1,7 @@
-#include "../include/ai.h"
+#include "ai.h"
 
 
-int main(void) {
+int ai_example(void) {
     model *m = create_model(2, 4, LOSS_BCE);
     layer *l1 = create_dense_layer(16, RELU);
     layer *l2 = create_dense_layer(1, SIG);

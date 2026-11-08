@@ -6,7 +6,7 @@
 #include <string.h>
 #include <stdbool.h>
 
-#include "../include/array.h"
+#include "array.h"
 
 typedef struct { unsigned char r, g, b, a; } ColoredPixel;
 

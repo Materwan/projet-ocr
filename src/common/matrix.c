@@ -1,4 +1,4 @@
-#include "../include/matrix.h"
+#include "matrix.h"
 
 
 matrix *create_matrix(size_t width, size_t height) {

@@ -299,4 +299,6 @@ int train(
     double **accuracies
 );
 
+int ai_example(void);
+
 #endif
