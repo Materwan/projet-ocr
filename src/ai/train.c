@@ -110,6 +110,7 @@ int train(
 
         loss = compute_loss(m, y_true);
         accuracy = compute_accuracy(m, y_true);
+        free_matrix(y_pred);
 
         if (losses) (*losses)[i] = loss;
         if (accuracies) (*accuracies)[i] = accuracy;
@@ -128,7 +129,6 @@ int train(
 
         free(dW);
         free(db);
-        free_matrix(y_pred);
 
         printf("Loss : %.4f | Accuracy : %.4f\n", loss, accuracy);
     }
