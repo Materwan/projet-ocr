@@ -4,17 +4,16 @@
 #include <common/matrix.h>
 #include <common/random.h>
 
+#include <ai/activation.h>
+
 
 #define MAX_UNITS 16384
 
 
-typedef enum {
-    RELU,
-    SIG,
-    NONE
-} activation_function;
+typedef enum activation_function activation_function;
 
-typedef struct {
+
+typedef struct layer {
 
     matrix *weights;
     matrix *bias;
@@ -77,27 +76,7 @@ int init_layer(layer *l);
  */
 void destroy_layer(layer *l);
 
-/*
- *
- *      Function activation_derivative
- *
- *      Description: Give the value of the derivate of the
- *                   activation function on z act'(z)
- *
- *      Arguments:
- *          act: the activation function
- *          z: the value at which calculate the derivate
- *
- *      Return:
- *          double: the derivate at z
- *
- */
-double activation_derivative(activation_function act, double z);
-
 /* Compute the layer's output for `input` (stores last_in/last_z/last_act). */
 matrix *forward_layer(layer *l, matrix *input);
-
-/* Multiply dZ in place by act'(last_z) of layer `l`. */
-void apply_activation_derivative(layer *l, matrix *dZ);
 
 #endif
