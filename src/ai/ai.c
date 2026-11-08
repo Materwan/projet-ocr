@@ -3,8 +3,8 @@
 
 int ai_example(void) {
     model *m = create_model(2, 4, LOSS_BCE);
-    layer *l1 = create_dense_layer(16, RELU);
-    layer *l2 = create_dense_layer(1, SIG);
+    layer *l1 = create_layer(16, RELU);
+    layer *l2 = create_layer(1, SIG);
 
     size_t epoch = 30;
     double lr = 1;

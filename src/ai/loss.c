@@ -1,4 +1,7 @@
-#include <ai/ai.h>
+#include <math.h>
+
+#include <ai/loss.h>
+#include <ai/model.h>
 
 static double bce_per_sample(double a, double y) {
     double p = a;
