@@ -1,7 +1,7 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
-#include "array.h"
+#include <common/array.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>

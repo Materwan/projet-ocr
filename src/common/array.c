@@ -1,4 +1,4 @@
-#include "array.h"
+#include <common/array.h>
 
 
 array *create_array(size_t *shape, size_t dimension) {

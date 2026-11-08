@@ -1,4 +1,4 @@
-#include "search_word.h"
+#include <solver/search_word.h>
 
 
 typedef struct {

@@ -4,3 +4,4 @@ target_include_directories(ocr_solver PUBLIC ${PROJECT_SOURCE_DIR}/src)
 target_link_libraries(ocr_solver
   PUBLIC  ocr_common
   PRIVATE m)
+  

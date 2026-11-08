@@ -1,4 +1,4 @@
-#include "image.h"
+#include <image/image.h>
 
 Image *load_image(const char *filename)
 {

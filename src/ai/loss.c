@@ -1,4 +1,4 @@
-#include "ai.h"
+#include <ai/ai.h>
 
 static double bce_per_sample(double a, double y) {
     double p = a;

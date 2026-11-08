@@ -1,7 +1,7 @@
 #ifndef SOLVER_H
 #define SOLVER_H
 
-#include "search_word.h"
+#include <solver/search_word.h>
 
 #include <stdio.h>
 #include <stdlib.h>

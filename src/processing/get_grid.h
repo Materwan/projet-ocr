@@ -1,8 +1,8 @@
 #ifndef GET_GRID_H
 #define GET_GRID_H
 
-#include <array.h>
-#include <image.h>
+#include <common/array.h>
+#include <image/image.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>

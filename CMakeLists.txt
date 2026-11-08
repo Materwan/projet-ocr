@@ -3,7 +3,7 @@ project(ocr C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)   # pour clangd / ton éditeur
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(OCR_SANITIZE "Build with AddressSanitizer" ON)
 option(OCR_TESTS "Build the unit tests" ON)
@@ -11,7 +11,7 @@ option(OCR_TESTS "Build the unit tests" ON)
 add_library(ocr_flags INTERFACE)
 target_compile_options(ocr_flags INTERFACE -Wall -Wextra -Werror)
 if(OCR_SANITIZE)
-  target_compile_options(ocr_flags INTERFACE -fsanitize=address)
+  target_compile_options(ocr_flags INTERFACE -fsanitize=address -fno-omit-frame-pointer -g)
   target_link_options(ocr_flags INTERFACE -fsanitize=address)
 endif()
 

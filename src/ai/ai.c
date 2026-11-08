@@ -1,4 +1,4 @@
-#include "ai.h"
+#include <ai/ai.h>
 
 
 int ai_example(void) {

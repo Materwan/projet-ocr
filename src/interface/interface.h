@@ -6,15 +6,15 @@
 
 /*
  *
- *		Function interface
+ *      Function interface
  *
- *		Description: Initialize SDL, create a window and a renderer,
- *		then run the main event loop until the user closes the window
- *		or presses Escape.
+ *      Description: Initialize SDL, create a window and a renderer,
+ *      then run the main event loop until the user closes the window
+ *      or presses Escape.
  *
- *		Return:
- *			0 on success (normal window closure)
- *			1 on failure to initialize SDL, the window, or the renderer
+ *      Return:
+ *          0 on success (normal window closure)
+ *          1 on failure to initialize SDL, the window, or the renderer
  *
  */
 int interface(void);

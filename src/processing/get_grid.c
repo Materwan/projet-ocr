@@ -1,4 +1,4 @@
-#include "get_grid.h"
+#include <processing/get_grid.h>
 
 size_t * get_number_black_pixel_per_line(array * image)
 {

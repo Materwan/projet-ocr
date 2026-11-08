@@ -1,7 +1,7 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
-#include "random.h"
+#include <common/random.h>
 
 #include <stdlib.h>
 #include <stdio.h>

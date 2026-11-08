@@ -1,8 +1,8 @@
 #ifndef AI_H
 #define AI_H
 
-#include <matrix.h>
-#include <random.h>
+#include <common/matrix.h>
+#include <common/random.h>
 
 #include <string.h>
 #include <math.h>

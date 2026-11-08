@@ -1,5 +1,5 @@
-#include "convolution.h"
-#include <math.h>
+#include <processing/convolution.h>
+
 
 double filter(array* image, array* kernel, size_t x, size_t y)
 {
