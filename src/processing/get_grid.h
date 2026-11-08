@@ -1,6 +1,9 @@
 #ifndef GET_GRID_H
 #define GET_GRID_H
 
+#include <array.h>
+#include <image.h>
+
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 
@@ -8,8 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
-#include "array.h"
-#include "image.h"
 
 
 typedef struct { size_t x, y, w, h; } Rect;

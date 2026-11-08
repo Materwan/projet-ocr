@@ -1,4 +1,4 @@
-add_library(ocr_common STATIC array.c image.c matrix.c random.c)
+add_library(ocr_common STATIC array.c matrix.c random.c)
 target_include_directories(ocr_common PUBLIC
     ${PROJECT_SOURCE_DIR}/src
     ${PROJECT_SOURCE_DIR}/src/common)

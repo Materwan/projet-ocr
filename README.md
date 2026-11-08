@@ -18,10 +18,10 @@ EPITA S3 project, 2026/2027.
 
 ## Installation
 
-You need gcc, make, SDL2 and SDL2_image:
+You need gcc, CMake (3.20 or later), SDL2 and SDL2_image:
 
 ```bash
-sudo apt install build-essential libsdl2-dev libsdl2-image-dev
+sudo apt install build-essential cmake libsdl2-dev libsdl2-image-dev
 ```
 
 Then, from the project root:
@@ -38,7 +38,7 @@ Executables go to `build/apps/`: `ocr`, `solver`, `processing`, `ai`,
 Build a single target, where the Makefile used to have `make solver`:
 
 ```bash
-cmake --build build --target solver   # no SDL needed
+cmake --build build --target solver   # does not link SDL
 cmake --build build --target help     # every target, tests included
 ```
 
@@ -86,7 +86,7 @@ DIKCILEOKC
 ```
 
 ```bash
-./bin/solver grid.txt HORIZONTAL
+./build/apps/solver grid.txt HORIZONTAL
 (0,0)(9,0)
 ```
 
@@ -104,7 +104,7 @@ Exit codes: `0` found, `1` not found, `2` missing argument, `3` empty file,
 around each detected letter:
 
 ```bash
-./bin/processing images/level_1_image_1.png output.png
+./build/apps/processing images/level_1_image_1.png output.png
 # 17 x 17 letters detected, saved at output.png
 ```
 
@@ -115,17 +115,25 @@ Sample grids (levels 1 to 3) are in `images/`.
 
 ### Graphical interface and neural network
 
-- `main` currently returns without doing anything. `interface()` (in
-  `src/interface.c`) opens an 800x600 window that closes with the window's
+- `ocr` (`apps/main.c`) currently returns without doing anything.
+- `interface` (`apps/interface.c`) opens an 800x600 window, drawn by
+  `interface()` in `src/interface/interface.c`, that closes with the window's
   close button or the Escape key.
-- `ai` runs a small training demo on a dense network (`src/ai.c`).
+- `ai` (`apps/ai.c`) runs a small training demo on a dense network
+  (`src/ai/ai.c`).
 
 ## Repository layout
 
 ```
+apps/      executables, one file each: main (ocr), solver, processing, ai, interface
 images/    sample grids (levels 1 to 3)
-include/   headers (.h), one per module
-src/       sources (.c), one per module, plus main.c, solver.c and processing.c
+src/       one folder per module, each built as a static library ocr_<module>
+  common/      array, matrix and random numbers (no SDL)
+  image/       image loading and saving, grayscale and binary conversion (SDL)
+  processing/  grid detection, cropping and the full pipeline
+  ai/          dense neural network
+  solver/      word search in a text grid
+  interface/   SDL window
 tests/     unit tests, one file per module (test_<module>.c)
 ```
 

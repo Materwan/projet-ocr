@@ -1,16 +1,4 @@
 #include "image.h"
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
-
-#include <stdio.h>
-#include <string.h>
-#include <stdlib.h>
-#include <stddef.h>
-#include <math.h>
-
-#define SAUVOLA_RADIUS 7
-#define SAUVOLA_K 0.1
-#define SAUVOLA_R 128.0
 
 Image *load_image(const char *filename)
 {

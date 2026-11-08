@@ -1,6 +1,6 @@
 set(OCR_TESTS
   "test_array:ocr_common"      "test_matrix:ocr_common"
-  "test_random:ocr_common"     "test_image:ocr_processing"
+  "test_random:ocr_common"     "test_image:ocr_image"
   "test_crop:ocr_processing"   "test_get_grid:ocr_processing"
   "test_ml:ocr_ai"             "test_search_word:ocr_solver")
 

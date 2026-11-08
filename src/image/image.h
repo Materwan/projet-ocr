@@ -1,12 +1,21 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
-#include <stdlib.h>
+#include "array.h"
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <stddef.h>
 #include <stdbool.h>
+#include <math.h>
 
-#include "array.h"
+#define SAUVOLA_RADIUS 7
+#define SAUVOLA_K 0.1
+#define SAUVOLA_R 128.0
 
 typedef struct { unsigned char r, g, b, a; } ColoredPixel;
 

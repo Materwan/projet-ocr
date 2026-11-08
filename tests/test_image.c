@@ -1,4 +1,4 @@
-#include <common/image.h>
+#include <image.h>
 
 int main(int argc, char **argv)
 {

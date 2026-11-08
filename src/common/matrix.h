@@ -1,10 +1,11 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
+#include "random.h"
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "random.h"
 
 #define MAX_PRINT_ROWS 10       // even number please
 #define MAX_PRINT_COLS 10       // even number please

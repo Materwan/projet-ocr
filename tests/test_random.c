@@ -1,4 +1,4 @@
-#include <common/random.h>
+#include <random.h>
 
 int main(void) {
 

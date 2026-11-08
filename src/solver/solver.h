@@ -1,3 +1,6 @@
+#ifndef SOLVER_H
+#define SOLVER_H
+
 #include "search_word.h"
 
 #include <stdio.h>
@@ -5,3 +8,5 @@
 #include <string.h>
 
 int solver(char *file_path, char *word);
+
+#endif

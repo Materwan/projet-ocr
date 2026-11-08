@@ -1,8 +1,5 @@
 #include "interface.h"
 
-#include <SDL2/SDL.h>
-#include <stdio.h>
-
 int interface(void){ 		
 	 //		SDL_Init() initializes the requested subsystems.
 	 // 	SDL_INIT_VIDEO -> initialize only the video subsystem

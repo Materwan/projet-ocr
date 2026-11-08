@@ -1,9 +1,9 @@
 #ifndef CROP_H
 #define CROP_H
 
-#include <math.h>
-
 #include "get_grid.h"
+
+#include <math.h>
 
 #define LETTER_SIZE 28
 

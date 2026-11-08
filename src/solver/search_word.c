@@ -1,7 +1,5 @@
 #include "search_word.h"
-#include <stdbool.h>
-#include <string.h>
-#include <ctype.h>
+
 
 typedef struct {
     int dx;
