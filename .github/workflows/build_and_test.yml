@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  push:
+    branches: [main, rebuid_cmake]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: build + tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debug + ASAN
+            build_type: Debug
+            sanitize: "ON"
+          - name: Release
+            build_type: Release
+            sanitize: "OFF"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake libsdl2-dev libsdl2-image-dev
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DOCR_TESTS=ON \
+            -DOCR_SANITIZE=${{ matrix.sanitize }}
+
+      - name: Build everything
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Check that every .c file is compiled
+        run: |
+          python3 - <<'EOF'
+          import json, pathlib, sys
+          cc = json.load(open("build/compile_commands.json"))
+          built = {pathlib.Path(e["file"]).resolve() for e in cc}
+          sources = set()
+          for d in ("src", "apps", "tests"):
+              sources |= {p.resolve() for p in pathlib.Path(d).rglob("*.c")}
+          missing = sorted(sources - built)
+          if missing:
+              print("These sources are not built by any target:")
+              for p in missing:
+                  print("  -", p.relative_to(pathlib.Path.cwd()))
+              sys.exit(1)
+          print(f"{len(sources)} source files, all compiled.")
+          EOF
+
+      - name: Run all tests
+        env:
+          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:detect_stack_use_after_return=1
+          UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+        run: |
+          ctest --test-dir build \
+            --output-on-failure \
+            --no-tests=error \
+            --timeout 300
+
+      - name: Upload CTest logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ctest-logs-${{ matrix.name }}
+          path: build/Testing/Temporary/
+          if-no-files-found: ignore
+
+  style:
+    name: style — 80 columns, no trailing whitespace
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No line over 80 columns in .c / .h
+        run: |
+          python3 - <<'EOF'
+          import subprocess, sys
+
+          LIMIT = 80
+          TAB = 4          # largeur d'une tabulation ; interface.c en utilise
+          files = subprocess.run(
+              ["git", "ls-files", "*.c", "*.h"],
+              capture_output=True, text=True, check=True,
+          ).stdout.split()
+
+          too_long, trailing = [], []
+          for f in files:
+              with open(f, encoding="utf-8", errors="replace") as fh:
+                  for n, line in enumerate(fh, 1):
+                      raw = line.rstrip("\n").rstrip("\r")
+                      width = len(raw.expandtabs(TAB))
+                      if width > LIMIT:
+                          too_long.append((f, n, width))
+                      if raw != raw.rstrip():
+                          trailing.append((f, n))
+
+          if too_long:
+              print(f"{len(too_long)} line(s) over {LIMIT} columns:\n")
+              for f, n, w in sorted(too_long):
+                  print(f"  {f}:{n}: {w} columns")
+          if trailing:
+              print(f"\n{len(trailing)} line(s) with trailing whitespace:\n")
+              for f, n in sorted(trailing):
+                  print(f"  {f}:{n}")
+
+          if too_long or trailing:
+              sys.exit(1)
+
+          print(f"{len(files)} files checked, all lines <= {LIMIT} columns.")
+          EOF
+
+  solver-without-sdl:
+    name: solver links no SDL
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake libsdl2-dev libsdl2-image-dev
+
+      - name: Configure without tests or sanitizers
+        run: cmake -S . -B build -DOCR_TESTS=OFF -DOCR_SANITIZE=OFF
+
+      - name: Build only the solver
+        run: cmake --build build --target solver -j"$(nproc)"
+
+      - name: Assert no SDL in the solver's link line
+        run: |
+          if ldd build/apps/solver | grep -qi libsdl; then
+            echo "solver links SDL, the README claim is false:"
+            ldd build/apps/solver | grep -i libsdl
+            exit 1
+          fi
+          echo "solver does not link SDL."

@@ -140,8 +140,6 @@ size_t all_equal(size_t * distance, size_t size, size_t elt, size_t margin)
         count++;
     if (count >= size-1)
         return count + 1;
-    if (!count&&*(distance+count)+*(distance+count-1) <= elt+margin)
-        return count-1;
     return count;
 }
 

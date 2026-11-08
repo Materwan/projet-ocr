@@ -1,25 +1,26 @@
 #include <processing/crop.h>
-
-#include <assert.h>
+#include "check.h"
 
 int test_extract_letter(char *filename) {
 
     Image *image = load_image(filename);
-    assert(image);
+    CHECK(image);
+    if (!image) return 1;
 
-    assert(!image_to_gray(image));
-    assert(!gray_image_to_binary(image));
+    CHECK(!image_to_gray(image));
+    CHECK(!gray_image_to_binary(image));
 
     Rect rect_fail = { .x = 1000, .y = 1000, .w = 1000, .h = 1000};
     Image *extract_fail = extract_letter(image, rect_fail);
-    assert(!extract_fail);
+    CHECK(!extract_fail);
 
     Rect rect_success = { .x = 200, .y = 100, .w = 300, .h = 100};
     Image *extract_success = extract_letter(image, rect_success);
-    assert(extract_success);
-    assert(extract_success->width == 300);
-    assert(extract_success->height == 100);
-    assert(extract_success->binary_pixels);
+    CHECK(extract_success);
+    if (!extract_success) return 1;
+    CHECK(extract_success->width == 300);
+    CHECK(extract_success->height == 100);
+    CHECK(extract_success->binary_pixels);
 
     free_image(image);
     free_image(extract_success);
@@ -34,19 +35,21 @@ int test_letter_normalize(char *filename) {
     char resize_path[] = "resize.png";
 
     Image *image = load_image(filename);
-    assert(image);
+    CHECK(image);
+    if (!image) return 1;
 
-    assert(!image_to_gray(image));
-    assert(!gray_image_to_binary(image));
+    CHECK(!image_to_gray(image));
+    CHECK(!gray_image_to_binary(image));
 
     Rect rect = { .x = 200, .y = 100, .w = 300, .h = 100};
     Image *extract = extract_letter(image, rect);
 
     Image *resize_success = letter_normalize_size(extract);
-    assert(resize_success);
-    assert(resize_success->binary_pixels);
+    CHECK(resize_success);
+    if (!resize_success) return 1;
+    CHECK(resize_success->binary_pixels);
 
-    assert(!save_image(resize_success, resize_path, BINARY));
+    CHECK(!save_image(resize_success, resize_path, BINARY));
     printf("Resized image saved at %s\n", resize_path);
 
     free_image(image);
@@ -61,10 +64,11 @@ int test_letter_normalize(char *filename) {
 int test_extract_all(char *filename) {
 
     Image *image = load_image(filename);
-    assert(image);
+    CHECK(image);
+    if (!image) return 1;
 
-    assert(!image_to_gray(image));
-    assert(!gray_image_to_binary(image));
+    CHECK(!image_to_gray(image));
+    CHECK(!gray_image_to_binary(image));
 
     array *image_array = binary_image_to_array(image);
 
@@ -72,8 +76,8 @@ int test_extract_all(char *filename) {
 
     printf("%ld, %ld\n", grid->width, grid->height);
 
-    assert(!extract_all(image, grid));
-    assert(grid->images);
+    CHECK(!extract_all(image, grid));
+    CHECK(grid->images);
 
     free_array(image_array);
     free_image(image);
@@ -103,7 +107,7 @@ int main(int argc, char *argv[]) {
     if (test_letter_normalize(filename)) return 1;
     if (test_extract_all(filename)) return 1;
 
-    printf("Test crop passed\n");
+    printf(check_failures ? "Test crop FAILED\n" : "Test crop passed\n");
 
-    return 0;
+    return CHECK_SUMMARY();
 }
