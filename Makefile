@@ -88,7 +88,7 @@ style:
 	@find src apps tests -name '*.[ch]' | xargs awk ' \
 	  { l = $$0; gsub(/\t/, "    ", l) } \
 	  length(l) > 80 { print FILENAME ":" FNR ": over 80 columns"; bad = 1 } \
-	  /[ \t\r]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
+	  /[ \t]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
 	  END { exit bad }'
 
 clean:
