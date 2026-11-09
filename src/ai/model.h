@@ -127,73 +127,35 @@ matrix *forward_propagation(model *m, matrix *input);
 
 /*
  *
- *      Function back_propagation
+ *      Function save_model
  *
- *      Description: Calculate the gradient of the prams
+ *      Description: Save the model weights
  *
  *      Arguments:
  *          m: the model
- *          y_true: the expected output
- *          dW: the gradients of the weigths
- *          db: the gradients of the bias
+ *          file_path: the file to write
  *
  *      Return:
  *          0: on success
  *          1: on fail
  *
  */
-int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db);
+int save_model(model *m, const char *file_path);
 
 /*
  *
- *      Function back_propagation
+ *      Function load_model
  *
- *      Description: Calculate the gradient of the prams
- *
- *      Arguments:
- *          m: the model
- *          dW: the gradients of the weigths
- *          db: the gradients of the bias
- *          learning_rate: the prams factor modification
- *
- *      Return:
- *          0: on success
- *          1: on fail
- *
- */
-int update(model *m, matrix **dW, matrix **db, double learning_rate);
-
-/*
- *
- *      Function train
- *
- *      Description: The main loop of model training
+ *      Description: Load a model weight from file
  *
  *      Arguments:
- *          m: the model
- *          X: the inputs
- *          y_true: the excpected values
- *          epoch: the number of turns
- *          lr: the learning rate
- *          losses: the losses history
- *          accuracies: the accuracies history
+ *          file_path: the file to read
  *
  *      Return:
- *          0: if success
- *          1: for bad argument
- *          2: for forward propagation error
- *          3: for backward propagation error
- *          4: for update error
+ *          model: on success
+ *          NULL: on fail
  *
  */
-int train(
-    model *m,
-    matrix *X,
-    matrix *y_true,
-    size_t epoch,
-    double lr,
-    double **losses,
-    double **accuracies
-);
+model *load_model(const char *file_path);
 
 #endif
