@@ -17,8 +17,9 @@ SDL_CFLAGS := $(shell pkg-config --cflags sdl2 SDL2_image 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 SDL2_image 2>/dev/null \
                 || echo -lSDL2 -lSDL2_image)
 
-CFLAGS := -std=gnu11 -Wall -Wextra -O2 -g -Isrc $(SDL_CFLAGS) -MMD -MP
+CFLAGS := -std=gnu11 -Wall -Wextra -O2 -g -fopenmp -Isrc $(SDL_CFLAGS) -MMD -MP
 LDLIBS := -lm
+LDFLAGS += -fopenmp
 
 ifdef SANITIZE
 CFLAGS  += -fsanitize=address -fno-omit-frame-pointer
@@ -52,7 +53,7 @@ ocr: $(BUILD)/apps/main.o
 	$(link)
 
 solver:     $(SOLVER) $(COMMON)
-ai:         $(AI) $(COMMON)
+ai:         $(AI) $(COMMON) $(IMAGE)
 processing: $(PROCESSING) $(IMAGE) $(COMMON)
 interface:  $(INTERFACE) $(COMMON)
 ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
@@ -65,12 +66,13 @@ $(T)test_array $(T)test_matrix $(T)test_random: $(COMMON)
 $(T)test_image: $(IMAGE) $(COMMON)
 $(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
-$(T)test_optimizer $(T)test_train: $(AI) $(COMMON)
+$(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
 $(T)test_search_word: $(SOLVER) $(COMMON)
 
-# Only what uses SDL links it (solver does not).
-processing ocr interface: LDLIBS += $(SDL_LIBS)
-$(T)test_image $(T)test_crop $(T)test_get_grid: LDLIBS += $(SDL_LIBS)
+# Only what uses SDL links it (solver does not). Every test does: the ai
+# tests pull image.o through dataset.o.
+processing ocr interface ai: LDLIBS += $(SDL_LIBS)
+$(TEST_BINS): LDLIBS += $(SDL_LIBS)
 
 # Tests run from the project root: they load images/*.png.
 tests: $(TEST_BINS)
