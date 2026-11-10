@@ -27,7 +27,7 @@ static void test_load_dataset(void) {
 
             for (size_t sample = 0; sample < d->nb_sample; sample++) {
                 for (size_t pixel = 0; pixel < 28 * 28; pixel++) {
-                    double value = *get_matrix_elt(d->X, pixel, sample);
+                    float value = *get_matrix_elt(d->X, pixel, sample);
                     if (value != 0.0 && value != 1.0)
                         pixels_are_binary = 0;
                 }
@@ -35,7 +35,7 @@ static void test_load_dataset(void) {
                 size_t label_count = 0;
                 size_t sample_label = 0;
                 for (size_t label = 0; label < 26; label++) {
-                    double value = *get_matrix_elt(d->y, label, sample);
+                    float value = *get_matrix_elt(d->y, label, sample);
                     if (value == 1.0) {
                         label_count++;
                         sample_label = label;

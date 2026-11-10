@@ -2,13 +2,13 @@
 
 #include "check.h"
 
-static int near(double a, double b) {
+static int near(float a, float b) {
     return fabs(a - b) < 1e-9;
 }
 
-static matrix *from_values(size_t width, size_t height, const double *v) {
+static matrix *from_values(size_t width, size_t height, const float *v) {
     matrix *m = create_matrix(width, height);
-    memcpy(m->values, v, sizeof(double) * width * height);
+    memcpy(m->values, v, sizeof(float) * width * height);
     return m;
 }
 
@@ -21,7 +21,7 @@ static model *known_model(loss_function loss) {
     add_layer(m, create_layer(1, NONE));
     init_model(m);
 
-    double w0[] = {1, 2, 3, 4};
+    float w0[] = {1, 2, 3, 4};
     memcpy(m->layers[0]->weights->values, w0, sizeof w0);
     m->layers[0]->bias->values[0] = 1;
     m->layers[0]->bias->values[1] = -1;
@@ -34,7 +34,7 @@ static model *known_model(loss_function loss) {
 
 // Samples [1, 1] and [0, -1]: the model above predicts 10 and 0.
 static matrix *known_input(void) {
-    double x[] = {1, 1, 0, -1};
+    float x[] = {1, 1, 0, -1};
     return from_values(2, 2, x);
 }
 
@@ -50,7 +50,7 @@ static void free_grads(model *m, matrix **dW, matrix **db) {
 static void test_back_propagation_invalid(void) {
     model *m = known_model(LOSS_MSE);
     matrix *x = known_input();
-    double yv[] = {1, 0};
+    float yv[] = {1, 0};
     matrix *y = from_values(1, 2, yv);
     matrix **dW;
     matrix **db;
@@ -91,8 +91,8 @@ static void test_back_propagation_values(void) {
     m->layers[0]->weights->values[1] = 2;
     m->layers[0]->bias->values[0] = 0;
 
-    double xv[] = {3, 4, 1, 0};
-    double yv[] = {10, 0};
+    float xv[] = {3, 4, 1, 0};
+    float yv[] = {10, 0};
     matrix *x = from_values(2, 2, xv);
     matrix *y = from_values(1, 2, yv);
     free_matrix(forward_propagation(m, x));
@@ -114,21 +114,21 @@ static void test_back_propagation_values(void) {
     destroy_model(m);
 }
 
-static double loss_of(model *m, matrix *x, matrix *y) {
+static float loss_of(model *m, matrix *x, matrix *y) {
     free_matrix(forward_propagation(m, x));
     return compute_loss(m, y);
 }
 
 // Compare the analytic gradients with central finite differences.
 static void check_param(model *m, matrix *x, matrix *y,
-                        double *p, double analytic) {
-    const double eps = 1e-5;
-    double old = *p;
+                        float *p, float analytic) {
+    const float eps = 1e-5;
+    float old = *p;
 
     *p = old + eps;
-    double plus = loss_of(m, x, y);
+    float plus = loss_of(m, x, y);
     *p = old - eps;
-    double minus = loss_of(m, x, y);
+    float minus = loss_of(m, x, y);
     *p = old;
 
     CHECK(fabs((plus - minus) / (2.0 * eps) - analytic) < 1e-6);
@@ -144,7 +144,7 @@ static void test_gradients(loss_function loss) {
 
     matrix *x = create_matrix(3, 4);
     for (size_t i = 0; i < 12; i++) x->values[i] = get_random(1.0);
-    double yv[] = {1, 0, 1, 0};
+    float yv[] = {1, 0, 1, 0};
     matrix *y = from_values(1, 4, yv);
 
     free_matrix(forward_propagation(m, x));
@@ -181,8 +181,8 @@ static model *xnor_model(activation_function out, matrix **x, matrix **y) {
     add_layer(m, create_layer(1, out));
     init_model(m);
 
-    double xv[] = {0, 0, 0, 1, 1, 0, 1, 1};
-    double yv[] = {1, 0, 0, 1};
+    float xv[] = {0, 0, 0, 1, 1, 0, 1, 1};
+    float yv[] = {1, 0, 0, 1};
     *x = from_values(2, 4, xv);
     *y = from_values(1, 4, yv);
     return m;
@@ -222,8 +222,8 @@ static void test_train(void) {
     matrix *y;
     model *m = xnor_model(SIG, &x, &y);
     const size_t epochs = 100;
-    double *losses = NULL;
-    double *accuracies = NULL;
+    float *losses = NULL;
+    float *accuracies = NULL;
 
     CHECK_EQ(train(m, x, y, epochs, 1.0, &losses, &accuracies), 0);
     CHECK(losses != NULL);
@@ -251,11 +251,11 @@ static void test_train(void) {
 // compared with hand-computed values. The model predicts [10, 0].
 static void test_train_history(void) {
     matrix *x = known_input();
-    double *losses = NULL;
-    double *accuracies = NULL;
+    float *losses = NULL;
+    float *accuracies = NULL;
 
     // Both samples right: MSE = ((10 - 1)^2 + 0) / 2, accuracy 2 / 2.
-    double good[] = {1, 0};
+    float good[] = {1, 0};
     matrix *y = from_values(1, 2, good);
     model *m = known_model(LOSS_MSE);
     CHECK_EQ(train(m, x, y, 2, 1e-12, &losses, &accuracies), 0);
@@ -269,7 +269,7 @@ static void test_train_history(void) {
     destroy_model(m);
 
     // Both samples wrong: MSE = (10^2 + 1^2) / 2, accuracy 0 / 2.
-    double bad[] = {0, 1};
+    float bad[] = {0, 1};
     y = from_values(1, 2, bad);
     m = known_model(LOSS_MSE);
     CHECK_EQ(train(m, x, y, 1, 1e-12, &losses, &accuracies), 0);

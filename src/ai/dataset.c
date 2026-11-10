@@ -88,10 +88,10 @@ dataset *load_dataset(const char *path) {
         Image *image = load_file(filepath);
 
         for (size_t j = 0; j < 28 * 28; j++)
-            *get_matrix_elt(X, j, i) = (double)image->binary_pixels[j].black;
+            *get_matrix_elt(X, j, i) = (float)image->binary_pixels[j].black;
 
         for (size_t j = 0; j < 26; j++)
-            *get_matrix_elt(y, j, i) = (double)(letter - 97 == (int)j);
+            *get_matrix_elt(y, j, i) = (float)(letter - 97 == (int)j);
 
         free_image(image);
 

@@ -5,7 +5,7 @@ matrix *create_matrix(size_t width, size_t height) {
     matrix *res = malloc(sizeof(matrix));
     if (!res) return NULL;
 
-    res->values = malloc(sizeof(double) * width * height);
+    res->values = malloc(sizeof(float) * width * height);
     if (!res->values) { free(res); return NULL; }
 
     res->width = width;
@@ -21,7 +21,7 @@ void free_matrix(matrix *m) {
 }
 
 
-double *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
+float *get_matrix_elt(matrix *matrix, size_t x, size_t y) {
     return matrix->values + y * matrix->width + x;
 }
 
@@ -100,7 +100,7 @@ matrix *matrix_mul(matrix *m1, matrix *m2) {
     if (!res) return NULL;
     for (size_t y = 0; y < res->height; y++) {
         for (size_t x = 0; x < res->width; x++) {
-            double tmp = 0;
+            float tmp = 0;
             for (size_t k = 0; k < m1->width; k++) {
                 tmp += *get_matrix_elt(m1, k, y) * *get_matrix_elt(m2, x, k);
             }
@@ -112,7 +112,7 @@ matrix *matrix_mul(matrix *m1, matrix *m2) {
 }
 
 
-matrix *matrix_mul_scal(matrix *m1, double scalar) {
+matrix *matrix_mul_scal(matrix *m1, float scalar) {
     if (!m1) return NULL;
 
     matrix *res = create_matrix(m1->width, m1->height);
@@ -143,7 +143,7 @@ int matrix_compare(matrix *m1, matrix *m2) {
 }
 
 
-matrix *matrix_fill(size_t width, size_t height, double value) {
+matrix *matrix_fill(size_t width, size_t height, float value) {
     matrix *res = create_matrix(width, height);
 
     for (size_t y = 0; y < res->height; y++) {
@@ -175,7 +175,7 @@ matrix *identity_matrix(size_t size) {
 matrix *arange_matrix(size_t width, size_t height) {
     matrix *res = create_matrix(width, height);
 
-    double value = 1.0;
+    float value = 1.0;
     for (size_t y = 0; y < res->height; y++) {
         for (size_t x = 0; x < res->width; x++) {
             *get_matrix_elt(res, x, y) = value;

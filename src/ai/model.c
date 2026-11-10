@@ -138,12 +138,12 @@ static int save_layer(layer *l, FILE *file) {
     size[0] = l->weights->width;
     size[1] = l->weights->height;
     fwrite(size, sizeof(size_t), 2, file);
-    fwrite(l->weights->values, sizeof(double), size[0] * size[1], file);
+    fwrite(l->weights->values, sizeof(float), size[0] * size[1], file);
 
     size[0] = l->bias->width;
     size[1] = l->bias->height;
     fwrite(size, sizeof(size_t), 2, file);
-    fwrite(l->bias->values, sizeof(double), size[0] * size[1], file);
+    fwrite(l->bias->values, sizeof(float), size[0] * size[1], file);
 
     return 0;
 }
@@ -186,7 +186,7 @@ static layer *load_layer(FILE *file) {
     size_t weights_size[2];
     if (read(weights_size, sizeof(*weights_size), 2, file)) return NULL;
 
-    double weights_values[weights_size[0] * weights_size[1]];
+    float weights_values[weights_size[0] * weights_size[1]];
     if (
         read(weights_values,
              sizeof(*weights_values),
@@ -197,7 +197,7 @@ static layer *load_layer(FILE *file) {
     size_t bias_size[2];
     if (read(bias_size, sizeof(*bias_size), 2, file)) return NULL;
 
-    double bias_values[bias_size[0] * bias_size[1]];
+    float bias_values[bias_size[0] * bias_size[1]];
     if (
         read(bias_values,
              sizeof(*bias_values),

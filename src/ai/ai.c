@@ -7,7 +7,7 @@ int ai_example(void) {
     layer *l2 = create_layer(1, SIG);
 
     size_t epoch = 30;
-    double lr = 1;
+    float lr = 1;
 
     add_layer(m, l1);
     add_layer(m, l2);
@@ -29,8 +29,8 @@ int ai_example(void) {
     *get_matrix_elt(y_true, 0, 2) = 0;
     *get_matrix_elt(y_true, 0, 3) = 1;
 
-    double *losses;
-    double *accuracies;
+    float *losses;
+    float *accuracies;
 
     train(m, X, y_true, epoch, lr, &losses, &accuracies);
 

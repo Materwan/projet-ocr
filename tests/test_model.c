@@ -2,13 +2,13 @@
 
 #include "check.h"
 
-static int near(double a, double b) {
+static int near(float a, float b) {
     return fabs(a - b) < 1e-9;
 }
 
-static matrix *from_values(size_t width, size_t height, const double *v) {
+static matrix *from_values(size_t width, size_t height, const float *v) {
     matrix *m = create_matrix(width, height);
-    memcpy(m->values, v, sizeof(double) * width * height);
+    memcpy(m->values, v, sizeof(float) * width * height);
     return m;
 }
 
@@ -21,7 +21,7 @@ static model *known_model(loss_function loss) {
     add_layer(m, create_layer(1, NONE));
     init_model(m);
 
-    double w0[] = {1, 2, 3, 4};
+    float w0[] = {1, 2, 3, 4};
     memcpy(m->layers[0]->weights->values, w0, sizeof w0);
     m->layers[0]->bias->values[0] = 1;
     m->layers[0]->bias->values[1] = -1;
@@ -34,7 +34,7 @@ static model *known_model(loss_function loss) {
 
 // Samples [1, 1] and [0, -1]: layer 0 gives [[5, 5], [0, 0]] after RELU.
 static matrix *known_input(void) {
-    double x[] = {1, 1, 0, -1};
+    float x[] = {1, 1, 0, -1};
     return from_values(2, 2, x);
 }
 

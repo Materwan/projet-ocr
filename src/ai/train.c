@@ -1,7 +1,7 @@
 #include <ai/train.h>
 
 
-static double compute_accuracy(model *m, matrix *y_true) {
+static float compute_accuracy(model *m, matrix *y_true) {
     if (!m || !m->layers || !y_true) return -1.0;
 
     layer *out = m->layers[m->nb_layers - 1];
@@ -10,7 +10,7 @@ static double compute_accuracy(model *m, matrix *y_true) {
     size_t n = out->last_act->width * out->last_act->height;
     if (y_true->width * y_true->height != n) return -1.0;
 
-    double sum = 0.0;
+    float sum = 0.0;
     for (size_t i = 0; i < n; i++) {
         if (
             m->layers[m->nb_layers-1]->last_act->values[i] > 0.5
@@ -22,7 +22,7 @@ static double compute_accuracy(model *m, matrix *y_true) {
         ) sum += 1.0;
     }
 
-    return sum / (double)n;
+    return sum / (float)n;
 }
 
 
@@ -52,7 +52,7 @@ int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db) {
     }
     loss_derivative(m, y_true, dZ);
 
-    const double batch_size = (double)y_true->height;
+    const float batch_size = (float)y_true->height;
     for (size_t i = m->nb_layers; i > 0; i--) {
 
         matrix *input_transpose = transpose(m->layers[i - 1]->last_in);
@@ -64,7 +64,7 @@ int back_propagation(model *m, matrix *y_true, matrix ***dW, matrix ***db) {
 
         bias_grads[i - 1] = create_matrix(dZ->width, 1);
         for (size_t x = 0; x < dZ->width; x++) {
-            double sum = 0.0;
+            float sum = 0.0;
             for (size_t y = 0; y < dZ->height; y++) {
                 sum += *get_matrix_elt(dZ, x, y);
             }
@@ -93,16 +93,16 @@ int train(
     matrix *X,
     matrix *y_true,
     size_t epoch,
-    double lr,
-    double **losses,
-    double **accuracies
+    float lr,
+    float **losses,
+    float **accuracies
 ) {
     if (!m || !X || !y_true || epoch == 0 || lr <= 0.0) return 1;
-    if (losses) *losses = calloc(epoch, sizeof(double));
-    if (accuracies) *accuracies = calloc(epoch, sizeof(double));
+    if (losses) *losses = calloc(epoch, sizeof(float));
+    if (accuracies) *accuracies = calloc(epoch, sizeof(float));
 
-    double loss;
-    double accuracy;
+    float loss;
+    float accuracy;
 
     for (size_t i = 0; i < epoch; i++) {
         matrix *y_pred = forward_propagation(m, X);

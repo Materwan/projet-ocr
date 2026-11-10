@@ -41,7 +41,7 @@ size_t * get_number_black_pixel_per_column(array * image)
 size_t detect_line_column(size_t * sum,
     size_t size,
     size_t * grid,
-    double mini)
+    float mini)
 {
     if (!sum || !grid || !size) return 0;
     size_t count = 0;
@@ -166,7 +166,7 @@ size_t clean(size_t * grid, size_t size, size_t margin)
 
 size_t get_clean_line(array * image,
     size_t * grid_l,
-    double percent,
+    float percent,
     size_t margin)
 {
     if (!image || percent < 0.0 || percent > 1.0) return 0;
@@ -187,7 +187,7 @@ size_t get_clean_line(array * image,
 
 size_t get_clean_column(array * image,
     size_t * grid_c,
-    double percent,
+    float percent,
     size_t margin)
 {
     if (!image) return 0;
@@ -214,7 +214,7 @@ Grid *get_grid(array *image)
     size_t * grid_c = malloc(image->shape[1]*sizeof(size_t));
     if (!grid_c) {free(grid_l); return NULL;}
 
-    double percent = 0.5;
+    float percent = 0.5;
     size_t margin = 50;
 
     size_t size_l = get_clean_column(image, grid_l, percent, margin);

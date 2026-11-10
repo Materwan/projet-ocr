@@ -16,9 +16,9 @@ typedef struct model model;
  *          y_true: the excpected values
  *
  *      Return:
- *          double: the loss
+ *          float: the loss
  */
-double compute_loss(model *m, matrix *y_true);
+float compute_loss(model *m, matrix *y_true);
 
 /*
  *

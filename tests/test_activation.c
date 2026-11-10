@@ -2,25 +2,25 @@
 
 #include "check.h"
 
-static int near(double a, double b) {
-    return fabs(a - b) < 1e-9;
+static int near(float a, float b) {
+    return fabs(a - b) < 1e-6;
 }
 
-static double sig(double x) {
+static float sig(float x) {
     return 1.0 / (1.0 + exp(-x));
 }
 
 // A layer with a faked last_z: apply_activation_derivative only reads it.
-static layer *layer_with_z(activation_function act, const double *z) {
+static layer *layer_with_z(activation_function act, const float *z) {
     layer *l = create_layer(3, act);
     l->last_z = create_matrix(3, 2);
-    memcpy(l->last_z->values, z, sizeof(double) * 6);
+    memcpy(l->last_z->values, z, sizeof(float) * 6);
     return l;
 }
 
 // 3 columns, 2 lines, distinct values: a swapped (x, y) would show.
 static matrix *gradient(void) {
-    double g[] = {1, 2, 3, 4, 5, 6};
+    float g[] = {1, 2, 3, 4, 5, 6};
     matrix *m = create_matrix(3, 2);
     memcpy(m->values, g, sizeof g);
     return m;
@@ -61,13 +61,13 @@ static void test_activation_derivative(void) {
 }
 
 static void test_apply_activation_derivative(void) {
-    double z[] = {1, -1, 2, -2, 3, 0};
+    float z[] = {1, -1, 2, -2, 3, 0};
 
     // RELU: gradient is masked where z <= 0.
     layer *l = layer_with_z(RELU, z);
     matrix *dz = gradient();
     apply_activation_derivative(l, dz);
-    double relu[] = {1, 0, 3, 0, 5, 0};
+    float relu[] = {1, 0, 3, 0, 5, 0};
     for (size_t i = 0; i < 6; i++)
         CHECK(near(dz->values[i], relu[i]));
     free_matrix(dz);
@@ -79,7 +79,7 @@ static void test_apply_activation_derivative(void) {
     apply_activation_derivative(l, dz);
     for (size_t i = 0; i < 6; i++)
         CHECK(near(dz->values[i],
-            (double)(i + 1) * sig(z[i]) * (1.0 - sig(z[i]))));
+            (float)(i + 1) * sig(z[i]) * (1.0 - sig(z[i]))));
     free_matrix(dz);
     destroy_layer(l);
 
@@ -88,7 +88,7 @@ static void test_apply_activation_derivative(void) {
     dz = gradient();
     apply_activation_derivative(l, dz);
     for (size_t i = 0; i < 6; i++)
-        CHECK(near(dz->values[i], (double)(i + 1)));
+        CHECK(near(dz->values[i], (float)(i + 1)));
     free_matrix(dz);
     destroy_layer(l);
 
@@ -97,7 +97,7 @@ static void test_apply_activation_derivative(void) {
     dz = gradient();
     apply_activation_derivative(l, dz);
     for (size_t i = 0; i < 6; i++)
-        CHECK(near(dz->values[i], (double)(i + 1)));
+        CHECK(near(dz->values[i], (float)(i + 1)));
     free_matrix(dz);
     destroy_layer(l);
 }

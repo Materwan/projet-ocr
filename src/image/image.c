@@ -92,8 +92,8 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
     size_t width, size_t height)
 {
     size_t stride = width + 1;
-    double *sum = calloc(stride * (height + 1), sizeof(*sum));
-    double *sum_sq = calloc(stride * (height + 1), sizeof(*sum_sq));
+    float *sum = calloc(stride * (height + 1), sizeof(*sum));
+    float *sum_sq = calloc(stride * (height + 1), sizeof(*sum_sq));
     if (sum == NULL || sum_sq == NULL)
     {
         free(sum);
@@ -105,7 +105,7 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
     {
         for (size_t x = 0; x < width; x++)
         {
-            double value = gray[y * width + x].gray;
+            float value = gray[y * width + x].gray;
             sum[(y + 1) * stride + x + 1] = value + sum[y * stride + x + 1]
                 + sum[(y + 1) * stride + x] - sum[y * stride + x];
             sum_sq[(y + 1) * stride + x + 1] = value * value
@@ -125,20 +125,20 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
             size_t x0 = x > SAUVOLA_RADIUS ? x - SAUVOLA_RADIUS : 0;
             size_t x1 = x + SAUVOLA_RADIUS < width ?
                 x + SAUVOLA_RADIUS : width - 1;
-            double count = (double)((x1 - x0 + 1) * (y1 - y0 + 1));
+            float count = (float)((x1 - x0 + 1) * (y1 - y0 + 1));
 
-            double window_sum = sum[(y1 + 1) * stride + x1 + 1]
+            float window_sum = sum[(y1 + 1) * stride + x1 + 1]
                 - sum[y0 * stride + x1 + 1] - sum[(y1 + 1) * stride + x0]
                 + sum[y0 * stride + x0];
-            double window_sum_sq = sum_sq[(y1 + 1) * stride + x1 + 1]
+            float window_sum_sq = sum_sq[(y1 + 1) * stride + x1 + 1]
                 - sum_sq[y0 * stride + x1 + 1] - sum_sq[(y1 + 1) * stride + x0]
                 + sum_sq[y0 * stride + x0];
 
-            double mean = window_sum / count;
-            double variance = window_sum_sq / count - mean * mean;
+            float mean = window_sum / count;
+            float variance = window_sum_sq / count - mean * mean;
             if (variance < 0.0)
                 variance = 0.0;
-            double threshold = mean
+            float threshold = mean
                 * (1.0 + SAUVOLA_K * (sqrt(variance) / SAUVOLA_R - 1.0));
 
             binary[y * width + x].black = (
@@ -260,7 +260,7 @@ array *binary_image_to_array(Image *image)
     }
     size_t n = image->width * image->height;
     for (size_t i = 0; i < n; i++){
-        res->values[i] = (double)image->binary_pixels[i].black;
+        res->values[i] = (float)image->binary_pixels[i].black;
     }
     return res;
 }
@@ -269,7 +269,7 @@ array *binary_image_to_array(Image *image)
 // Pixel centers are at integer coordinates,
 // so the image spans -0.5 to width - 0.5.
 static ColoredPixel sample_colored(const ColoredPixel *src, size_t width,
-    size_t height, double x, double y)
+    size_t height, float x, float y)
 {
     ColoredPixel outside = { 255, 255, 255, 255 };
     if (x < -0.5 || y < -0.5 || x >= width - 0.5 || y >= height - 0.5)
@@ -277,15 +277,15 @@ static ColoredPixel sample_colored(const ColoredPixel *src, size_t width,
     return src[(size_t)(y + 0.5) * width + (size_t)(x + 0.5)];
 }
 
-int rotate_image(Image *image, double angle)
+int rotate_image(Image *image, float angle)
 {
     if (image == NULL || image->color_pixels == NULL
         || image->width == 0 || image->height == 0)
         return -1;
 
-    double radians = angle * M_PI / 180.0;
-    double cos_a = cos(radians);
-    double sin_a = sin(radians);
+    float radians = angle * M_PI / 180.0;
+    float cos_a = cos(radians);
+    float sin_a = sin(radians);
     size_t old_w = image->width;
     size_t old_h = image->height;
 
@@ -296,18 +296,18 @@ int rotate_image(Image *image, double angle)
     if (rotated == NULL)
         return -1;
 
-    double old_half_w = (old_w - 1) / 2.0;
-    double old_half_h = (old_h - 1) / 2.0;
-    double new_half_w = (new_w - 1) / 2.0;
-    double new_half_h = (new_h - 1) / 2.0;
+    float old_half_w = (old_w - 1) / 2.0;
+    float old_half_h = (old_h - 1) / 2.0;
+    float new_half_w = (new_w - 1) / 2.0;
+    float new_half_h = (new_h - 1) / 2.0;
     for (size_t y = 0; y < new_h; y++)
     {
         for (size_t x = 0; x < new_w; x++)
         {
-            double dx = x - new_half_w;
-            double dy = y - new_half_h;
-            double sx = dx * cos_a + dy * sin_a + old_half_w;
-            double sy = dy * cos_a - dx * sin_a + old_half_h;
+            float dx = x - new_half_w;
+            float dy = y - new_half_h;
+            float sx = dx * cos_a + dy * sin_a + old_half_w;
+            float sy = dy * cos_a - dx * sin_a + old_half_h;
             rotated[y * new_w + x] = sample_colored(image->color_pixels,
                 old_w, old_h, sx, sy);
         }

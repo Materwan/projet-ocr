@@ -24,6 +24,6 @@ typedef struct model model;
  *          1: on fail
  *
  */
-int update(model *m, matrix **dW, matrix **db, double learning_rate);
+int update(model *m, matrix **dW, matrix **db, float learning_rate);
 
 #endif

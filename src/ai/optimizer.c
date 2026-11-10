@@ -3,7 +3,7 @@
 #include <ai/model.h>
 
 
-int update(model *m, matrix **dW, matrix **db, double learning_rate) {
+int update(model *m, matrix **dW, matrix **db, float learning_rate) {
     if (!m || !dW || !db || learning_rate <= 0) return 1;
     matrix *tmp;
     matrix *neg;

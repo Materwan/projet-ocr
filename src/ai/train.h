@@ -52,9 +52,9 @@ int train(
     matrix *X,
     matrix *y_true,
     size_t epoch,
-    double lr,
-    double **losses,
-    double **accuracies
+    float lr,
+    float **losses,
+    float **accuracies
 );
 
 #endif

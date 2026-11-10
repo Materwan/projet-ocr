@@ -3,13 +3,13 @@
 
 #include "check.h"
 
-static int near(double a, double b) {
+static int near(float a, float b) {
     return fabs(a - b) < 1e-9;
 }
 
-static matrix *from_values(size_t width, size_t height, const double *v) {
+static matrix *from_values(size_t width, size_t height, const float *v) {
     matrix *m = create_matrix(width, height);
-    memcpy(m->values, v, sizeof(double) * width * height);
+    memcpy(m->values, v, sizeof(float) * width * height);
     return m;
 }
 
@@ -18,11 +18,11 @@ static void test_update_invalid(void) {
     add_layer(m, create_layer(2, NONE));
     init_model(m);
 
-    double w[] = {1, 2, 3, 4};
+    float w[] = {1, 2, 3, 4};
     memcpy(m->layers[0]->weights->values, w, sizeof w);
 
-    double gw[] = {1, 2, 3, 4};
-    double gb[] = {10, 20};
+    float gw[] = {1, 2, 3, 4};
+    float gb[] = {10, 20};
     matrix *dW[] = {from_values(2, 2, gw)};
     matrix *db[] = {from_values(2, 1, gb)};
 
@@ -50,19 +50,19 @@ static void test_update(void) {
     add_layer(m, create_layer(2, NONE));
     init_model(m);
 
-    double w[] = {1, 2, 3, 4};
+    float w[] = {1, 2, 3, 4};
     memcpy(m->layers[0]->weights->values, w, sizeof w);
     m->layers[0]->bias->values[0] = 1;
     m->layers[0]->bias->values[1] = 1;
 
-    double gw[] = {1, 2, 3, 4};
-    double gb[] = {10, 20};
+    float gw[] = {1, 2, 3, 4};
+    float gb[] = {10, 20};
     matrix *dW[] = {from_values(2, 2, gw)};
     matrix *db[] = {from_values(2, 1, gb)};
 
     // param -= lr * grad
     CHECK_EQ(update(m, dW, db, 0.1), 0);
-    double expected_w[] = {0.9, 1.8, 2.7, 3.6};
+    float expected_w[] = {0.9, 1.8, 2.7, 3.6};
     for (size_t i = 0; i < 4; i++)
         CHECK(near(m->layers[0]->weights->values[i], expected_w[i]));
     CHECK(near(m->layers[0]->bias->values[0], 0.0));
@@ -83,7 +83,7 @@ static void test_update_zero_gradient(void) {
     add_layer(m, create_layer(2, NONE));
     init_model(m);
 
-    double w[] = {1, 2, 3, 4};
+    float w[] = {1, 2, 3, 4};
     memcpy(m->layers[0]->weights->values, w, sizeof w);
     m->layers[0]->bias->values[0] = 5;
     m->layers[0]->bias->values[1] = 6;
@@ -109,22 +109,22 @@ static void test_update_layers(void) {
     add_layer(m, create_layer(1, NONE));
     init_model(m);
 
-    double zeros[] = {0, 0, 0, 0};
-    memcpy(m->layers[0]->weights->values, zeros, sizeof(double) * 4);
-    memcpy(m->layers[0]->bias->values, zeros, sizeof(double) * 2);
-    memcpy(m->layers[1]->weights->values, zeros, sizeof(double) * 2);
+    float zeros[] = {0, 0, 0, 0};
+    memcpy(m->layers[0]->weights->values, zeros, sizeof(float) * 4);
+    memcpy(m->layers[0]->bias->values, zeros, sizeof(float) * 2);
+    memcpy(m->layers[1]->weights->values, zeros, sizeof(float) * 2);
     m->layers[1]->bias->values[0] = 0;
 
-    double gw0[] = {1, 2, 3, 4};
-    double gb0[] = {1, 1};
-    double gw1[] = {10, 20};
-    double gb1[] = {5};
+    float gw0[] = {1, 2, 3, 4};
+    float gb0[] = {1, 1};
+    float gw1[] = {10, 20};
+    float gb1[] = {5};
     matrix *dW[] = {from_values(2, 2, gw0), from_values(1, 2, gw1)};
     matrix *db[] = {from_values(2, 1, gb0), from_values(1, 1, gb1)};
 
     CHECK_EQ(update(m, dW, db, 0.5), 0);
 
-    double expected_w0[] = {-0.5, -1.0, -1.5, -2.0};
+    float expected_w0[] = {-0.5, -1.0, -1.5, -2.0};
     for (size_t i = 0; i < 4; i++)
         CHECK(near(m->layers[0]->weights->values[i], expected_w0[i]));
     CHECK(near(m->layers[0]->bias->values[0], -0.5));

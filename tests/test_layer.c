@@ -2,11 +2,11 @@
 
 #include "check.h"
 
-static int near(double a, double b) {
+static int near(float a, float b) {
     return fabs(a - b) < 1e-9;
 }
 
-static double sig(double x) {
+static float sig(float x) {
     return 1.0 / (1.0 + exp(-x));
 }
 
@@ -17,7 +17,7 @@ static layer *known_layer(activation_function act) {
     l->input_height = 2;
     init_layer(l);
 
-    double w[] = {1, 2, 3, 4};
+    float w[] = {1, 2, 3, 4};
     memcpy(l->weights->values, w, sizeof w);
     l->bias->values[0] = 1;
     l->bias->values[1] = -1;
@@ -28,7 +28,7 @@ static layer *known_layer(activation_function act) {
 // z = x * W + b gives [[5, 5], [-2, -5]].
 static matrix *known_input(void) {
     matrix *x = create_matrix(2, 2);
-    double v[] = {1, 1, 0, -1};
+    float v[] = {1, 1, 0, -1};
     memcpy(x->values, v, sizeof v);
     return x;
 }
@@ -68,7 +68,7 @@ static void test_init(void) {
     CHECK_EQ(l->output_width, 5);
     CHECK_EQ(l->output_height, 7);
 
-    double bound = sqrt(2.0 / 3.0);
+    float bound = sqrt(2.0 / 3.0);
     for (size_t i = 0; i < 15; i++)
         CHECK(fabs(l->weights->values[i]) <= bound);
     for (size_t i = 0; i < 5; i++)
@@ -98,7 +98,7 @@ static void test_forward(void) {
     CHECK(out != NULL);
     CHECK_EQ(out->width, 2);
     CHECK_EQ(out->height, 2);
-    double expected_none[] = {5, 5, -2, -5};
+    float expected_none[] = {5, 5, -2, -5};
     for (size_t i = 0; i < 4; i++)
         CHECK(near(out->values[i], expected_none[i]));
 
@@ -117,7 +117,7 @@ static void test_forward(void) {
 
     layer *relu = known_layer(RELU);
     out = forward_layer(relu, x);
-    double expected_relu[] = {5, 5, 0, 0};
+    float expected_relu[] = {5, 5, 0, 0};
     for (size_t i = 0; i < 4; i++)
         CHECK(near(out->values[i], expected_relu[i]));
     // last_z is the value before the activation.
@@ -128,7 +128,7 @@ static void test_forward(void) {
 
     layer *sigl = known_layer(SIG);
     out = forward_layer(sigl, x);
-    double z[] = {5, 5, -2, -5};
+    float z[] = {5, 5, -2, -5};
     for (size_t i = 0; i < 4; i++)
         CHECK(near(out->values[i], sig(z[i])));
     free_matrix(out);

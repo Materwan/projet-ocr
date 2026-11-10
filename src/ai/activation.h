@@ -14,9 +14,9 @@ typedef enum activation_function {
 } activation_function;
 
 
-double ReLu(double x);
+float ReLu(float x);
 
-double sigmoid(double x);
+float sigmoid(float x);
 
 void apply_activation_derivative(layer *l, matrix *dZ);
 
@@ -32,9 +32,9 @@ void apply_activation_derivative(layer *l, matrix *dZ);
  *          z: the value at which calculate the derivate
  *
  *      Return:
- *          double: the derivate at z
+ *          float: the derivate at z
  *
  */
-double activation_derivative(activation_function act, double z);
+float activation_derivative(activation_function act, float z);
 
 #endif

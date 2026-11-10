@@ -174,6 +174,6 @@ array *binary_image_to_array(Image *image);
  *          -1: if fail
  *
  */
-int rotate_image(Image *image, double angle);
+int rotate_image(Image *image, float angle);
 
 #endif
