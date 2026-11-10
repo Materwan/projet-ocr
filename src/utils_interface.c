@@ -48,7 +48,8 @@ static const unsigned char FONT[][7] =
  *
  */
 
-void draw_text(SDL_Renderer *renderer, const char *text, int x, int y, int size){
+void draw_text(SDL_Renderer *renderer,
+const char *text, int x, int y, int size){
     SDL_SetRenderDrawColor(renderer, 30, 30, 46, 255);
     for(int i = 0; text[i] != '\0'; i++){
         // Search the letter in LETTERS (nothing is drawn for a space)
