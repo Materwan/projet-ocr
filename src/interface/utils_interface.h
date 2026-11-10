@@ -11,7 +11,7 @@ struct button
 };
 
 // Write text in Maj
-void draw_text(SDL_Renderer *renderer, 
+void draw_text(SDL_Renderer *renderer,
 const char *text, int x, int y, int size);
 
 // Draw fluo rectangle in the center
