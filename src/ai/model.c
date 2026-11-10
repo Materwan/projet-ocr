@@ -109,7 +109,7 @@ void summary(model *m) {
 // Forward
 // ----------------------------------------------------------------------------
 matrix *forward_propagation(model *m, matrix *input) {
-    if (input->width != m->input_width || input->height != m->input_height)
+    if (input->width != m->input_width)
         return NULL;
 
     matrix *last = forward_layer(m->layers[0], input);

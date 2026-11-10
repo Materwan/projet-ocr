@@ -132,12 +132,14 @@ static void test_forward(void) {
     matrix *bad = create_matrix(3, 2);
     CHECK(forward_propagation(m, bad) == NULL);
     free_matrix(bad);
-    bad = create_matrix(2, 3);
-    CHECK(forward_propagation(m, bad) == NULL);
-    free_matrix(bad);
+    matrix *good = create_matrix(2, 3);
+    matrix *out = forward_propagation(m, good);
+    CHECK(out != NULL);
+    free_matrix(good);
+    free_matrix(out);
 
     matrix *x = known_input();
-    matrix *out = forward_propagation(m, x);
+    out = forward_propagation(m, x);
     CHECK(out != NULL);
     CHECK_EQ(out->width, 1);
     CHECK_EQ(out->height, 2);

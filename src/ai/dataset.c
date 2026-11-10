@@ -72,13 +72,12 @@ dataset *load_dataset(const char *path) {
 
     size_t pos = 0;
 
+    loader *l = start_loader(nb_file);
+    if (l)
+        display_loader(l);
+
     #pragma omp parallel for num_threads(NB_USED_THREADS)
     for (size_t i = 0; i < nb_file; i++) {
-
-        if ((pos + 1) % 1000 == 0) {
-            printf("\r%.5ld/%ld", pos + 1, nb_file);
-            fflush(stdout);
-        }
 
         char filepath[1024];
         snprintf(filepath, 1024, "%s/%s", path, files[i]);
@@ -95,12 +94,26 @@ dataset *load_dataset(const char *path) {
 
         free_image(image);
 
-        pos++;
+        size_t completed;
+        #pragma omp atomic capture
+        completed = ++pos;
+
+        if (l && completed % 100 == 0) {
+            #pragma omp critical(dataset_loader_progress)
+            {
+                if (completed > l->step) {
+                    update_loader(l, completed);
+                    display_loader(l);
+                }
+            }
+        }
     }
 
-    printf("\r%.5ld/%ld", nb_file, nb_file);
-    fflush(stdout);
-    printf("\n");
+    if (l) {
+        update_loader(l, nb_file);
+        display_loader(l);
+        free(l);
+    }
 
     dataset *d = malloc(sizeof(dataset));
     if (!d) {
@@ -128,4 +141,68 @@ void free_dataset(dataset *d) {
     free_matrix(d->X);
     free_matrix(d->y);
     free(d);
+}
+
+
+static void swap_rows(matrix *m, size_t a, size_t b) {
+    for (size_t x = 0; x < m->width; x++) {
+        float t = *get_matrix_elt(m, x, a);
+        *get_matrix_elt(m, x, a) = *get_matrix_elt(m, x, b);
+        *get_matrix_elt(m, x, b) = t;
+    }
+}
+
+void shuffle_dataset(dataset *d) {
+    for (size_t i = d->nb_sample; i > 1; i--) {
+        size_t j = (((size_t)rand() << 15) ^ (size_t)rand()) % i;
+        swap_rows(d->X, i - 1, j);
+        swap_rows(d->y, i - 1, j);
+    }
+}
+
+
+static dataset *slice_dataset(const dataset *d, size_t from, size_t to) {
+    size_t n = to - from;
+
+    dataset *s = malloc(sizeof(dataset));
+    if (!s) return NULL;
+
+    s->nb_sample = n;
+    s->X = create_matrix(d->X->width, n);
+    s->y = create_matrix(d->y->width, n);
+
+    if (!s->X || !s->y) {
+        if (s->X) free_matrix(s->X);
+        if (s->y) free_matrix(s->y);
+        free(s);
+        return NULL;
+    }
+
+    memcpy(s->X->values,
+        d->X->values + from * d->X->width,
+        n * d->X->width * sizeof(float));
+    memcpy(s->y->values,
+        d->y->values + from * d->y->width,
+        n * d->y->width * sizeof(float));
+
+    return s;
+}
+
+
+int split_dataset(const dataset *d, float ratio,
+    dataset **train, dataset **val) {
+    size_t n = (size_t)(d->nb_sample * ratio);
+
+    if (n == 0 || n >= d->nb_sample) return 1;
+
+    *train = slice_dataset(d, 0, n);
+    *val = slice_dataset(d, n, d->nb_sample);
+
+    if (!*train || !*val) {
+        if (*train) free_dataset(*train);
+        if (*val) free_dataset(*val);
+        return 2;
+    }
+
+    return 0;
 }
