@@ -88,6 +88,7 @@ matrix *forward_layer(layer *l, matrix *input) {
 
     if (l->act == RELU) matrix_map(res, ReLu);
     else if (l->act == SIG) matrix_map(res, sigmoid);
+    else if (l->act == SOFTMAX) softmax(res);
     free_matrix(tmp);
 
     if (l->last_act) free_matrix(l->last_act);

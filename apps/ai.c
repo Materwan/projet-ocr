@@ -3,7 +3,5 @@
 
 int main(void) {
 
-    ai_example();
-
-    return 0;
+    return ai_example();
 }

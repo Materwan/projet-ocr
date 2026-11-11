@@ -44,6 +44,55 @@ static void test_sigmoid(void) {
     CHECK(sigmoid(-1000.0) >= 0.0);
 }
 
+// Reference softmax of the i-th value of a line, in double.
+static double soft(const float *line, size_t n, size_t i) {
+    double sum = 0.0;
+    for (size_t j = 0; j < n; j++) sum += exp(line[j]);
+    return exp(line[i]) / sum;
+}
+
+static void test_softmax(void) {
+    // Two independent lines: uniform values give 1 / 3, and each line sums
+    // to 1 with the biggest value staying the biggest.
+    float v[] = {0, 0, 0, 1, 2, 3};
+    matrix *m = create_matrix(3, 2);
+    memcpy(m->values, v, sizeof v);
+    softmax(m);
+    for (size_t y = 0; y < 2; y++) {
+        float sum = 0.0;
+        for (size_t x = 0; x < 3; x++) {
+            CHECK(near(m->values[y * 3 + x], soft(v + y * 3, 3, x)));
+            sum += m->values[y * 3 + x];
+        }
+        CHECK(near(sum, 1.0));
+    }
+    CHECK(near(m->values[0], 1.0 / 3.0));
+    CHECK(m->values[3] < m->values[4] && m->values[4] < m->values[5]);
+    free_matrix(m);
+
+    // Huge values: exp() alone overflows (inf / inf = nan), the shift by
+    // the max does not change the result. The second line is uniform.
+    float big[] = {1000, 1001, 1002, -1000, -1000, -1000};
+    float small[] = {0, 1, 2};
+    m = create_matrix(3, 2);
+    memcpy(m->values, big, sizeof big);
+    softmax(m);
+    for (size_t x = 0; x < 3; x++) {
+        CHECK(near(m->values[x], soft(small, 3, x)));
+        CHECK(near(m->values[3 + x], 1.0 / 3.0));
+    }
+    free_matrix(m);
+
+    // A single unit per line is always certain.
+    float one[] = {5, -3};
+    m = create_matrix(1, 2);
+    memcpy(m->values, one, sizeof one);
+    softmax(m);
+    CHECK(near(m->values[0], 1.0));
+    CHECK(near(m->values[1], 1.0));
+    free_matrix(m);
+}
+
 static void test_activation_derivative(void) {
     CHECK(near(activation_derivative(RELU, 2.0), 1.0));
     CHECK(near(activation_derivative(RELU, -2.0), 0.0));
@@ -107,6 +156,7 @@ int main(void) {
 
     test_relu();
     test_sigmoid();
+    test_softmax();
     test_activation_derivative();
     test_apply_activation_derivative();
 

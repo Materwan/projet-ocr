@@ -10,6 +10,7 @@ typedef struct layer layer;
 typedef enum activation_function {
     RELU,
     SIG,
+    SOFTMAX,
     NONE
 } activation_function;
 
@@ -17,6 +18,21 @@ typedef enum activation_function {
 float ReLu(float x);
 
 float sigmoid(float x);
+
+/*
+ *
+ *      Function softmax
+ *
+ *      Description: Apply the softmax on every line of a matrix, in place:
+ *                   each line becomes positive values that sum to 1
+ *                   (SOFTMAX is only supported on the output layer, with
+ *                   LOSS_CCE)
+ *
+ *      Arguments:
+ *          m: the matrix
+ *
+ */
+void softmax(matrix *m);
 
 void apply_activation_derivative(layer *l, matrix *dZ);
 

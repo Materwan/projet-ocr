@@ -1,7 +1,7 @@
 #include <ai/ai.h>
 
 
-int ai_example(void) {
+int ai_xnor(void) {
     model *m = create_model(2, 4, LOSS_BCE);
     layer *l1 = create_layer(16, RELU);
     layer *l2 = create_layer(1, SIG);
@@ -23,22 +23,60 @@ int ai_example(void) {
     *get_matrix_elt(X, 0, 3) = 1;
     *get_matrix_elt(X, 1, 3) = 1;
 
-    matrix *y_true = create_matrix(1, 4);
-    *get_matrix_elt(y_true, 0, 0) = 1;
-    *get_matrix_elt(y_true, 0, 1) = 0;
-    *get_matrix_elt(y_true, 0, 2) = 0;
-    *get_matrix_elt(y_true, 0, 3) = 1;
+    matrix *y = create_matrix(1, 4);
+    *get_matrix_elt(y, 0, 0) = 1;
+    *get_matrix_elt(y, 0, 1) = 0;
+    *get_matrix_elt(y, 0, 2) = 0;
+    *get_matrix_elt(y, 0, 3) = 1;
 
-    float *losses;
-    float *accuracies;
+    dataset *d = malloc(sizeof(dataset));
+    d->nb_sample = 4;
+    d->X = X;
+    d->y = y;
 
-    train(m, X, y_true, epoch, lr, &losses, &accuracies);
+    train(m, d, NULL, epoch, lr, 4, NULL, NULL, NULL, NULL);
 
     destroy_model(m);
     free_matrix(X);
-    free_matrix(y_true);
-    free(losses);
-    free(accuracies);
+    free_matrix(y);
+    free(d);
+
+    return 0;
+}
+
+
+int ai_example(void) {
+    model *m = create_model(28 * 28, 256, LOSS_CCE);
+    layer *l1 = create_layer(256, RELU);
+    layer *l2 = create_layer(26, SOFTMAX);
+
+    size_t epoch = 10;
+    float lr = 0.01;
+
+    add_layer(m, l1);
+    add_layer(m, l2);
+    init_model(m);
+
+    dataset *d = load_dataset("./dataset");
+    if (!d) { destroy_model(m); return 1; }
+    dataset *train_ds;
+    dataset *val_ds;
+    shuffle_dataset(d);
+    split_dataset(d, 0.8, &train_ds, &val_ds);
+    free_dataset(d);
+
+    int err;
+    if ((err = train(m, train_ds, val_ds, epoch, lr, 256,
+                     NULL, NULL, NULL, NULL)) != 0) {
+        destroy_model(m);
+        free_dataset(train_ds);
+        free_dataset(val_ds);
+        return err;
+    }
+
+    destroy_model(m);
+    free_dataset(train_ds);
+    free_dataset(val_ds);
 
     return 0;
 }

@@ -13,7 +13,8 @@
 
 typedef enum {
     LOSS_MSE,
-    LOSS_BCE
+    LOSS_BCE,
+    LOSS_CCE
 } loss_function;
 
 

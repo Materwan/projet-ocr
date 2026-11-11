@@ -27,6 +27,21 @@ static model *fake_model(loss_function loss, activation_function act,
     return m;
 }
 
+// n samples, k classes: the output of a softmax layer (one sample per line),
+// forward pass faked. The matrix is a copy of v, k wide and n high.
+static matrix *rows(const float *v, size_t k, size_t n) {
+    matrix *m = create_matrix(k, n);
+    memcpy(m->values, v, sizeof(float) * k * n);
+    return m;
+}
+
+static model *fake_softmax(const float *a, size_t k, size_t n) {
+    model *m = create_model(1, n, LOSS_CCE);
+    add_layer(m, create_layer(k, SOFTMAX));
+    m->layers[0]->last_act = rows(a, k, n);
+    return m;
+}
+
 static void test_compute_loss_invalid(void) {
     float a[] = {0.5};
     float yv[] = {1.0};
@@ -104,6 +119,63 @@ static void test_compute_loss_bce(void) {
     free_matrix(y);
 }
 
+// 2 samples of 3 classes, the true classes are 0 and 1.
+static void test_compute_loss_cce(void) {
+    float yv[] = {1, 0, 0, 0, 1, 0};
+    matrix *y = rows(yv, 3, 2);
+
+    // Only the true class counts: mean of -ln(p_true) over the samples.
+    float a[] = {0.7, 0.2, 0.1, 0.1, 0.8, 0.1};
+    model *m = fake_softmax(a, 3, 2);
+    CHECK(near(compute_loss(m, y), (-log(0.7) - log(0.8)) / 2.0));
+    destroy_model(m);
+
+    // A model that hesitates equally between the classes: ln(3).
+    float uniform[] = {1.0 / 3, 1.0 / 3, 1.0 / 3, 1.0 / 3, 1.0 / 3, 1.0 / 3};
+    m = fake_softmax(uniform, 3, 2);
+    CHECK(near(compute_loss(m, y), log(3.0)));
+    destroy_model(m);
+
+    // Certain and right: no loss.
+    m = fake_softmax(yv, 3, 2);
+    CHECK(compute_loss(m, y) < 1e-9);
+    destroy_model(m);
+
+    // Probability 0 on the true class is clamped: the loss stays finite.
+    float wrong[] = {0, 1, 0, 0, 1, 0};
+    m = fake_softmax(wrong, 3, 2);
+    float loss = compute_loss(m, y);
+    CHECK(isfinite(loss));
+    CHECK(fabs(loss + log(LOSS_EPS) / 2.0) < 1e-3);
+    destroy_model(m);
+
+    // Expected values with the wrong size.
+    m = fake_softmax(a, 3, 2);
+    matrix *y1 = rows(yv, 3, 1);
+    CHECK(compute_loss(m, y1) < 0);
+    free_matrix(y1);
+    destroy_model(m);
+
+    free_matrix(y);
+}
+
+static void test_loss_derivative_cce(void) {
+    float a[] = {0.7, 0.2, 0.1, 0.1, 0.8, 0.1};
+    float yv[] = {1, 0, 0, 0, 1, 0};
+    matrix *y = rows(yv, 3, 2);
+    matrix *dz = create_matrix(3, 2);
+    model *m = fake_softmax(a, 3, 2);
+
+    // The softmax Jacobian cancels out: dZ = a - y.
+    loss_derivative(m, y, dz);
+    for (size_t i = 0; i < 6; i++)
+        CHECK(near(dz->values[i], a[i] - yv[i]));
+
+    destroy_model(m);
+    free_matrix(dz);
+    free_matrix(y);
+}
+
 static void test_loss_derivative_bce(void) {
     float a[] = {0.9, 0.3, 0.5};
     float yv[] = {1.0, 0.0, 1.0};
@@ -161,6 +233,8 @@ int main(void) {
     test_compute_loss_invalid();
     test_compute_loss_mse();
     test_compute_loss_bce();
+    test_compute_loss_cce();
+    test_loss_derivative_cce();
     test_loss_derivative_bce();
     test_loss_derivative_mse();
 

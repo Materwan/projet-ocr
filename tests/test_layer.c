@@ -134,6 +134,20 @@ static void test_forward(void) {
     free_matrix(out);
     destroy_layer(sigl);
 
+    // SOFTMAX: each line is a softmax of its z over the units. z is
+    // [[5, 5], [-2, -5]], so line 0 is uniform and line 1 is
+    // [1, e^-3] / (1 + e^-3).
+    layer *softl = known_layer(SOFTMAX);
+    out = forward_layer(softl, x);
+    float p = 1.0 / (1.0 + exp(-3.0));
+    float expected_soft[] = {0.5, 0.5, p, 1.0 - p};
+    for (size_t i = 0; i < 4; i++)
+        CHECK(fabs(out->values[i] - expected_soft[i]) < 1e-6);
+    CHECK(near(softl->last_z->values[2], -2));
+    CHECK(fabs(softl->last_act->values[2] - p) < 1e-6);
+    free_matrix(out);
+    destroy_layer(softl);
+
     // Input width does not match the weights.
     matrix *bad = create_matrix(3, 2);
     layer *l = known_layer(NONE);

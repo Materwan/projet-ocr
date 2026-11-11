@@ -12,6 +12,13 @@ static float bce_per_sample(float a, float y) {
 }
 
 
+static float cce_per_class(float a, float y) {
+    double p = a;
+    if (p < LOSS_EPS) p = LOSS_EPS;
+    return (float)-(y * log(p));
+}
+
+
 float compute_loss(model *m, matrix *y_true) {
     if (!m || !m->layers || !y_true) return -1.0;
 
@@ -27,12 +34,15 @@ float compute_loss(model *m, matrix *y_true) {
         float y = y_true->values[i];
 
         if (m->loss == LOSS_BCE) sum += bce_per_sample(a, y);
+        else if (m->loss == LOSS_CCE) sum += cce_per_class(a, y);
         else {
             float d = a - y;
             sum += d * d;
         }
     }
 
+    // CCE is a sum over the classes of a sample, averaged over the samples.
+    if (m->loss == LOSS_CCE) return sum / (float)out->last_act->height;
     return sum / (float)n;
 }
 
@@ -45,8 +55,9 @@ void loss_derivative(model *m, matrix *y_true, matrix *dZ) {
         float a = out->last_act->values[i];
         float y = y_true->values[i];
 
-        if (m->loss == LOSS_BCE) {
-            // sigma'(z) se simplifie algebriquement : rien a multiplier.
+        if (m->loss == LOSS_BCE || m->loss == LOSS_CCE) {
+            // La derivee de l'activation (sigmoide pour BCE, softmax pour
+            // CCE) se simplifie algebriquement : rien a multiplier.
             dZ->values[i] = a - y;
         } else {
             dZ->values[i] = 2.0 * (a - y)
