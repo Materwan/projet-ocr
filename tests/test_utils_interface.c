@@ -53,6 +53,7 @@ static void test_draw_button(void) {
 int main(void) {
     test_is_inside();
     test_draw_button();
-
+    printf(check_failures ? "utils_interface tests FAILED\n"
+                          : "All utils_interface tests passed\n");
     return CHECK_SUMMARY();
 }
