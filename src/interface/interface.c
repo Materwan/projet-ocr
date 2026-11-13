@@ -1,26 +1,5 @@
-#include <err.h>
-#include <stdlib.h>
-#include <SDL2/SDL.h>
 #include <interface/interface.h>
 #include <interface/utils_interface.h>
-
-/*
- *
- *      Function interface
- *
- *      Description: Open the window and display the 2 screens
- *          screen 0: menu   (Exemple, Parcourir, Ouvrir, Quit)
- *          screen 1: solver (Resoudre, Retour, Quit)
- *          All SDL resources are freed before the function returns
- *          (or before exiting on an initialization error).
- *
- *      Arguments:
- *          None
- *
- *      Return:
- *          0 on normal closure (errors call errx and exit)
- *
- */
 
 int interface(void)
 {
