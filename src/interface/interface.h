@@ -1,5 +1,8 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
+#include <err.h>
+#include <stdlib.h>
+#include <SDL2/SDL.h>
 
 /*
  *
