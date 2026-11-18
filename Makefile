@@ -63,13 +63,15 @@ $(TEST_BINS): $(T)%: $(T)%.o
 
 $(T)test_array $(T)test_matrix $(T)test_random: $(COMMON)
 $(T)test_image: $(IMAGE) $(COMMON)
-$(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
+$(T)test_get_letter $(T)test_crop $(T)test_get_grid: $(PROCESSING) \
+$(IMAGE) $(COMMON)
 $(T)test_ml: $(AI) $(COMMON)
 $(T)test_search_word: $(SOLVER) $(COMMON)
 
 # Only what uses SDL links it (solver does not).
 processing ocr interface: LDLIBS += $(SDL_LIBS)
-$(T)test_image $(T)test_crop $(T)test_get_grid: LDLIBS += $(SDL_LIBS)
+$(T)test_image $(T)test_crop $(T)test_get_letter $(T)test_get_grid: LDLIBS += \
+$(SDL_LIBS)
 
 # Tests run from the project root: they load images/*.png.
 tests: $(TEST_BINS)
