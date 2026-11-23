@@ -66,7 +66,7 @@ $(T)test_image: $(IMAGE) $(COMMON)
 $(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ml: $(AI) $(COMMON)
 $(T)test_search_word: $(SOLVER) $(COMMON)
-$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(COMMON)
+$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Only what uses SDL links it (solver does not).
 processing ocr interface: LDLIBS += $(SDL_LIBS)
