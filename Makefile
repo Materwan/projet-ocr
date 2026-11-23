@@ -54,7 +54,7 @@ ocr: $(BUILD)/apps/main.o
 solver:     $(SOLVER) $(COMMON)
 ai:         $(AI) $(COMMON)
 processing: $(PROCESSING) $(IMAGE) $(COMMON)
-interface:  $(INTERFACE) $(COMMON)
+interface:  $(INTERFACE) $(IMAGE) $(COMMON)
 ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Tests: tests/<name>.c plus the modules they need.
