@@ -11,7 +11,7 @@
 // Small 5x7 font: every letter = 7 lines of 5 bits
 // (bit 4 = leftmost column, bit 0 = rightmost column)
 // FONT_GLYPHS[i] is the glyph of FONT_LETTERS[i]
-#define FONT_LETTERS "ACDEGILMOPQRSTUVX'"
+#define FONT_LETTERS "ABCDEFGHIJKLMNOPQRSTUVWXYZ'"
 #define FONT_GLYPHS \
 { \
     {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}, /* A */ \
