@@ -69,7 +69,7 @@ void display_loader(loader *l) {
 
     double elapsed = seconds_between(&l->start, &now);
     if (l->step == 0) {
-        printf("\r0/%zu : [          ] | --/--", l->nb_step);
+        printf("\r0/%zu : [          ] | --/--\033[K", l->nb_step);
     }
     else if (l->step != l->nb_step) {
         char bar[11];
@@ -87,11 +87,11 @@ void display_loader(loader *l) {
         if (l->samples >= 3 && elapsed >= 0.5) {
             double total = elapsed + l->average_step_seconds
                 * (double)(l->nb_step - l->step);
-            printf("\r%zu/%zu : [%s] | %.2f/%.2f", l->step, l->nb_step,
+            printf("\r%zu/%zu : [%s] | %.2f/%.2f\033[K", l->step, l->nb_step,
                    bar, elapsed, total);
         }
         else {
-            printf("\r%zu/%zu : [%s] | %.2f/--", l->step, l->nb_step,
+            printf("\r%zu/%zu : [%s] | %.2f/--\033[K", l->step, l->nb_step,
                    bar, elapsed);
         }
         fflush(stdout);
@@ -100,6 +100,5 @@ void display_loader(loader *l) {
         printf("\r%zu/%zu : [==========] | %.2f\033[K", l->step, l->nb_step,
                elapsed);
         fflush(stdout);
-        printf("\n");
     }
 }

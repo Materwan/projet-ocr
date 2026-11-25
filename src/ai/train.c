@@ -320,17 +320,20 @@ int train(
         if (val_losses) (*val_losses)[i] = val_loss;
         if (val_accuracies) (*val_accuracies)[i] = val_accuracy;
 
-        printf("Train loss : %.4f | Train acc : %.4f",
+        printf("\r\033[KTrain loss : %.4f | Train acc : %.4f",
                train_loss,
                train_accuracy);
 
         if (!val)
-            printf("\n");
+            printf(" | Learning rate : %.4f\n", lr);
         else {
-            printf(" | Test loss : %.4f | Test acc : %.4f\n",
+            printf(" | Test loss : %.4f | Test acc : %.4f \
+                    | Learning rate : %.4f\n",
                    val_loss,
-                   val_accuracy);
+                   val_accuracy,
+                   lr);
         }
+        lr = lr * 0.95;
     }
 
     return 0;

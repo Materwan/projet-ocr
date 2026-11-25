@@ -6,6 +6,6 @@
 
 int ai_xnor(void);
 
-int ai_example(void);
+int ai_train(void);
 
 #endif

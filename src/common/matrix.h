@@ -11,6 +11,7 @@
 #define MAX_PRINT_COLS 10       // even number please
 #define PRINT_DIGIT 5           // number of caracter to display
                                 // (include '-' sign)
+#define USED_THREADS_MATMUL 4
 
 /*
  * Intuition :

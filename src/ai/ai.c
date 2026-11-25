@@ -45,13 +45,13 @@ int ai_xnor(void) {
 }
 
 
-int ai_example(void) {
+int ai_train(void) {
     model *m = create_model(28 * 28, 256, LOSS_CCE);
     layer *l1 = create_layer(256, RELU);
     layer *l2 = create_layer(26, SOFTMAX);
 
-    size_t epoch = 10;
-    float lr = 0.01;
+    size_t epoch = 50;
+    float lr = 1.0;
 
     add_layer(m, l1);
     add_layer(m, l2);
@@ -73,6 +73,8 @@ int ai_example(void) {
         free_dataset(val_ds);
         return err;
     }
+
+    save_model(m, "./model");
 
     destroy_model(m);
     free_dataset(train_ds);

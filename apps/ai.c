@@ -3,5 +3,5 @@
 
 int main(void) {
 
-    return ai_example();
+    return ai_train();
 }

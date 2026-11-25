@@ -112,6 +112,7 @@ dataset *load_dataset(const char *path) {
     if (l) {
         update_loader(l, nb_file);
         display_loader(l);
+        printf("\n");
         free(l);
     }
 

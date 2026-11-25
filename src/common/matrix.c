@@ -98,13 +98,19 @@ matrix *matrix_mul(matrix *m1, matrix *m2) {
 
     matrix *res = create_matrix(m2->width, m1->height);
     if (!res) return NULL;
+
+    #pragma omp parallel for num_threads(USED_THREADS_MATMUL)
     for (size_t y = 0; y < res->height; y++) {
-        for (size_t x = 0; x < res->width; x++) {
-            float tmp = 0;
-            for (size_t k = 0; k < m1->width; k++) {
-                tmp += *get_matrix_elt(m1, k, y) * *get_matrix_elt(m2, x, k);
-            }
-            *get_matrix_elt(res, x, y) = tmp;
+        float *out = res->values + y * res->width;
+        const float *a = m1->values + y * m1->width;
+
+        for (size_t x = 0; x < res->width; x++) out[x] = 0;
+
+        for (size_t k = 0; k < m1->width; k++) {
+            const float ak = a[k];
+            const float *b = m2->values + k * m2->width;
+            for (size_t x = 0; x < res->width; x++)
+                out[x] += ak * b[x];
         }
     }
 
