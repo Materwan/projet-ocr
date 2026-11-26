@@ -67,7 +67,7 @@ size_t * get_number_black_pixel_per_column(array * image);
  *          size_t size: the size of the sum
  *          size_t * grid: the list already malloc
  *                      with the position of line/column in result
- *          double mini: the minimum of black pixel
+ *          float mini: the minimum of black pixel
  *                         to be count as a line/column
  *
  *      Return:
@@ -78,7 +78,7 @@ size_t * get_number_black_pixel_per_column(array * image);
 size_t detect_line_column(size_t * sum,
     size_t size,
     size_t * grid,
-    double percent);
+    float percent);
 
 /*
  *
@@ -202,7 +202,7 @@ size_t clean(size_t * grid, size_t size, size_t margin);
  *          array* image: a image binary black and white in 2 dimension
  *          size_t * grid_l: the list already malloc
  *                      with the position of line in result
- *          double percent: the percentage of black pixel on a line
+ *          float percent: the percentage of black pixel on a line
  *                          to be count as a line
  *          size_t margin: margin of error
  *
@@ -213,7 +213,7 @@ size_t clean(size_t * grid, size_t size, size_t margin);
  */
 size_t get_clean_line(array * image,
     size_t * grid_l,
-    double percent,
+    float percent,
     size_t margin);
 
 /*
@@ -226,7 +226,7 @@ size_t get_clean_line(array * image,
  *          array* image: a image binary black and white in 2 dimension
  *          size_t * grid_c: the list already malloc
  *                      with the position of column in result
- *          double percent: the percentage of black pixel on a column
+ *          float percent: the percentage of black pixel on a column
  *                          to be count as a column
  *          size_t margin: margin of error
  *
@@ -237,7 +237,7 @@ size_t get_clean_line(array * image,
  */
 size_t get_clean_column(array * image,
     size_t * grid_c,
-    double percent,
+    float percent,
     size_t margin);
 
 /*

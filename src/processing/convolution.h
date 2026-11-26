@@ -25,12 +25,12 @@
  *          size_t y: a vertical position of a pixel
  *
  *      Return:
- *          double: the sum of array_image(i,j)*array_kernel(i,j) with (x,y)
+ *          float: the sum of array_image(i,j)*array_kernel(i,j) with (x,y)
  *               the position of the pixel in the left corner of the kernel
  *
  */
 
-double filter(array* image,array* kernel, size_t x, size_t y);
+float filter(array* image,array* kernel, size_t x, size_t y);
 
 /*
  *

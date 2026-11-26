@@ -8,7 +8,7 @@ array *create_array(size_t *shape, size_t dimension) {
     size_t size = 1;
     for (size_t i = 0; i < dimension; i++) size *= shape[i];
 
-    res->values = malloc(sizeof(double) * size);
+    res->values = malloc(sizeof(float) * size);
     if (!res->values) { free(res); return NULL; }
 
     res->size = size;
@@ -30,9 +30,9 @@ void free_array(array *a) {
 }
 
 
-double *get_array_elt(array *a, size_t *pos) {
+float *get_array_elt(array *a, size_t *pos) {
     size_t size = a->size;
-    double *arr = a->values;
+    float *arr = a->values;
     for (size_t i = 0;i<a->dimension;i++)
         if (pos[i]>= a->shape[i]) return 0;
     for (size_t d = 0; d < a->dimension; d++) {
@@ -62,7 +62,7 @@ static void print_array_rec(array *a, size_t *pos, size_t depth) {
         pos[depth] = i;
 
         if (is_last_dim) {
-            double v = *get_array_elt(a, pos);
+            float v = *get_array_elt(a, pos);
             printf("%*.2f", PRINT_DIGIT, v);
         } else {
             print_array_rec(a, pos, depth + 1);
@@ -100,7 +100,7 @@ void print_array(array *a) {
 
 
 static void array_mul_scal_rec(
-    array *a, array *res, size_t *pos, size_t depth, double scalar
+    array *a, array *res, size_t *pos, size_t depth, float scalar
 ) {
     size_t dim = a->shape[depth];
     int is_last_dim = (depth == a->dimension - 1);
@@ -117,7 +117,7 @@ static void array_mul_scal_rec(
 }
 
 
-array *array_mul_scal(array *a, double scalar) {
+array *array_mul_scal(array *a, float scalar) {
     if (!a) return NULL;
 
     array *res = create_array(a->shape, a->dimension);
@@ -132,7 +132,7 @@ array *array_mul_scal(array *a, double scalar) {
 
 
 static void array_fill_rec(
-    array *res, size_t *pos, size_t depth, double value
+    array *res, size_t *pos, size_t depth, float value
 ) {
     size_t dim = res->shape[depth];
     int is_last_dim = (depth == res->dimension - 1);
@@ -149,7 +149,7 @@ static void array_fill_rec(
 }
 
 
-array *array_fill(size_t *shape, size_t dimension, double value) {
+array *array_fill(size_t *shape, size_t dimension, float value) {
     array *res = create_array(shape, dimension);
 
     size_t *pos = calloc(res->dimension, sizeof(size_t));
@@ -200,7 +200,7 @@ array *identity_array(size_t size, size_t dimension) {
 array *arange_array(size_t *shape, size_t dimension) {
     array *res = create_array(shape, dimension);
 
-    double value = 1.0;
+    float value = 1.0;
     for (size_t pos = 0; pos < res->size; pos++) {
         res->values[pos] = value;
         value += 1.0;

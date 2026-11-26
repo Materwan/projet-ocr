@@ -1,12 +1,12 @@
 #include <processing/convolution.h>
 
 
-double filter(array* image, array* kernel, size_t x, size_t y)
+float filter(array* image, array* kernel, size_t x, size_t y)
 {
     size_t *pos = malloc(2*sizeof(size_t));
     size_t *poskern = malloc(2*sizeof(size_t));
-    double solution = 0;
-    double *value;
+    float solution = 0;
+    float *value;
     for (size_t xbis = 0;xbis<kernel->shape[0];xbis++)
     {
         pos[0] = xbis+x;

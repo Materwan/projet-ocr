@@ -16,10 +16,10 @@
  *          n: the min/max value
  *
  *      Return:
- *          double: a random number
+ *          float: a random number
  *
  */
-double get_random(double max);
+float get_random(float max);
 
 /*
  *
@@ -32,10 +32,10 @@ double get_random(double max);
  *          n_in: the number of neurone on the previous layer
  *
  *      Return:
- *          double: a random number
+ *          float: a random number
  *
  */
-double random_weight_ReLu(unsigned int n_in);
+float random_weight_ReLu(unsigned int n_in);
 
 /*
  *
@@ -48,9 +48,9 @@ double random_weight_ReLu(unsigned int n_in);
  *          n_in: the number of neurone on the previous layer
  *
  *      Return:
- *          double: a random number
+ *          float: a random number
  *
  */
-double random_weight_sig(unsigned int n_in);
+float random_weight_sig(unsigned int n_in);
 
 #endif
