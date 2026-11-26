@@ -1,0 +1,10 @@
+#!/bin/sh
+# Block the push if a pushed .c or .h file has trailing whitespace
+while read -r _ sha _ _; do
+    case $sha in *[!0]*) ;; *) continue ;; esac # branch deletion
+    if git grep -n '[[:blank:]]$' "$sha" -- \
+        'src/*.[ch]' 'apps/*.[ch]' 'tests/*.[ch]'; then
+        echo "Trailing whitespace: run 'make fix-style' and commit" >&2
+        exit 1
+    fi
+done
