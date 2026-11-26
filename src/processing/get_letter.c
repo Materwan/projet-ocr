@@ -228,78 +228,6 @@ List_letters * add_to_group(List_letters *list, Letter letter)
     return list;
 }
 
-Letter_Groups * get_groups_letters(Letter * letters,
-    size_t size, size_t margin,
-    size_t percent)
-{
-    if (!letters || !size) return NULL;
-
-    size_t distance_min_h = (letters[size/2].rectangle->h
-        * (100 + percent)) / 100 + 1;
-    size_t distance_min_w = (letters[size/2].rectangle->w
-        * (100 + percent)) / 100 + 1;
-
-    order_by_position(letters, size, margin);
-
-    Letter_Groups *groups = malloc(sizeof(Letter_Groups));
-    if (!groups) return NULL;
-    groups->group = add_to_group(NULL, *letters);
-    if (!groups->group)
-    {
-        destroy_groups(groups);
-        return NULL;
-    }
-    groups->next = NULL;
-
-    size_t count = 1;
-    Letter_Groups *search;
-    Letter_Groups *save;
-    List_letters *temp;
-
-    while (count < size)
-    {
-        search = groups;
-
-        while (search &&
-            (search->group->last->letter.x + distance_min_w
-            < letters[count].rectangle->x
-            || search->group->last->letter.y + distance_min_h
-            < letters[count].rectangle->y))
-        {
-            save = search;
-            search = search->next;
-        }
-        if (search)
-        {
-            temp = add_to_group(search->group, letters[count]);
-            if (!temp)
-            {
-                destroy_groups(groups);
-                return NULL;
-            }
-            search->group = temp;
-        }
-        else
-        {
-            save->next = malloc(sizeof(Letter_Groups));
-            if (!save->next)
-            {
-                destroy_groups(groups);
-                return NULL;
-            }
-            save->next->group = add_to_group(NULL, letters[count]);
-            save->next->next = NULL;
-            if (!save->next->group)
-            {
-                destroy_groups(groups);
-                return NULL;
-            }
-        }
-        count++;
-    }
-    return groups;
-}
-
 void destroy_groups(Letter_Groups *groups)
 {
     if (!groups) return;
@@ -346,6 +274,78 @@ void destroy_groups(Letter_Groups *groups)
         free(list);
     }
     free(groups);
+}
+
+Letter_Groups * get_groups_letters(Letter * letters,
+    size_t size, size_t margin,
+    size_t percent)
+{
+    if (!letters || !size) return NULL;
+
+    size_t distance_min_h = (letters[size/2].rectangle->h
+        * (100 + percent)) / 100 + 1;
+    size_t distance_min_w = (letters[size/2].rectangle->w
+        * (100 + percent)) / 100 + 1;
+
+    order_by_position(letters, size, margin);
+
+    Letter_Groups *groups = malloc(sizeof(Letter_Groups));
+    if (!groups) return NULL;
+    groups->group = add_to_group(NULL, *letters);
+    if (!groups->group)
+    {
+        destroy_groups(groups);
+        return NULL;
+    }
+    groups->next = NULL;
+
+    size_t count = 1;
+    Letter_Groups *search;
+    Letter_Groups *save;
+    List_letters *temp;
+
+    while (count < size)
+    {
+        search = groups;
+
+        while (search &&
+            (search->group->last->letter.rectangle->x + distance_min_w
+            < letters[count].rectangle->x
+            || search->group->last->letter.rectangle->y + distance_min_h
+            < letters[count].rectangle->y))
+        {
+            save = search;
+            search = search->next;
+        }
+        if (search)
+        {
+            temp = add_to_group(search->group, letters[count]);
+            if (!temp)
+            {
+                destroy_groups(groups);
+                return NULL;
+            }
+            search->group = temp;
+        }
+        else
+        {
+            save->next = malloc(sizeof(Letter_Groups));
+            if (!save->next)
+            {
+                destroy_groups(groups);
+                return NULL;
+            }
+            save->next->group = add_to_group(NULL, letters[count]);
+            save->next->next = NULL;
+            if (!save->next->group)
+            {
+                destroy_groups(groups);
+                return NULL;
+            }
+        }
+        count++;
+    }
+    return groups;
 }
 
 void destroy_letters(Letter * letter, size_t size)

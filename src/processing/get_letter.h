@@ -28,15 +28,15 @@ typedef struct {
     Rect *rectangle;    // The rectangle of letter
 } Letter;
 
-struct List_letters struct {
+typedef struct List_letters {
     Letter letter;      // A letter in the list
-    List_letters *next; // The next letter in the list
-    List_letters *last; // The last letter in the list
+    struct List_letters *next; // The next letter in the list
+    struct List_letters *last; // The last letter in the list
 } List_letters;
 
-struct Letter_Groups {
+typedef struct Letter_Groups {
     List_letters *group;    // A list of group
-    Letter_Groups *next;    // The next list
+    struct Letter_Groups *next;    // The next list
 } Letter_Groups;
 
 /*
