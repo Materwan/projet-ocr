@@ -55,7 +55,7 @@ ocr: $(BUILD)/apps/main.o
 solver:     $(SOLVER) $(COMMON)
 ai:         $(AI) $(COMMON) $(IMAGE)
 processing: $(PROCESSING) $(IMAGE) $(COMMON)
-interface:  $(INTERFACE) $(COMMON)
+interface:  $(INTERFACE) $(IMAGE) $(COMMON)
 ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Tests: tests/<name>.c plus the modules they need.
@@ -68,7 +68,7 @@ $(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
 $(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
 $(T)test_search_word: $(SOLVER) $(COMMON)
-$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(COMMON)
+$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Only what uses SDL links it (solver does not). Every test does: the ai
 # tests pull image.o through dataset.o.

@@ -1,23 +1,33 @@
 #ifndef UTILS_INTERFACE_H
 #define UTILS_INTERFACE_H
 
+#include <image/image.h>
+
 #include <string.h>
 #include <SDL2/SDL.h>
+
+#define PATH_MAX_LEN 1024
 
 // Small 5x7 font: every letter = 7 lines of 5 bits
 // (bit 4 = leftmost column, bit 0 = rightmost column)
 // FONT_GLYPHS[i] is the glyph of FONT_LETTERS[i]
-#define FONT_LETTERS "ACDEGILMOPQRSTUVX'"
+#define FONT_LETTERS "ABCDEFGHIJKLMNOPQRSTUVWXYZ'"
 #define FONT_GLYPHS \
 { \
     {0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}, /* A */ \
+    {0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E}, /* B */ \
     {0x0E, 0x11, 0x10, 0x10, 0x10, 0x11, 0x0E}, /* C */ \
     {0x1E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1E}, /* D */ \
     {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F}, /* E */ \
+    {0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x10}, /* F */ \
     {0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0F}, /* G */ \
+    {0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11}, /* H */ \
     {0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E}, /* I */ \
+    {0x07, 0x02, 0x02, 0x02, 0x02, 0x12, 0x0C}, /* J */ \
+    {0x11, 0x12, 0x14, 0x18, 0x14, 0x12, 0x11}, /* K */ \
     {0x10, 0x10, 0x10, 0x10, 0x10, 0x10, 0x1F}, /* L */ \
     {0x11, 0x1B, 0x15, 0x15, 0x11, 0x11, 0x11}, /* M */ \
+    {0x11, 0x11, 0x19, 0x15, 0x13, 0x11, 0x11}, /* N */ \
     {0x0E, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}, /* O */ \
     {0x1E, 0x11, 0x11, 0x1E, 0x10, 0x10, 0x10}, /* P */ \
     {0x0E, 0x11, 0x11, 0x11, 0x15, 0x12, 0x0D}, /* Q */ \
@@ -26,7 +36,10 @@
     {0x1F, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04}, /* T */ \
     {0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0E}, /* U */ \
     {0x11, 0x11, 0x11, 0x11, 0x11, 0x0A, 0x04}, /* V */ \
+    {0x11, 0x11, 0x11, 0x15, 0x15, 0x1B, 0x11}, /* W */ \
     {0x11, 0x11, 0x0A, 0x04, 0x0A, 0x11, 0x11}, /* X */ \
+    {0x11, 0x11, 0x0A, 0x04, 0x04, 0x04, 0x04}, /* Y */ \
+    {0x1F, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1F}, /* Z */ \
     {0x04, 0x04, 0x08, 0x00, 0x00, 0x00, 0x00}  /* ' */ \
 }
 
@@ -35,6 +48,15 @@ struct button
 {
     SDL_Rect rect;
     const char *label;
+};
+
+// Everything related to the image currently displayed
+struct loaded
+{
+    Image *image;
+    SDL_Texture *texture;
+    char path[PATH_MAX_LEN];    // load_image keeps the pointer: stays here
+    int error;                  // 1 if the last loading failed
 };
 
 /*
@@ -58,9 +80,9 @@ struct button
  *
  */
 void draw_text(SDL_Renderer *renderer,
-const char *text, int x, int y, int size);
+    const char *text, int x, int y, int size);
 
- /*
+/*
  *
  *      Function draw_button
  *
@@ -112,5 +134,100 @@ void draw_image_area(SDL_Renderer *renderer, SDL_Rect *area, const char *label);
  *
  */
 int is_inside(SDL_Rect *rect, int x, int y);
+
+/*
+ *
+ *      Function image_to_texture
+ *
+ *      Description: Create an SDL texture from the color pixels of an image.
+ *
+ *      Arguments:
+ *          renderer: the SDL renderer that will draw the texture
+ *          image: the image (color_pixels must be set)
+ *
+ *      Return:
+ *          SDL_Texture*: if success (to free with SDL_DestroyTexture)
+ *          NULL: if fail
+ *
+ */
+SDL_Texture *image_to_texture(SDL_Renderer *renderer, Image *image);
+
+/*
+ *
+ *      Function draw_texture_fit
+ *
+ *      Description: Draw a texture centered in an area, scaled down or up
+ *                   to fit inside it while keeping its aspect ratio.
+ *
+ *      Arguments:
+ *          renderer: the SDL renderer to draw on
+ *          texture: the texture to draw
+ *          area: the rectangle in which the texture must fit
+ *          w: width of the original image
+ *          h: height of the original image
+ *
+ *      Return:
+ *          None
+ *
+ */
+void draw_texture_fit(SDL_Renderer *renderer, SDL_Texture *texture,
+    SDL_Rect *area, size_t w, size_t h);
+
+/*
+ *
+ *      Function set_image
+ *
+ *      Description: Load path and replace the current image.
+ *                   On failure the previous image is kept and
+ *                   cur->error is set to 1.
+ *
+ *      Arguments:
+ *          renderer: the SDL renderer used to create the texture
+ *          cur: the currently displayed image
+ *          path: path of the image file
+ *
+ *      Return:
+ *          None
+ *
+ */
+void set_image(SDL_Renderer *renderer, struct loaded *cur, const char *path);
+
+/*
+ *
+ *      Function browse
+ *
+ *      Description: Ask a file to the user with zenity.
+ *
+ *      Arguments:
+ *          path: buffer that receives the chosen path
+ *          size: size of the buffer
+ *
+ *      Return:
+ *          1: a path was chosen
+ *          0: otherwise
+ *
+ */
+int browse(char *path, size_t size);
+
+/*
+ *
+ *      Function draw_picture
+ *
+ *      Description: Draw the image area: the image if there is one,
+ *                   a frame with a label otherwise ("ERREUR" after a
+ *                   failed loading).
+ *
+ *      Arguments:
+ *          renderer: the SDL renderer to draw on
+ *          area: the rectangle of the image area
+ *          cur: the currently displayed image
+ *          empty_label: the label shown when there is no image
+ *
+ *      Return:
+ *          None
+ *
+ */
+void draw_picture(SDL_Renderer *renderer, SDL_Rect *area,
+    struct loaded *cur, const char *empty_label);
 
 #endif
