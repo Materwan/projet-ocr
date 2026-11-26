@@ -9,7 +9,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    double degree = atof(argv[2]);
+    float degree = atof(argv[2]);
     char path[256];
 
     Image *image = load_image(argv[1]);

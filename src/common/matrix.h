@@ -11,6 +11,7 @@
 #define MAX_PRINT_COLS 10       // even number please
 #define PRINT_DIGIT 5           // number of caracter to display
                                 // (include '-' sign)
+#define USED_THREADS_MATMUL 4
 
 /*
  * Intuition :
@@ -24,12 +25,12 @@
 // that's why I create matrix_mul and not array_mul
 // and why I created 2 different structures
 typedef struct {
-    double *values;
+    float *values;
     size_t width, height;
 } matrix;
 
 
-typedef double(* matrix_mapping_function)(double);
+typedef float(* matrix_mapping_function)(float);
 
 
 /*
@@ -74,7 +75,7 @@ void free_matrix(matrix *m);
  *          NULL: if fail
  *
  */
-double *get_matrix_elt(matrix *matrix, size_t x, size_t y);
+float *get_matrix_elt(matrix *matrix, size_t x, size_t y);
 
 /*
  *
@@ -140,7 +141,7 @@ matrix *matrix_mul(matrix *m1, matrix *m2);
  *          NULL: if fail
  *
  */
-matrix *matrix_mul_scal(matrix *m, double scalar);
+matrix *matrix_mul_scal(matrix *m, float scalar);
 
 /*
  *
@@ -177,7 +178,7 @@ int matrix_compare(matrix *m1, matrix *m2);
  *          NULL: if fail
  *
  */
-matrix *matrix_fill(size_t width, size_t height, double value);
+matrix *matrix_fill(size_t width, size_t height, float value);
 
 /*
  *
