@@ -232,7 +232,7 @@ static int denoise_binary(BinaryPixel *binary, size_t width, size_t height)
     return 0;
 }
 
-int gray_image_to_binary(Image *image)
+int gray_image_to_binary_k(Image *image, double k)
 {
     if (image == NULL || image->gray_pixels == NULL)
         return -1;
@@ -244,9 +244,14 @@ int gray_image_to_binary(Image *image)
             return -1;
     }
     if (sauvola_binarize(image->gray_pixels, image->binary_pixels,
-            image->width, image->height, SAUVOLA_K))
+            image->width, image->height, k))
         return -1;
     return denoise_binary(image->binary_pixels, image->width, image->height);
+}
+
+int gray_image_to_binary(Image *image)
+{
+    return gray_image_to_binary_k(image, SAUVOLA_K);
 }
 
 int save_image(Image *image, const char *filename, image_type image_type)
