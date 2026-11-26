@@ -1,3 +1,6 @@
+# Enable the versioned git hooks
+$(shell git config core.hooksPath .githooks 2>/dev/null)
+
 # make                 build every program in the project root
 # make solver          build one program (ai processing solver ocr interface)
 # make tests           build and run every unit test
