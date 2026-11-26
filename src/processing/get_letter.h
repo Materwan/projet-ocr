@@ -28,6 +28,16 @@ typedef struct {
     Rect *rectangle;    // The rectangle of letter
 } Letter;
 
+struct List_letters struct {
+    Letter letter;      // A letter in the list
+    List_letters *next; // The next letter in the list
+    List_letters *last; // The last letter in the list
+} List_letters;
+
+struct Letter_Groups {
+    List_letters *group;    // A list of group
+    Letter_Groups *next;    // The next list
+} Letter_Groups;
 
 /*
  *
@@ -107,5 +117,9 @@ Letter *get_letter(Image *image, size_t *size);
  *
  */
 void destroy_letters(Letter *letter, size_t size);
+
+void clean_by_rect(Letter * letters, size_t *size, size_t margin);
+
+void order_by_rect(Letter * letters, size_t size);
 
 #endif // GET_LETTER_H
