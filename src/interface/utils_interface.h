@@ -80,9 +80,9 @@ struct loaded
  *
  */
 void draw_text(SDL_Renderer *renderer,
-const char *text, int x, int y, int size);
+    const char *text, int x, int y, int size);
 
- /*
+/*
  *
  *      Function draw_button
  *
