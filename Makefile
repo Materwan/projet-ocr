@@ -96,9 +96,13 @@ style:
 	  /[ \t]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
 	  END { exit bad }'
 
+fix-style:
+	@grep -rl --include='*.[ch]' '[[:blank:]]$$' src apps tests | \
+	  xargs -r sed -i 's/[[:blank:]]*$$//'
+
 clean:
 	rm -rf $(BUILD) $(APPS)
 
 -include $(patsubst %.c,$(BUILD)/%.d,$(wildcard src/*/*.c apps/*.c tests/*.c))
 
-.PHONY: all tests style clean $(TESTS) $(addprefix run_,$(TESTS))
+.PHONY: all tests style fix-style clean $(TESTS) $(addprefix run_,$(TESTS))
