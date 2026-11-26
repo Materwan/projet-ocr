@@ -1,5 +1,9 @@
 #include <image/image.h>
 
+// A connected component below both limits is considered as noise
+#define NOISE_MIN_AREA 6
+#define NOISE_MIN_EXTENT 5
+
 Image *load_image(const char *filename)
 {
     SDL_Surface *loaded = IMG_Load(filename);
@@ -153,6 +157,81 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
     return 0;
 }
 
+// Fill component with the black pixels linked to start (its topmost pixel).
+// Return their count; extent is the largest side of their bounding box.
+static size_t explore_component(const BinaryPixel *binary, bool *visited,
+    size_t *component, size_t start, size_t width, size_t height,
+    size_t *extent)
+{
+    size_t size = 1;
+    size_t x_min = start % width;
+    size_t x_max = x_min;
+    size_t y_min = start / width;
+    size_t y_max = y_min;
+    component[0] = start;
+    visited[start] = true;
+
+    // component is also the queue of the pixels left to explore
+    for (size_t i = 0; i < size; i++)
+    {
+        size_t x = component[i] % width;
+        size_t y = component[i] / width;
+        x_min = x < x_min ? x : x_min;
+        x_max = x > x_max ? x : x_max;
+        y_max = y > y_max ? y : y_max;
+        for (size_t ny = y > 0 ? y - 1 : 0; ny <= y + 1 && ny < height; ny++)
+        {
+            for (size_t nx = x > 0 ? x - 1 : 0;
+                nx <= x + 1 && nx < width; nx++)
+            {
+                size_t neighbor = ny * width + nx;
+                if (binary[neighbor].black && !visited[neighbor])
+                {
+                    visited[neighbor] = true;
+                    component[size++] = neighbor;
+                }
+            }
+        }
+    }
+
+    size_t box_width = x_max - x_min + 1;
+    size_t box_height = y_max - y_min + 1;
+    *extent = box_width > box_height ? box_width : box_height;
+    return size;
+}
+
+// Erase the black components that are both small and short
+static int denoise_binary(BinaryPixel *binary, size_t width, size_t height)
+{
+    size_t n = width * height;
+    bool *visited = calloc(n, sizeof(*visited));
+    size_t *component = malloc(n * sizeof(*component));
+    if (visited == NULL || component == NULL)
+    {
+        free(visited);
+        free(component);
+        return -1;
+    }
+
+    for (size_t i = 0; i < n; i++)
+    {
+        if (!binary[i].black || visited[i])
+            continue;
+        size_t extent;
+        size_t size = explore_component(binary, visited, component, i,
+            width, height, &extent);
+        if (size < NOISE_MIN_AREA && extent < NOISE_MIN_EXTENT)
+        {
+            for (size_t j = 0; j < size; j++)
+                binary[component[j]].black = false;
+        }
+    }
+
+    free(visited);
+    free(component);
+    return 0;
+}
+
 int gray_image_to_binary(Image *image)
 {
     if (image == NULL || image->gray_pixels == NULL)
@@ -164,9 +243,10 @@ int gray_image_to_binary(Image *image)
         if (image->binary_pixels == NULL)
             return -1;
     }
-    // TODO: denoise the binary pixels
-    return sauvola_binarize(image->gray_pixels, image->binary_pixels,
-        image->width, image->height, SAUVOLA_K);
+    if (sauvola_binarize(image->gray_pixels, image->binary_pixels,
+            image->width, image->height, SAUVOLA_K))
+        return -1;
+    return denoise_binary(image->binary_pixels, image->width, image->height);
 }
 
 int save_image(Image *image, const char *filename, image_type image_type)
@@ -266,9 +346,7 @@ array *binary_image_to_array(Image *image)
     return res;
 }
 
-// Return the pixel nearest to (x, y), or white if it is outside the image.
-// Pixel centers are at integer coordinates,
-// so the image spans -0.5 to width - 0.5.
+// Nearest pixel to (x, y), white if outside (centers at integer coordinates)
 static ColoredPixel sample_colored(const ColoredPixel *src, size_t width,
     size_t height, float x, float y)
 {
