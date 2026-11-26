@@ -88,12 +88,13 @@ int image_to_gray(Image *image)
     return 0;
 }
 
+// k: the higher it is, the lower the threshold (fewer black pixels)
 static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
-    size_t width, size_t height)
+    size_t width, size_t height, double k)
 {
     size_t stride = width + 1;
-    float *sum = calloc(stride * (height + 1), sizeof(*sum));
-    float *sum_sq = calloc(stride * (height + 1), sizeof(*sum_sq));
+    double *sum = calloc(stride * (height + 1), sizeof(*sum));
+    double *sum_sq = calloc(stride * (height + 1), sizeof(*sum_sq));
     if (sum == NULL || sum_sq == NULL)
     {
         free(sum);
@@ -105,7 +106,7 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
     {
         for (size_t x = 0; x < width; x++)
         {
-            float value = gray[y * width + x].gray;
+            double value = gray[y * width + x].gray;
             sum[(y + 1) * stride + x + 1] = value + sum[y * stride + x + 1]
                 + sum[(y + 1) * stride + x] - sum[y * stride + x];
             sum_sq[(y + 1) * stride + x + 1] = value * value
@@ -125,21 +126,21 @@ static int sauvola_binarize(const GrayPixel *gray, BinaryPixel *binary,
             size_t x0 = x > SAUVOLA_RADIUS ? x - SAUVOLA_RADIUS : 0;
             size_t x1 = x + SAUVOLA_RADIUS < width ?
                 x + SAUVOLA_RADIUS : width - 1;
-            float count = (float)((x1 - x0 + 1) * (y1 - y0 + 1));
+            double count = (double)((x1 - x0 + 1) * (y1 - y0 + 1));
 
-            float window_sum = sum[(y1 + 1) * stride + x1 + 1]
+            double window_sum = sum[(y1 + 1) * stride + x1 + 1]
                 - sum[y0 * stride + x1 + 1] - sum[(y1 + 1) * stride + x0]
                 + sum[y0 * stride + x0];
-            float window_sum_sq = sum_sq[(y1 + 1) * stride + x1 + 1]
+            double window_sum_sq = sum_sq[(y1 + 1) * stride + x1 + 1]
                 - sum_sq[y0 * stride + x1 + 1] - sum_sq[(y1 + 1) * stride + x0]
                 + sum_sq[y0 * stride + x0];
 
-            float mean = window_sum / count;
-            float variance = window_sum_sq / count - mean * mean;
+            double mean = window_sum / count;
+            double variance = window_sum_sq / count - mean * mean;
             if (variance < 0.0)
                 variance = 0.0;
-            float threshold = mean
-                * (1.0 + SAUVOLA_K * (sqrt(variance) / SAUVOLA_R - 1.0));
+            double threshold = mean
+                * (1.0 + k * (sqrt(variance) / SAUVOLA_R - 1.0));
 
             binary[y * width + x].black = (
                 gray[y * width + x].gray <= threshold
@@ -165,7 +166,7 @@ int gray_image_to_binary(Image *image)
     }
     // TODO: denoise the binary pixels
     return sauvola_binarize(image->gray_pixels, image->binary_pixels,
-        image->width, image->height);
+        image->width, image->height, SAUVOLA_K);
 }
 
 int save_image(Image *image, const char *filename, image_type image_type)
