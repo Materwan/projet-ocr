@@ -118,7 +118,7 @@ Letter *get_letter(Image *image, size_t *size);
  */
 void destroy_letters(Letter *letter, size_t size);
 
-void clean_by_rect(Letter * letters, size_t *size, size_t margin);
+void clean_by_rect(Letter ** letters, size_t *size, size_t margin);
 
 void order_by_rect(Letter * letters, size_t size);
 

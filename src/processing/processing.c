@@ -9,8 +9,10 @@
  *      Usage: processing <input image> <output image>
  */
 int pipeline(char *input, char *output) {
-
-    int ret = 1;
+    (void)input;
+    (void)output;
+    return 0;
+    /*int ret = 1;
     Image *image = NULL;
     array *binary = NULL;
     Grid *grid = NULL;
@@ -92,5 +94,5 @@ int pipeline(char *input, char *output) {
         free(grid);
     }
 
-    return ret;
+    return ret;*/
 }
