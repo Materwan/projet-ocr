@@ -1,3 +1,6 @@
+# Enable the versioned git hooks
+$(shell git config core.hooksPath .githooks 2>/dev/null)
+
 # make                 build every program in the project root
 # make solver          build one program (ai processing solver ocr interface)
 # make tests           build and run every unit test
@@ -96,9 +99,13 @@ style:
 	  /[ \t]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
 	  END { exit bad }'
 
+fix-style:
+	@grep -rl --include='*.[ch]' '[[:blank:]]$$' src apps tests | \
+	  xargs -r sed -i 's/[[:blank:]]*$$//'
+
 clean:
 	rm -rf $(BUILD) $(APPS)
 
 -include $(patsubst %.c,$(BUILD)/%.d,$(wildcard src/*/*.c apps/*.c tests/*.c))
 
-.PHONY: all tests style clean $(TESTS) $(addprefix run_,$(TESTS))
+.PHONY: all tests style fix-style clean $(TESTS) $(addprefix run_,$(TESTS))
