@@ -1,3 +1,6 @@
+# Enable the versioned git hooks
+$(shell git config core.hooksPath .githooks 2>/dev/null)
+
 # make                 build every program in the project root
 # make solver          build one program (ai processing solver ocr interface)
 # make tests           build and run every unit test
@@ -63,7 +66,7 @@ $(TEST_BINS): $(T)%: $(T)%.o
 	$(link)
 
 $(T)test_array $(T)test_matrix $(T)test_random $(T)test_loading: $(COMMON)
-$(T)test_image: $(IMAGE) $(COMMON)
+$(T)test_image $(T)test_binary: $(IMAGE) $(COMMON)
 $(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
 $(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
@@ -96,9 +99,13 @@ style:
 	  /[ \t]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
 	  END { exit bad }'
 
+fix-style:
+	@grep -rl --include='*.[ch]' '[[:blank:]]$$' src apps tests | \
+	  xargs -r sed -i 's/[[:blank:]]*$$//'
+
 clean:
 	rm -rf $(BUILD) $(APPS)
 
 -include $(patsubst %.c,$(BUILD)/%.d,$(wildcard src/*/*.c apps/*.c tests/*.c))
 
-.PHONY: all tests style clean $(TESTS) $(addprefix run_,$(TESTS))
+.PHONY: all tests style fix-style clean $(TESTS) $(addprefix run_,$(TESTS))
