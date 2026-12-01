@@ -70,7 +70,7 @@ $(T)test_image $(T)test_binary: $(IMAGE) $(COMMON)
 $(T)test_crop $(T)test_get_grid: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
 $(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
-$(T)test_search_word: $(SOLVER) $(COMMON)
+$(T)test_search_word $(T)test_solver: $(SOLVER) $(COMMON)
 $(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Only what uses SDL links it (solver does not). Every test does: the ai
