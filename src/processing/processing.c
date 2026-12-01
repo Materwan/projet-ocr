@@ -15,7 +15,20 @@ int pipeline(char *input, char *output) {
     Grid *grid = NULL;
     Letter_Groups *letters = NULL;
     size_t size = 0;
-    ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
+    ColoredPixel colors[6];
+    ColoredPixel color1 = { .r = 255, .g = 0, .b = 0, .a = 255 };
+    ColoredPixel color2 = { .r = 0, .g = 255, .b = 0, .a = 255 };
+    ColoredPixel color3 = { .r = 0, .g = 0, .b = 255, .a = 255 };
+    ColoredPixel color4 = { .r = 255, .g = 255, .b = 0, .a = 255 };
+    ColoredPixel color5 = { .r = 255, .g = 0, .b = 255, .a = 255 };
+    ColoredPixel color6 = { .r = 0, .g = 255, .b = 255, .a = 255 };
+
+    colors[0] = color1;
+    colors[1] = color2;
+    colors[2] = color3;
+    colors[3] = color4;
+    colors[4] = color5;
+    colors[5] = color6;
 
     // load and binarize the image
     image = load_image(input);
@@ -50,8 +63,9 @@ int pipeline(char *input, char *output) {
     }*/
 
     // red square around each letter
-    Letter_Groups *tmp_group = letters->next;
-    //while (tmp_group) {
+    size_t i = 0;
+    Letter_Groups *tmp_group = letters;
+    while (tmp_group) {
         List_letters *tmp_list = tmp_group->group;
         while (tmp_list) {
             Rect cell = *(tmp_list->letter.rectangle);
@@ -65,17 +79,19 @@ int pipeline(char *input, char *output) {
             size_t bottom = cell.x + cell.w;
             size_t right = cell.y + cell.h;
             for (size_t col = cell.y; col <= right; col++) {
-                image->color_pixels[cell.x * image->width + col] = red;
-                image->color_pixels[bottom * image->width + col] = red;
+                image->color_pixels[cell.x * image->width + col] = colors[i % 6];
+                image->color_pixels[bottom * image->width + col] = colors[i % 6];
             }
             for (size_t row = cell.x; row <= bottom; row++) {
-                image->color_pixels[row * image->width + cell.y] = red;
-                image->color_pixels[row * image->width + right] = red;
+                image->color_pixels[row * image->width + cell.y] = colors[i % 6];
+                image->color_pixels[row * image->width + right] = colors[i % 6];
             }
             tmp_list = tmp_list->next;
+            
         }
         tmp_group = tmp_group->next;
-    //}
+        i++;
+    }
     /*for (size_t i = 0; i < size; i++) {
         Rect cell = *(letters[i].rectangle);
         // get_letter stores row/column coordinates and inclusive extents.
