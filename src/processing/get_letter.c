@@ -120,15 +120,15 @@ void order_by_rect(Letter * letters, size_t size)
     for (size_t i = 0; i < size - 1; i++)
     {
         ind_min = i;
-        size_min = letters[i].rectangle->h * letters[i].rectangle->w;
+        size_min = letters[i].rectangle->h; //* letters[i].rectangle->w;
         for (size_t index = i; index < size; index++)
         {
-            if (size_min > letters[index].rectangle->h *
-                letters[index].rectangle->w)
+            if (size_min > letters[index].rectangle->h)
+                //* [index].rectangle->w)
             {
                 ind_min = index;
-                size_min = letters[index].rectangle->h *
-                letters[index].rectangle->w;
+                size_min = letters[index].rectangle->h;
+                //* letters[index].rectangle->w;
             }
         }
         letter_save = letters[i];
@@ -144,8 +144,8 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     order_by_rect(*letters, *size);
 
     size_t new_size = *size;
-    size_t median = (*letters)[*size/2].rectangle->h
-                    * (*letters)[*size/2].rectangle->w;
+    size_t median = (*letters)[*size/2].rectangle->h;
+                    //* (*letters)[*size/2].rectangle->w;
 
     size_t max = median + margin;
     size_t mini = 0;
@@ -154,10 +154,12 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     size_t ind_min = 0;
     size_t ind_max = *size - 1;
 
-    while ((*letters)[ind_min].rectangle->h * (*letters)[ind_min].rectangle->w < mini)
+    while ((*letters)[ind_min].rectangle->h < mini)
+            //* (*letters)[ind_min].rectangle->w < mini)
         ind_min++;
 
-    while ((*letters)[ind_max].rectangle->h * (*letters)[ind_max].rectangle->w > max)
+    while ((*letters)[ind_max].rectangle->h > max)
+            //* (*letters)[ind_max].rectangle->w > max)
         ind_max--;
 
     new_size = ind_max - ind_min + 1;
@@ -179,33 +181,38 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     }
 }
 
+static int comp(Letter a, Letter b, size_t margin)
+{
+    size_t distance = a.rectangle->y - b.rectangle->y;
+    if (a.rectangle->y < b.rectangle->y)
+        distance = b.rectangle->y - a.rectangle->y;
+    if (distance > margin)
+    {
+        if (a.rectangle->y < b.rectangle->y)
+            return 1;
+        return -1;
+    }
+    if (a.rectangle->x < b.rectangle->x)
+        return 1;
+    if (a.rectangle->x > b.rectangle->x)
+        return -1;
+    return 0;
+}
+
 void order_by_position(Letter * letters, size_t size, size_t margin)
 {
 if (!letters || !size) return;
 
-    size_t pos_min;
     size_t ind_min;
     Letter letter_save;
 
     for (size_t i = 0; i < size - 1; i++)
     {
         ind_min = i;
-        pos_min = 0;
-        if (margin < letters[i].rectangle->y)
-            pos_min = letters[i].rectangle->y - margin;
         for (size_t index = i; index < size; index++)
         {
-            if (letters[ind_min].rectangle->x > letters[index].rectangle->x
-                && pos_min
-                <= letters[index].rectangle->y
-                && letters[ind_min].rectangle->y + margin
-                >= letters[index].rectangle->y)
-            {
+            if (comp(letters[index], letters[ind_min], margin) == 1)
                 ind_min = index;
-                pos_min = 0;
-                if (margin < letters[index].rectangle->y)
-                    pos_min = letters[index].rectangle->y - margin;
-            }
         }
         letter_save = letters[i];
         letters[i] = letters[ind_min];
@@ -228,52 +235,9 @@ List_letters * add_to_group(List_letters *list, Letter letter)
     return list;
 }
 
-void destroy_groups(Letter_Groups *groups, Letter * letter, size_t size)
-{
-    if (!groups) return;
-    Letter_Groups *groups_save = groups->next;
-    List_letters *list;
-    List_letters *list_save;
-    
-    while (groups_save)
-    {
-        list = groups->group;
-        if (list) 
-        {
-            list_save = groups->group->next;
-
-            while (list_save)
-            {
-                free(list);
-                list = list_save;
-                list_save = list_save->next;
-            }
-            free(list);
-        }
-        free(groups);
-        groups = groups_save;
-        groups_save = groups_save->next;
-    }
-    list = groups->group;
-    if (list) 
-    {
-        list_save = groups->group->next;
-
-        while (list_save)
-        {
-            free(list);
-            list = list_save;
-            list_save = list_save->next;
-        }
-
-        free(list);
-    }
-    free(groups);
-    destroy_letters(letter, size);
-}
-
 Letter_Groups * get_groups_letters(Letter * letters,
-    size_t size, size_t margin,
+    size_t size,
+    size_t margin,
     size_t percent)
 {
     if (!letters || !size) return NULL;
@@ -304,12 +268,22 @@ Letter_Groups * get_groups_letters(Letter * letters,
     {
         search = groups;
 
-        while (search &&
+        while (search)
+            /* &&
             (search->group->last->letter.rectangle->x + distance_min_w
             < letters[count].rectangle->x
             || search->group->last->letter.rectangle->y + distance_min_h
-            < letters[count].rectangle->y))
+            < letters[count].rectangle->y))*/
         {
+            temp = search->group;
+            while (temp && (search->group->letter.rectangle->x + distance_min_w
+            < letters[count].rectangle->x && search->group->letter.rectangle->y
+            + distance_min_h
+            < letters[count].rectangle->y && search->group->letter.rectangle->x
+            > letters[count].rectangle->x && search->group->letter.rectangle->y
+            > letters[count].rectangle->y))
+                temp = temp->next;
+            if (temp) break;
             save = search;
             search = search->next;
         }
@@ -344,6 +318,169 @@ Letter_Groups * get_groups_letters(Letter * letters,
     return groups;
 }
 
+Grid * get_grid(Letter_Groups * groups, size_t * max_index)
+{
+    if (!groups || !groups->group || !max_index) return NULL;
+
+    Grid *grid = malloc(sizeof(Grid));
+    if (!grid) return NULL;
+
+    grid->images = NULL;
+    size_t count_index = 0;
+    size_t count;
+    size_t max = 0;
+    *max_index = 0;
+    Letter_Groups *parcour = groups;
+    List_letters *list;
+    List_letters *list2;
+
+    while (parcour)
+    {
+        count = 0;
+        list = parcour->group;
+        while (list)
+        {
+            count++;
+            list = list->next;
+        }
+        if (max < count)
+        {
+            max = count;
+            *max_index = count_index;
+        }
+        count_index++;
+        parcour = parcour->next;
+    }
+    for (size_t i = 0; i < *max_index; i++)
+        groups = groups->next;
+
+    count = 1;
+    list = groups->group;
+    list2 = list->next;
+    while (list2 && list->letter.rectangle->x < list2->letter.rectangle->x)
+    {
+        list = list2;
+        list2 = list2->next;
+        count++;
+    }
+
+    grid->width = count;
+    grid->height = max / grid->width;
+
+    grid->rectangles = malloc(sizeof(Rect *) * grid->height);
+    if (!grid->rectangles)
+    {
+        free(grid);
+        return NULL;
+    }
+    for (size_t i = 0; i < grid->height; i++)
+    {
+        grid->rectangles[i] = malloc(sizeof(Rect) * count);
+        if (!grid->rectangles[i])
+        {
+            for (size_t bis = 0; bis < i ;bis++)
+                free(grid->rectangles[bis]);
+            free(grid->rectangles);
+            free(grid);
+            return NULL;
+        }
+    }
+    list = groups->group;
+    for (size_t y = 0; y < grid->height; y++)
+    {
+        for (size_t x = 0; x < grid->width; x++)
+        {
+            grid->rectangles[y][x] = *(list->letter.rectangle);
+            list = list->next;
+        }
+    }
+    return grid;
+}
+
+Letter_Groups *test(Image * image, size_t *size) {
+    *size = 0;
+    // size_t index = 0;
+    Letter * letters = get_letter(image, size);
+    if (!letters) return NULL;
+    order_by_rect(letters, *size);
+    clean_by_rect(&letters, size, 250);
+
+    Letter_Groups * groups = get_groups_letters(letters,
+        *size,
+        100,
+        200);
+
+    return groups;
+}
+
+Grid * workflow(Image * image, size_t margin, size_t percent)
+{
+    size_t size = 0;
+    size_t index = 0;
+    Letter * letters = get_letter(image, &size);
+    if (!letters) return NULL;
+    order_by_rect(letters, size);
+    for (size_t i = 0; i < size; i++)
+        printf("%ld\n", letters[i].rectangle->w * letters[i].rectangle->h);
+    clean_by_rect(&letters, &size, 1000);
+
+    Letter_Groups * groups = get_groups_letters(letters,
+        size,
+        margin,
+        percent);
+    if (!groups) return NULL;
+
+    Grid * grid = get_grid(groups, &index);
+    destroy_groups(groups, letters, size);
+    if (!grid)
+        return NULL;
+    return grid;
+}
+
+void destroy_groups(Letter_Groups *groups, Letter * letter, size_t size)
+{
+    if (!groups) return;
+    Letter_Groups *groups_save = groups->next;
+    List_letters *list;
+    List_letters *list_save;
+
+    while (groups_save)
+    {
+        list = groups->group;
+        if (list)
+        {
+            list_save = groups->group->next;
+
+            while (list_save)
+            {
+                free(list);
+                list = list_save;
+                list_save = list_save->next;
+            }
+            free(list);
+        }
+        free(groups);
+        groups = groups_save;
+        groups_save = groups_save->next;
+    }
+    list = groups->group;
+    if (list)
+    {
+        list_save = groups->group->next;
+
+        while (list_save)
+        {
+            free(list);
+            list = list_save;
+            list_save = list_save->next;
+        }
+
+        free(list);
+    }
+    free(groups);
+    destroy_letters(letter, size);
+}
+
 void destroy_letters(Letter * letter, size_t size)
 {
     if (!letter || !size) return;
@@ -354,16 +491,3 @@ void destroy_letters(Letter * letter, size_t size)
     free(letter);
     return;
 }
-
-/*Not Donne Yet
-Grid * get_grid(Letter * letters, size_t *size, size_t margin)
-{
-    if (!letters || !size || !(*size)) return NULL;
-
-    Grid *grid = malloc(sizeof(Grid));
-    if (!grid) return NULL;
-
-    order_by_position(letters, *size, margin);
-
-
-}*/

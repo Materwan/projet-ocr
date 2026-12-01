@@ -4,6 +4,7 @@
 #include <image/image.h>
 #include <processing/convolution.h>
 #include <processing/crop.h>
+#include <processing/get_letter.h>
 
 #include <stdio.h>
 

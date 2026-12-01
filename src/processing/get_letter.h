@@ -29,32 +29,19 @@ typedef struct {
 } Letter;
 
 typedef struct List_letters {
-    Letter letter;      // A letter in the list
-    struct List_letters *next; // The next letter in the list
-    struct List_letters *last; // The last letter in the list
+    Letter letter;              // A letter in the list
+    struct List_letters *next;  // The next letter in the list
+    struct List_letters *last;  // The last letter in the list
 } List_letters;
 
 typedef struct Letter_Groups {
-    List_letters *group;    // A list of group
-    struct Letter_Groups *next;    // The next list
+    List_letters *group;        // A list of group
+    struct Letter_Groups *next; // The next list
 } Letter_Groups;
 
-/*
- *
- *      Function get_grid
- *
- *      Description: extract the grid from an image
- *
- *      Arguments:
- *          array * image: the image
- *
- *      Return:
- *          NULL: error
- *          Grid *: the grid
- *
- */
-Grid *get_grid(array *image);
 
+
+Letter_Groups *test(Image * image, size_t *size);
 
 /*
  *
@@ -107,6 +94,142 @@ Letter *get_letter(Image *image, size_t *size);
 
 /*
  *
+ *      Function order_by_rect
+ *
+ *      Description: sort the letters by the area of their rectangle
+ *                   (w * h), in ascending order
+ *
+ *      Arguments:
+ *          Letter * letters: the list of letters (modified)
+ *          size_t size: the number of letters
+ *
+ */
+void order_by_rect(Letter *letters, size_t size);
+
+
+/*
+ *
+ *      Function clean_by_rect
+ *
+ *      Description: sort the letters by rectangle area, then delete
+ *                   all the letters whose area is not in
+ *                   [median - margin, median + margin]
+ *
+ *      Arguments:
+ *          Letter ** letters: the list of letters (modified, may be
+ *                             reallocated)
+ *          size_t * size: the number of letters (updated)
+ *          size_t margin: margin of error on the area
+ *
+ */
+void clean_by_rect(Letter **letters, size_t *size, size_t margin);
+
+
+/*
+ *
+ *      Function order_by_position
+ *
+ *      Description: sort the letters in reading order: letters whose y
+ *                   differ by less than margin are on the same line,
+ *                   and are sorted by ascending x
+ *
+ *      Arguments:
+ *          Letter * letters: the list of letters (modified)
+ *          size_t size: the number of letters
+ *          size_t margin: margin of error on y to be on the same line
+ *
+ */
+void order_by_position(Letter *letters, size_t size, size_t margin);
+
+
+/*
+ *
+ *      Function add_to_group
+ *
+ *      Description: add a letter at the end of a list of letters
+ *
+ *      Arguments:
+ *          List_letters * list: the list (NULL to create a new one)
+ *          Letter letter: the letter to add
+ *
+ *      Return:
+ *          NULL: error (the list is left unchanged)
+ *          List_letters *: the head of the list
+ *
+ */
+List_letters *add_to_group(List_letters *list, Letter letter);
+
+
+/*
+ *
+ *      Function get_groups_letters
+ *
+ *      Description: regroup the letters by line. The letters are sorted
+ *                   with order_by_position. A letter is added to a group
+ *                   if it is close enough to the last letter of the group
+ *                   (the distance is the size of the median letter
+ *                   increased by percent)
+ *
+ *      Arguments:
+ *          Letter * letters: the list of letters, sorted by area
+ *                            (modified)
+ *          size_t size: the number of letters
+ *          size_t margin: margin of error on y to be on the same line
+ *          size_t percent: the percentage added to the size of the median
+ *                          letter to get the maximal distance
+ *
+ *      Return:
+ *          NULL: error (groups and letters are freed)
+ *          Letter_Groups *: the list of groups (to free with
+ *                           destroy_groups)
+ *
+ */
+Letter_Groups *get_groups_letters(Letter *letters,
+    size_t size,
+    size_t margin,
+    size_t percent);
+
+
+/*
+ *
+ *      Function get_grid
+ *
+ *      Description: extract the grid from the groups of letters: the
+ *                   biggest group gives the first line, which gives the
+ *                   width of the grid. The rectangles are copied, so the
+ *                   grid does not depend on the groups. grid->images is
+ *                   set to NULL
+ *
+ *      Arguments:
+ *          Letter_Groups * groups: the groups of letters
+ *          size_t * max_index: output, the index of the biggest group
+ *
+ *      Return:
+ *          NULL: error
+ *          Grid *: the grid
+ *
+ */
+Grid *get_grid(Letter_Groups *groups, size_t *max_index);
+
+
+/*
+ *
+ *      Function destroy_groups
+ *
+ *      Description: free the groups, their lists, and also the letters
+ *                   (with destroy_letters)
+ *
+ *      Arguments:
+ *          Letter_Groups * groups: the groups to free
+ *          Letter * letter: the list of letters
+ *          size_t size: the number of letters
+ *
+ */
+void destroy_groups(Letter_Groups *groups, Letter *letter, size_t size);
+
+
+/*
+ *
  *      Function destroy_letters
  *
  *      Description: free a list of letters and their rectangles
@@ -118,8 +241,6 @@ Letter *get_letter(Image *image, size_t *size);
  */
 void destroy_letters(Letter *letter, size_t size);
 
-void clean_by_rect(Letter ** letters, size_t *size, size_t margin);
-
-void order_by_rect(Letter * letters, size_t size);
+Grid * workflow(Image * image, size_t margin, size_t percent);
 
 #endif // GET_LETTER_H

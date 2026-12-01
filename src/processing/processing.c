@@ -9,31 +9,28 @@
  *      Usage: processing <input image> <output image>
  */
 int pipeline(char *input, char *output) {
-    (void)input;
-    (void)output;
-    return 0;
-    /*int ret = 1;
+    int ret = 1;
     Image *image = NULL;
     array *binary = NULL;
     Grid *grid = NULL;
+    Letter_Groups *letters = NULL;
+    size_t size = 0;
     ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
 
     // load and binarize the image
     image = load_image(input);
     if (!image) return ret;
     if (image_to_gray(image) || gray_image_to_binary(image)) {
-        free_image(image);
-        return ret;
+        goto cleanup;
     }
 
     // detect the cells of the grid, then keep the grid lines out of them
     binary = binary_image_to_array(image);
-    if (!binary) {
-        free_image(image);
-        return ret;
-    }
-    grid = get_grid(binary);
-    if (!grid) {
+    if (!binary) goto cleanup;
+    letters = test(image, &size);
+    if (!letters) goto cleanup;
+    // grid = workflow(image, 10, 600);
+    /*if (!grid) {
         fprintf(stderr, "No grid found in %s\n", input);
         free_array(binary);
         free_image(image);
@@ -50,10 +47,56 @@ int pipeline(char *input, char *output) {
             free(grid);
         }
         return ret;
-    }
+    }*/
 
     // red square around each letter
-    for (size_t row = 0; row < grid->height; row++) {
+    Letter_Groups *tmp_group = letters;
+    //while (tmp_group) {
+        List_letters *tmp_list = letters->group;
+        while (tmp_list) {
+            Rect cell = *(tmp_list->letter.rectangle);
+            // get_letter stores row/column coordinates and inclusive extents.
+            if (cell.x >= image->height || cell.y >= image->width
+                || cell.w >= image->height - cell.x
+                || cell.h >= image->width - cell.y) {
+                fprintf(stderr, "Letter rectangle is outside the image\n");
+                goto cleanup;
+            }
+            size_t bottom = cell.x + cell.w;
+            size_t right = cell.y + cell.h;
+            for (size_t col = cell.y; col <= right; col++) {
+                image->color_pixels[cell.x * image->width + col] = red;
+                image->color_pixels[bottom * image->width + col] = red;
+            }
+            for (size_t row = cell.x; row <= bottom; row++) {
+                image->color_pixels[row * image->width + cell.y] = red;
+                image->color_pixels[row * image->width + right] = red;
+            }
+            tmp_list = tmp_list->next;
+        }
+        tmp_group = tmp_group->next;
+    //}
+    /*for (size_t i = 0; i < size; i++) {
+        Rect cell = *(letters[i].rectangle);
+        // get_letter stores row/column coordinates and inclusive extents.
+        if (cell.x >= image->height || cell.y >= image->width
+            || cell.w >= image->height - cell.x
+            || cell.h >= image->width - cell.y) {
+            fprintf(stderr, "Letter rectangle is outside the image\n");
+            goto cleanup;
+        }
+        size_t bottom = cell.x + cell.w;
+        size_t right = cell.y + cell.h;
+        for (size_t col = cell.y; col <= right; col++) {
+            image->color_pixels[cell.x * image->width + col] = red;
+            image->color_pixels[bottom * image->width + col] = red;
+        }
+        for (size_t row = cell.x; row <= bottom; row++) {
+            image->color_pixels[row * image->width + cell.y] = red;
+            image->color_pixels[row * image->width + right] = red;
+        }
+    }*/
+    /*for (size_t row = 0; row < grid->height; row++) {
         for (size_t col = 0; col < grid->width; col++) {
             Rect cell = grid->rectangles[row][col];
 
@@ -68,23 +111,16 @@ int pipeline(char *input, char *output) {
                     cell.w - 1] = red;
             }
         }
-    }
+    }*/
 
     if (save_image(image, output, COLOR)) {
-        free_array(binary);
-        free_image(image);
-        if (grid) {
-            for (size_t row = 0; row < grid->height; row++)
-                free(grid->rectangles[row]);
-            free(grid->rectangles);
-            free(grid);
-        }
-        return ret;
+        goto cleanup;
     }
-    printf("%zu x %zu letters detected, saved at %s\n",
-        grid->width, grid->height, output);
+    printf("%zu letters detected, saved at %s\n", size, output);
     ret = 0;
 
+cleanup:
+    // destroy_letters(letters, size);
     free_array(binary);
     free_image(image);
     if (grid) {
@@ -94,5 +130,5 @@ int pipeline(char *input, char *output) {
         free(grid);
     }
 
-    return ret;*/
+    return ret;
 }
