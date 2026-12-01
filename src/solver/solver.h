@@ -9,6 +9,21 @@
 
 /*
  *
+ *      Function free_grid
+ *
+ *      Description: Free the memory allocated for the grid
+ *
+ *      Arguments:
+ *          grid: Pointer to the grid
+ *          row_count: Number of rows in the grid
+ *
+ *      Return:
+ *          None
+ */
+void free_grid(char **grid, size_t row_count);
+
+/*
+ *
  *      Function solver
  *
  *      Description: Search for a word in the grid stored in a file

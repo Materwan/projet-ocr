@@ -1,6 +1,6 @@
 #include <solver/solver.h>
 
-static void free_grid(char **grid, size_t row_count)
+void free_grid(char **grid, size_t row_count)
 {
     for (size_t i = 0; i < row_count; i++)
     {
