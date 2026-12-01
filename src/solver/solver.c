@@ -1,20 +1,6 @@
 #include <solver/solver.h>
 
-/*
- *
- *      Function free_grid
- *
- *      Description: Free the memory allocated for the grid
- *
- *      Arguments:
- *          grid: Pointer to the grid
- *          row_count: Number of rows in the grid
- *
- *      Return:
- *          None
- */
-
-void free_grid(char **grid, size_t row_count)
+static void free_grid(char **grid, size_t row_count)
 {
     for (size_t i = 0; i < row_count; i++)
     {
