@@ -235,6 +235,26 @@ List_letters * add_to_group(List_letters *list, Letter letter)
     return list;
 }
 
+static int is_close(Letter a,
+    Letter b,
+    size_t distance_max_w,
+    size_t distance_max_h)
+{
+    size_t max_distance = distance_max_w;
+    if (distance_max_w < distance_max_h)
+        max_distance = distance_max_h;
+    size_t max_coord = b.rectangle->h;
+    if (b.rectangle->h < b.rectangle->w)
+        max_coord = b.rectangle->w;
+    if (a.rectangle->x + max_distance
+        >= b.rectangle->x && a.rectangle->y
+        + max_distance >= b.rectangle->y
+        && a.rectangle->x <= b.rectangle->x + max_coord
+        && a.rectangle->y <= b.rectangle->y + max_coord)
+        return 1;
+    return 0;
+}
+
 Letter_Groups * get_groups_letters(Letter * letters,
     size_t size,
     size_t margin,
@@ -242,9 +262,9 @@ Letter_Groups * get_groups_letters(Letter * letters,
 {
     if (!letters || !size) return NULL;
 
-    size_t distance_min_h = (letters[size/2].rectangle->h
+    size_t distance_max_h = (letters[size/2].rectangle->h
         * (100 + percent)) / 100 + 1;
-    size_t distance_min_w = (letters[size/2].rectangle->w
+    size_t distance_max_w = (letters[size/2].rectangle->w
         * (100 + percent)) / 100 + 1;
 
     order_by_position(letters, size, margin);
@@ -258,7 +278,7 @@ Letter_Groups * get_groups_letters(Letter * letters,
         destroy_groups(groups, letters, size);
         return NULL;
     }
-
+    size_t test = 0;
     size_t count = 1;
     Letter_Groups *search;
     Letter_Groups *save;
@@ -267,25 +287,26 @@ Letter_Groups * get_groups_letters(Letter * letters,
     while (count < size)
     {
         search = groups;
+        temp = NULL;
 
-        while (search)
+        while (search && !temp)
             /* &&
-            (search->group->last->letter.rectangle->x + distance_min_w
+            (search->group->last->letter.rectangle->x + distance_max_w
             < letters[count].rectangle->x
-            || search->group->last->letter.rectangle->y + distance_min_h
+            || search->group->last->letter.rectangle->y + distance_max_h
             < letters[count].rectangle->y))*/
         {
             temp = search->group;
-            while (temp && (search->group->letter.rectangle->x + distance_min_w
-            < letters[count].rectangle->x && search->group->letter.rectangle->y
-            + distance_min_h
-            < letters[count].rectangle->y && search->group->letter.rectangle->x
-            > letters[count].rectangle->x && search->group->letter.rectangle->y
-            > letters[count].rectangle->y))
+            while (temp && !is_close(temp->letter,
+                letters[count],
+                distance_max_w,
+                distance_max_h))
                 temp = temp->next;
-            if (temp) break;
-            save = search;
-            search = search->next;
+            if (!temp)
+            {
+                save = search;
+                search = search->next;
+            }
         }
         if (search)
         {
@@ -299,6 +320,7 @@ Letter_Groups * get_groups_letters(Letter * letters,
         }
         else
         {
+            test++;
             save->next = malloc(sizeof(Letter_Groups));
             if (!save->next)
             {
@@ -315,6 +337,7 @@ Letter_Groups * get_groups_letters(Letter * letters,
         }
         count++;
     }
+    printf("%ld\n",test);
     return groups;
 }
 
@@ -407,8 +430,8 @@ Letter_Groups *test(Image * image, size_t *size) {
 
     Letter_Groups * groups = get_groups_letters(letters,
         *size,
-        100,
-        200);
+        10,
+        170);
 
     return groups;
 }

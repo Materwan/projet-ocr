@@ -50,9 +50,9 @@ int pipeline(char *input, char *output) {
     }*/
 
     // red square around each letter
-    Letter_Groups *tmp_group = letters;
+    Letter_Groups *tmp_group = letters->next;
     //while (tmp_group) {
-        List_letters *tmp_list = letters->group;
+        List_letters *tmp_list = tmp_group->group;
         while (tmp_list) {
             Rect cell = *(tmp_list->letter.rectangle);
             // get_letter stores row/column coordinates and inclusive extents.
