@@ -40,20 +40,20 @@ typedef struct Letter_Groups {
 } Letter_Groups;
 
 
-
+Grid * workflow(Image * image, size_t margin, size_t percent);
 Letter_Groups *test(Image * image, size_t *size);
 
 /*
  *
- *      Function get_connect_rect
+ *      Function component_bbox
  *
  *      Description: find the connected component of black pixels starting
- *                   at (x, y), erase it from pixels and compute its
- *                   bounding rectangle
+ *                   at (x, y) (8-connectivity), erase it from pixels and
+ *                   compute its bounding rectangle
  *
  *      Arguments:
  *          BinaryPixel * pixels: the binary pixels (modified: the
- *                                component is set to 0)
+ *                                component is set to white)
  *          size_t x: the row of the starting pixel
  *          size_t y: the column of the starting pixel
  *          size_t height: the number of rows of the image
@@ -65,7 +65,7 @@ Letter_Groups *test(Image * image, size_t *size);
  *          size_t: the number of black pixels in the component
  *
  */
-size_t get_connect_rect(BinaryPixel *pixels,
+size_t component_bbox(BinaryPixel *pixels,
     size_t x,
     size_t y,
     size_t height,
@@ -75,10 +75,11 @@ size_t get_connect_rect(BinaryPixel *pixels,
 
 /*
  *
- *      Function get_letter
+ *      Function find_letters
  *
  *      Description: extract all the letters (connected components of
- *                   black pixels) of an image
+ *                   black pixels) of an image. The image is not modified.
+ *                   The letters are in line-by-line scan order.
  *
  *      Arguments:
  *          Image * image: the binarized image
@@ -86,52 +87,54 @@ size_t get_connect_rect(BinaryPixel *pixels,
  *
  *      Return:
  *          NULL: error
- *          Letter *: the list of letters (to free with destroy_letters)
+ *          Letter *: the list of letters (to free with free_letters)
  *
  */
-Letter *get_letter(Image *image, size_t *size);
+Letter *find_letters(Image *image, size_t *size);
 
 
 /*
  *
- *      Function order_by_rect
+ *      Function sort_by_area
  *
- *      Description: sort the letters by the area of their rectangle
- *                   (w * h), in ascending order
+ *      Description: sort the letters by the height (rectangle->h) of their
+ *                   rectangle, in ascending order
  *
  *      Arguments:
  *          Letter * letters: the list of letters (modified)
  *          size_t size: the number of letters
  *
  */
-void order_by_rect(Letter *letters, size_t size);
+void sort_by_area(Letter *letters, size_t size);
 
 
 /*
  *
- *      Function clean_by_rect
+ *      Function filter_by_area
  *
- *      Description: sort the letters by rectangle area, then delete
- *                   all the letters whose area is not in
- *                   [median - margin, median + margin]
+ *      Description: sort the letters by rectangle height, then delete
+ *                   all the letters whose height is not in
+ *                   [median - margin, median + margin]. The median is the
+ *                   letter at index size / 2 after the sort
  *
  *      Arguments:
  *          Letter ** letters: the list of letters (modified, may be
  *                             reallocated)
  *          size_t * size: the number of letters (updated)
- *          size_t margin: margin of error on the area
+ *          size_t margin: margin of error on the height
  *
  */
-void clean_by_rect(Letter **letters, size_t *size, size_t margin);
+void filter_by_area(Letter **letters, size_t *size, size_t margin);
 
 
 /*
  *
  *      Function order_by_position
  *
- *      Description: sort the letters in reading order: letters whose y
- *                   differ by less than margin are on the same line,
- *                   and are sorted by ascending x
+ *      Description: sort the letters by position: letters whose y
+ *                   differ by at most margin are on the same line and
+ *                   are sorted by descending x. Lines are sorted by
+ *                   descending y
  *
  *      Arguments:
  *          Letter * letters: the list of letters (modified)
@@ -164,11 +167,13 @@ List_letters *add_to_group(List_letters *list, Letter letter);
  *
  *      Function get_groups_letters
  *
- *      Description: regroup the letters by line. The letters are sorted
- *                   with order_by_position. A letter is added to a group
- *                   if it is close enough to the last letter of the group
- *                   (the distance is the size of the median letter
- *                   increased by percent)
+ *      Description: regroup the letters. The letters are sorted with
+ *                   order_by_position. A letter is added to a group if it
+ *                   is close enough to a letter of the group, otherwise
+ *                   it creates a new group. The maximal distance is the
+ *                   biggest side (height or width) of the median letter
+ *                   (index size / 2 before the sort), increased by
+ *                   percent
  *
  *      Arguments:
  *          Letter * letters: the list of letters, sorted by area
@@ -179,9 +184,10 @@ List_letters *add_to_group(List_letters *list, Letter letter);
  *                          letter to get the maximal distance
  *
  *      Return:
- *          NULL: error (groups and letters are freed)
+ *          NULL: error (groups and letters are freed, except when the
+ *                first group cannot be allocated)
  *          Letter_Groups *: the list of groups (to free with
- *                           destroy_groups)
+ *                           free_groups)
  *
  */
 Letter_Groups *get_groups_letters(Letter *letters,
@@ -192,32 +198,53 @@ Letter_Groups *get_groups_letters(Letter *letters,
 
 /*
  *
- *      Function get_grid
+ *      Function get_group_max_size
  *
- *      Description: extract the grid from the groups of letters: the
- *                   biggest group gives the first line, which gives the
- *                   width of the grid. The rectangles are copied, so the
- *                   grid does not depend on the groups. grid->images is
- *                   set to NULL
+ *      Description: search the group with the most letters
  *
  *      Arguments:
  *          Letter_Groups * groups: the groups of letters
- *          size_t * max_index: output, the index of the biggest group
+ *          size_t * nb_letter: output, the number of letters in the
+ *                              biggest group
+ *
+ *      Return:
+ *          size_t: the index of the biggest group (0 if there is none)
+ *
+ */
+size_t get_group_max_size(Letter_Groups *groups, size_t *nb_letter);
+
+
+/*
+ *
+ *      Function get_grid
+ *
+ *      Description: extract the grid from a group of letters. The width
+ *                   of the grid is the number of letters at the start of
+ *                   the group whose x is strictly increasing, and the
+ *                   height is nb_letter / width. The rectangles are
+ *                   copied, so the grid does not depend on the groups.
+ *                   grid->images is set to NULL
+ *
+ *      Arguments:
+ *          Letter_Groups * groups: the groups of letters
+ *          size_t grid_index: the index of the group that is the grid
+ *                             (see get_group_max_size)
+ *          size_t nb_letter: the number of letters in that group
  *
  *      Return:
  *          NULL: error
  *          Grid *: the grid
  *
  */
-Grid *get_grid(Letter_Groups *groups, size_t *max_index);
+Grid *get_grid(Letter_Groups *groups, size_t grid_index, size_t nb_letter);
 
 
 /*
  *
- *      Function destroy_groups
+ *      Function free_groups
  *
  *      Description: free the groups, their lists, and also the letters
- *                   (with destroy_letters)
+ *                   (with free_letters)
  *
  *      Arguments:
  *          Letter_Groups * groups: the groups to free
@@ -225,12 +252,12 @@ Grid *get_grid(Letter_Groups *groups, size_t *max_index);
  *          size_t size: the number of letters
  *
  */
-void destroy_groups(Letter_Groups *groups, Letter *letter, size_t size);
+void free_groups(Letter_Groups *groups, Letter *letter, size_t size);
 
 
 /*
  *
- *      Function destroy_letters
+ *      Function free_letters
  *
  *      Description: free a list of letters and their rectangles
  *
@@ -239,8 +266,6 @@ void destroy_groups(Letter_Groups *groups, Letter *letter, size_t size);
  *          size_t size: the number of letters
  *
  */
-void destroy_letters(Letter *letter, size_t size);
-
-Grid * workflow(Image * image, size_t margin, size_t percent);
+void free_letters(Letter *letter, size_t size);
 
 #endif // GET_LETTER_H

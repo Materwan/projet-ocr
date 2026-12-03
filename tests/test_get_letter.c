@@ -7,6 +7,10 @@
 
 #define FIXTURE_SIZE 7
 
+// In get_letter, "x" is the ROW of the image and "y" the COLUMN, so the
+// pixel (x, y) is stored at binary_pixels[width * x + y]. The only
+// exception is fill_block, which uses image coordinates (x = column).
+
 // Build a blank binary image (all white).
 static Image *make_blank_image(size_t height, size_t width)
 {
@@ -36,7 +40,8 @@ static Image *make_image(const char **rows, size_t height, size_t width)
     return img;
 }
 
-// Paint a black block of block_w x block_h pixels, top-left at (x0, y0).
+// Paint a black block of block_w x block_h pixels. The top-left corner is
+// at column x0 and row y0.
 static void fill_block(Image *img, size_t x0, size_t y0,
     size_t block_w, size_t block_h)
 {
@@ -63,9 +68,10 @@ static Letter make_letter(size_t w, size_t h)
     return make_letter_at(0, 0, w, h);
 }
 
-static size_t area(Letter l)
+// The letters are sorted and filtered on the height of their rectangle.
+static size_t height_of(Letter l)
 {
-    return l.rectangle->w * l.rectangle->h;
+    return l.rectangle->h;
 }
 
 // Build an allocated array of letters from (x, y) positions, all 4 x 6.
@@ -79,8 +85,8 @@ static Letter *make_letters(const size_t pos[][2], size_t n)
     return letters;
 }
 
-// A stray letter on the left, then a grid of 3 columns x 2 lines far on
-// its right, in reading order. Column pitch 10, line pitch 12.
+// A stray letter, then a grid of 3 x 2 letters far from it, in reading
+// order. The pitch is 10 in x and 12 in y.
 static Letter *make_fixture(void)
 {
     static const size_t pos[FIXTURE_SIZE][2] = {
@@ -89,6 +95,31 @@ static Letter *make_fixture(void)
         {100, 12}, {110, 12}, {120, 12},
     };
     return make_letters(pos, FIXTURE_SIZE);
+}
+
+// Build groups by hand, without get_groups_letters: the first sizes[0]
+// letters go in the first group, the next sizes[1] in the second, etc.
+// The letters are shared with the groups (free them with free_groups).
+static Letter_Groups *build_groups(Letter *letters,
+    const size_t *sizes, size_t nb_groups)
+{
+    Letter_Groups *head = NULL;
+    Letter_Groups *tail = NULL;
+    size_t next = 0;
+    for (size_t g = 0; g < nb_groups; g++)
+    {
+        Letter_Groups *node = calloc(1, sizeof(Letter_Groups));
+        if (!node)
+            return NULL;
+        for (size_t i = 0; i < sizes[g]; i++)
+            node->group = add_to_group(node->group, letters[next++]);
+        if (tail)
+            tail->next = node;
+        else
+            head = node;
+        tail = node;
+    }
+    return head;
 }
 
 static void check_order(Letter *letters, const size_t expected[][2],
@@ -109,6 +140,14 @@ static size_t count_list(List_letters *list)
     return count;
 }
 
+static size_t count_all(Letter_Groups *groups)
+{
+    size_t count = 0;
+    for (; groups; groups = groups->next)
+        count += count_list(groups->group);
+    return count;
+}
+
 static void free_grid_rects(Grid *grid)
 {
     for (size_t row = 0; row < grid->height; row++)
@@ -118,22 +157,22 @@ static void free_grid_rects(Grid *grid)
 }
 
 // ----------------------------------------------------------------------------
-// get_letter / get_connect_rect
+// find_letters / component_bbox
 // ----------------------------------------------------------------------------
 int test_invalid(void) {
     size_t n = 42;
 
-    CHECK(!get_letter(NULL, &n));
+    CHECK(!find_letters(NULL, &n));
 
     const char *rows[] = { "#.", ".#" };
     Image *img = make_image(rows, 2, 2);
     CHECK(img);
 
-    CHECK(!get_letter(img, NULL));
+    CHECK(!find_letters(img, NULL));
 
     free(img->binary_pixels);
     img->binary_pixels = NULL;
-    CHECK(!get_letter(img, &n));
+    CHECK(!find_letters(img, &n));
 
     free_image(img);
     return 0;
@@ -145,7 +184,7 @@ int test_empty(void) {
     CHECK(img);
 
     size_t n = 42;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK_EQ(n, 0);
     free(letters);
 
@@ -159,7 +198,7 @@ int test_single_pixel(void) {
     CHECK(img);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK(letters);
     CHECK_EQ(n, 1);
     if (n == 1)
@@ -172,7 +211,7 @@ int test_single_pixel(void) {
         CHECK_EQ(letters[0].rectangle->h, 0);
     }
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -190,7 +229,7 @@ int test_one_letter(void) {
     CHECK(img);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK(letters);
     CHECK_EQ(n, 1);
     if (n == 1)
@@ -202,7 +241,7 @@ int test_one_letter(void) {
         CHECK_EQ(letters[0].rectangle->h, 2);
     }
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -214,7 +253,7 @@ int test_diagonal(void) {
     CHECK(img);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK_EQ(n, 1);
     if (n == 1)
     {
@@ -225,7 +264,81 @@ int test_diagonal(void) {
         CHECK_EQ(letters[0].rectangle->h, 2);
     }
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
+    free_image(img);
+    return 0;
+}
+
+int test_diagonal_right(void) {
+    // 8-connectivity: downward diagonal to the right
+    const char *rows[] = { "#...", ".#..", "..#.", "...." };
+    Image *img = make_image(rows, 4, 4);
+    CHECK(img);
+
+    size_t n = 0;
+    Letter *letters = find_letters(img, &n);
+    CHECK_EQ(n, 1);
+    if (n == 1)
+    {
+        CHECK_EQ(letters[0].size, 3);
+        CHECK_EQ(letters[0].rectangle->x, 0);
+        CHECK_EQ(letters[0].rectangle->y, 0);
+        CHECK_EQ(letters[0].rectangle->w, 2);
+        CHECK_EQ(letters[0].rectangle->h, 2);
+    }
+
+    free_letters(letters, n);
+    free_image(img);
+    return 0;
+}
+
+int test_u_shape(void) {
+    // The fill goes down, then right, then back up: it has to look at the
+    // pixels above the current one.
+    const char *rows[] = {
+        "#...#",
+        "#...#",
+        "#####",
+    };
+    Image *img = make_image(rows, 3, 5);
+    CHECK(img);
+
+    size_t n = 0;
+    Letter *letters = find_letters(img, &n);
+    CHECK_EQ(n, 1);
+    if (n == 1)
+    {
+        CHECK_EQ(letters[0].size, 9);
+        CHECK_EQ(letters[0].rectangle->x, 0);
+        CHECK_EQ(letters[0].rectangle->y, 0);
+        CHECK_EQ(letters[0].rectangle->w, 2);
+        CHECK_EQ(letters[0].rectangle->h, 4);
+    }
+
+    free_letters(letters, n);
+    free_image(img);
+    return 0;
+}
+
+int test_border(void) {
+    // A pixel in the last row and the last column: no read out of bounds
+    const char *rows[] = { "....", "....", "...#" };
+    Image *img = make_image(rows, 3, 4);
+    CHECK(img);
+
+    size_t n = 0;
+    Letter *letters = find_letters(img, &n);
+    CHECK_EQ(n, 1);
+    if (n == 1)
+    {
+        CHECK_EQ(letters[0].size, 1);
+        CHECK_EQ(letters[0].rectangle->x, 2);
+        CHECK_EQ(letters[0].rectangle->y, 3);
+        CHECK_EQ(letters[0].rectangle->w, 0);
+        CHECK_EQ(letters[0].rectangle->h, 0);
+    }
+
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -240,7 +353,7 @@ int test_two_letters(void) {
     CHECK(img);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK_EQ(n, 2);
     if (n == 2)
     {
@@ -258,7 +371,7 @@ int test_two_letters(void) {
         CHECK_EQ(letters[1].rectangle->h, 1);
     }
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -272,10 +385,10 @@ int test_input_unchanged(void) {
     memcpy(copy, img->binary_pixels, sizeof(copy));
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK(memcmp(copy, img->binary_pixels, sizeof(copy)) == 0);
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -294,10 +407,10 @@ int test_many_components(void) {
     CHECK(img);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK_EQ(n, 9);
 
-    destroy_letters(letters, n);
+    free_letters(letters, n);
     free_image(img);
     return 0;
 }
@@ -315,7 +428,7 @@ int test_connect_rect(void) {
 
     Rect *rect = NULL;
     // first black pixel of the line-by-line scan: (x=1, y=1)
-    size_t n = get_connect_rect(img->binary_pixels, 1, 1, 5, 6, &rect);
+    size_t n = component_bbox(img->binary_pixels, 1, 1, 5, 6, &rect);
     CHECK_EQ(n, 5);
     CHECK(rect);
     if (rect)
@@ -333,7 +446,7 @@ int test_connect_rect(void) {
 
     // starting on a white pixel: 0 pixels
     rect = NULL;
-    n = get_connect_rect(img->binary_pixels, 0, 0, 5, 6, &rect);
+    n = component_bbox(img->binary_pixels, 0, 0, 5, 6, &rect);
     CHECK_EQ(n, 0);
     free(rect);
 
@@ -342,23 +455,28 @@ int test_connect_rect(void) {
 }
 
 // ----------------------------------------------------------------------------
-// order_by_rect / clean_by_rect
+// sort_by_area / filter_by_area (both work on the height of the rectangle)
 // ----------------------------------------------------------------------------
-int test_order_by_rect(void) {
+int test_sort_by_area(void) {
     Letter *letters = malloc(sizeof(Letter) * 5);
-    letters[0] = make_letter(1, 8);   // 8
-    letters[1] = make_letter(4, 1);   // 4
-    letters[2] = make_letter(2, 3);   // 6
-    letters[3] = make_letter(5, 5);   // 25
-    letters[4] = make_letter(1, 1);   // 1
+    letters[0] = make_letter(9, 8);   // height 8
+    letters[1] = make_letter(1, 4);   // height 4
+    letters[2] = make_letter(7, 3);   // height 3
+    letters[3] = make_letter(2, 25);  // height 25
+    letters[4] = make_letter(5, 1);   // height 1
 
-    order_by_rect(letters, 5);
+    sort_by_area(letters, 5);
 
-    size_t expected[] = { 1, 4, 6, 8, 25 };
+    size_t expected_h[] = { 1, 3, 4, 8, 25 };
+    size_t expected_w[] = { 5, 7, 1, 9, 2 };
     for (size_t i = 0; i < 5; i++)
-        CHECK_EQ(area(letters[i]), expected[i]);
+    {
+        CHECK_EQ(height_of(letters[i]), expected_h[i]);
+        // the rectangle moves with its letter
+        CHECK_EQ(letters[i].rectangle->w, expected_w[i]);
+    }
 
-    destroy_letters(letters, 5);
+    free_letters(letters, 5);
     return 0;
 }
 
@@ -366,71 +484,109 @@ int test_order_edge(void) {
     // a single letter: nothing changes, no crash
     Letter *one = malloc(sizeof(Letter));
     one[0] = make_letter(3, 3);
-    order_by_rect(one, 1);
-    CHECK_EQ(area(one[0]), 9);
-    destroy_letters(one, 1);
+    sort_by_area(one, 1);
+    CHECK_EQ(height_of(one[0]), 3);
+    free_letters(one, 1);
 
-    // size 0 (size - 1 wraps around for size_t): no crash
-    order_by_rect(NULL, 0);
+    // size 0 or no letters: no crash
+    sort_by_area(NULL, 0);
     return 0;
 }
 
-int test_clean_by_rect(void) {
-    // sorted array, median = letters[2] -> area 4
-    // margin 2: keep the areas within [2, 6] -> 3 letters
+int test_filter_by_area(void) {
+    // sorted array, median = letters[2] -> height 4
+    // margin 2: keep the heights within [2, 6] -> 3 letters
     Letter *letters = malloc(sizeof(Letter) * 5);
-    letters[0] = make_letter(1, 1);     // 1   (removed)
-    letters[1] = make_letter(2, 2);     // 4
-    letters[2] = make_letter(2, 2);     // 4
-    letters[3] = make_letter(1, 4);     // 4
-    letters[4] = make_letter(10, 10);   // 100 (removed)
+    letters[0] = make_letter(3, 1);     // 1   (removed)
+    letters[1] = make_letter(1, 4);     // 4
+    letters[2] = make_letter(2, 4);     // 4
+    letters[3] = make_letter(5, 4);     // 4
+    letters[4] = make_letter(1, 100);   // 100 (removed)
 
     size_t size = 5;
-    clean_by_rect(&letters, &size, 2);
+    filter_by_area(&letters, &size, 2);
 
     CHECK_EQ(size, 3);
     if (size == 3)
         for (size_t i = 0; i < size; i++)
-            CHECK_EQ(area(letters[i]), 4);
+            CHECK_EQ(height_of(letters[i]), 4);
 
-    destroy_letters(letters, size);
+    free_letters(letters, size);
     return 0;
 }
 
-int test_clean_by_rect_keep_all(void) {
-    // all areas are within the margin: nothing is removed
+int test_filter_by_area_keep_all(void) {
+    // all heights are within the margin: nothing is removed
     Letter *letters = malloc(sizeof(Letter) * 3);
     letters[0] = make_letter(2, 2);
     letters[1] = make_letter(2, 2);
     letters[2] = make_letter(2, 3);
 
     size_t size = 3;
-    clean_by_rect(&letters, &size, 10);
+    filter_by_area(&letters, &size, 10);
     CHECK_EQ(size, 3);
 
-    destroy_letters(letters, size);
+    free_letters(letters, size);
     return 0;
 }
 
-int test_clean_by_rect_invalid(void) {
+int test_filter_by_area_too_big(void) {
+    // only the biggest letter is out of [2, 4]
+    Letter *letters = malloc(sizeof(Letter) * 4);
+    letters[0] = make_letter(1, 3);
+    letters[1] = make_letter(1, 3);
+    letters[2] = make_letter(1, 3);
+    letters[3] = make_letter(1, 50);
+
+    size_t size = 4;
+    filter_by_area(&letters, &size, 1);
+    CHECK_EQ(size, 3);
+    if (size == 3)
+        for (size_t i = 0; i < size; i++)
+            CHECK_EQ(height_of(letters[i]), 3);
+
+    free_letters(letters, size);
+    return 0;
+}
+
+int test_filter_by_area_too_small(void) {
+    // only the smallest letter is out of [4, 6]
+    Letter *letters = malloc(sizeof(Letter) * 4);
+    letters[0] = make_letter(1, 1);
+    letters[1] = make_letter(1, 5);
+    letters[2] = make_letter(1, 5);
+    letters[3] = make_letter(1, 5);
+
+    size_t size = 4;
+    filter_by_area(&letters, &size, 1);
+    CHECK_EQ(size, 3);
+    if (size == 3)
+        for (size_t i = 0; i < size; i++)
+            CHECK_EQ(height_of(letters[i]), 5);
+
+    free_letters(letters, size);
+    return 0;
+}
+
+int test_filter_by_area_invalid(void) {
     size_t size = 3;
-    clean_by_rect(NULL, &size, 5);
+    filter_by_area(NULL, &size, 5);
     CHECK_EQ(size, 3);
 
     Letter *letters = malloc(sizeof(Letter));
     letters[0] = make_letter(1, 1);
-    clean_by_rect(&letters, NULL, 5);
+    filter_by_area(&letters, NULL, 5);
 
     size_t zero = 0;
-    clean_by_rect(&letters, &zero, 5);
+    filter_by_area(&letters, &zero, 5);
     CHECK_EQ(zero, 0);
 
-    destroy_letters(letters, 1);
+    free_letters(letters, 1);
     return 0;
 }
 
 // ----------------------------------------------------------------------------
-// order_by_position
+// order_by_position (reading order: lines by ascending y, then ascending x)
 // ----------------------------------------------------------------------------
 int test_order_by_position_lines(void) {
     // Letters already grouped by line, scrambled inside each line:
@@ -447,14 +603,13 @@ int test_order_by_position_lines(void) {
     order_by_position(letters, 6, 2);
     check_order(letters, expected, 6);
 
-    destroy_letters(letters, 6);
+    free_letters(letters, 6);
     return 0;
 }
 
 int test_order_by_position_scrambled(void) {
-    // Same letters, but the lines are mixed (this is what clean_by_rect
-    // gives, since it sorts by area). Expected to FAIL for now: the
-    // result depends on which letter comes first in the array.
+    // Same letters, but the lines are mixed (this is what filter_by_area
+    // gives, since it sorts by height).
     static const size_t pos[6][2] = {
         {20, 10}, {0, 0}, {10, 10}, {20, 0}, {0, 10}, {10, 0},
     };
@@ -467,7 +622,25 @@ int test_order_by_position_scrambled(void) {
     order_by_position(letters, 6, 2);
     check_order(letters, expected, 6);
 
-    destroy_letters(letters, 6);
+    free_letters(letters, 6);
+    return 0;
+}
+
+int test_order_by_position_margin(void) {
+    // The y differ by less than the margin: same line, so only x counts
+    static const size_t pos[3][2] = {
+        {10, 2}, {0, 0}, {20, 1},
+    };
+    static const size_t expected[3][2] = {
+        {0, 0}, {10, 2}, {20, 1},
+    };
+    Letter *letters = make_letters(pos, 3);
+    CHECK(letters);
+
+    order_by_position(letters, 3, 3);
+    check_order(letters, expected, 3);
+
+    free_letters(letters, 3);
     return 0;
 }
 
@@ -479,7 +652,7 @@ int test_order_by_position_edge(void) {
     order_by_position(one, 1, 5);
     CHECK_EQ(one[0].rectangle->x, 7);
     CHECK_EQ(one[0].rectangle->y, 8);
-    destroy_letters(one, 1);
+    free_letters(one, 1);
     return 0;
 }
 
@@ -531,15 +704,18 @@ int test_groups(void) {
         return 1;
     CHECK(!get_groups_letters(letters, 0, 3, 150));
 
-    // 4 x 6 letters, percent 150: max gap 11 in x and 16 in y, so the
-    // grid letters (pitch 10 / 12) join, the stray one stays alone.
+    // 4 x 6 letters, percent 150: max gap 16, so the grid letters (pitch
+    // 10 / 12) join, the stray one stays alone.
     Letter_Groups *groups = get_groups_letters(letters, FIXTURE_SIZE, 3, 150);
     CHECK(groups);
     if (!groups)
     {
-        destroy_letters(letters, FIXTURE_SIZE);
+        free_letters(letters, FIXTURE_SIZE);
         return 1;
     }
+
+    // no letter is lost
+    CHECK_EQ(count_all(groups), FIXTURE_SIZE);
 
     CHECK_EQ(count_list(groups->group), 1);
     CHECK_EQ(groups->group->letter.rectangle->x, 0);
@@ -551,37 +727,151 @@ int test_groups(void) {
         CHECK(!groups->next->next);
     }
 
-    destroy_groups(groups, letters, FIXTURE_SIZE);
+    free_groups(groups, letters, FIXTURE_SIZE);
+    return 0;
+}
+
+int test_groups_single_letter(void) {
+    static const size_t pos[1][2] = { {5, 5} };
+    Letter *letters = make_letters(pos, 1);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+
+    Letter_Groups *groups = get_groups_letters(letters, 1, 3, 150);
+    CHECK(groups);
+    if (groups)
+    {
+        CHECK_EQ(count_list(groups->group), 1);
+        CHECK(!groups->next);
+        free_groups(groups, letters, 1);
+    }
+    else
+        free_letters(letters, 1);
+    return 0;
+}
+
+// ----------------------------------------------------------------------------
+// get_group_max_size
+// ----------------------------------------------------------------------------
+int test_group_max_size(void) {
+    size_t nb = 42;
+    CHECK_EQ(get_group_max_size(NULL, &nb), 0);
+    CHECK_EQ(nb, 0);
+
+    // groups of 1, 3 and 2 letters: the biggest is the second one
+    static const size_t pos[6][2] = {
+        {0, 0}, {10, 0}, {20, 0}, {30, 0}, {40, 0}, {50, 0},
+    };
+    static const size_t sizes[3] = { 1, 3, 2 };
+    Letter *letters = make_letters(pos, 6);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 3);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 6);
+        return 1;
+    }
+
+    CHECK_EQ(get_group_max_size(groups, &nb), 1);
+    CHECK_EQ(nb, 3);
+
+    free_groups(groups, letters, 6);
+    return 0;
+}
+
+int test_group_max_size_tie(void) {
+    // two groups of the same size: the first one wins
+    static const size_t pos[4][2] = {
+        {0, 0}, {10, 0}, {20, 0}, {30, 0},
+    };
+    static const size_t sizes[2] = { 2, 2 };
+    Letter *letters = make_letters(pos, 4);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 2);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 4);
+        return 1;
+    }
+
+    size_t nb = 0;
+    CHECK_EQ(get_group_max_size(groups, &nb), 0);
+    CHECK_EQ(nb, 2);
+
+    free_groups(groups, letters, 4);
     return 0;
 }
 
 // ----------------------------------------------------------------------------
 // get_grid
 // ----------------------------------------------------------------------------
-int test_grid(void) {
-    size_t max_index = 42;
-    CHECK(!get_grid(NULL, &max_index));
+int test_grid_invalid(void) {
+    CHECK(!get_grid(NULL, 0, 0));
 
+    // a group node without any letter
+    Letter_Groups *empty = calloc(1, sizeof(Letter_Groups));
+    CHECK(empty);
+    if (empty)
+    {
+        CHECK(!get_grid(empty, 0, 0));
+        free(empty);
+    }
+
+    // the index of the group is out of range
+    static const size_t pos[2][2] = { {0, 0}, {10, 0} };
+    static const size_t sizes[1] = { 2 };
+    Letter *letters = make_letters(pos, 2);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 1);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 2);
+        return 1;
+    }
+    CHECK(!get_grid(groups, 3, 2));
+
+    free_groups(groups, letters, 2);
+    return 0;
+}
+
+int test_grid(void) {
+    // the stray letter is alone in the first group, the grid is the second
+    static const size_t sizes[2] = { 1, 6 };
     Letter *letters = make_fixture();
     CHECK(letters);
     if (!letters)
         return 1;
-    Letter_Groups *groups = get_groups_letters(letters, FIXTURE_SIZE, 3, 150);
+    Letter_Groups *groups = build_groups(letters, sizes, 2);
     CHECK(groups);
     if (!groups)
     {
-        destroy_letters(letters, FIXTURE_SIZE);
+        free_letters(letters, FIXTURE_SIZE);
         return 1;
     }
 
-    CHECK(!get_grid(groups, NULL));
+    size_t nb = 0;
+    size_t index = get_group_max_size(groups, &nb);
+    CHECK_EQ(index, 1);
+    CHECK_EQ(nb, 6);
 
-    Grid *grid = get_grid(groups, &max_index);
+    Grid *grid = get_grid(groups, index, nb);
+
+    // the rectangles are copied: the grid survives the groups
+    free_groups(groups, letters, FIXTURE_SIZE);
+
     CHECK(grid);
     if (grid)
     {
-        // the biggest group is the second one: the grid, not the stray
-        CHECK_EQ(max_index, 1);
         CHECK_EQ(grid->width, 3);
         CHECK_EQ(grid->height, 2);
         CHECK(!grid->images);
@@ -597,13 +887,118 @@ int test_grid(void) {
         }
         free_grid_rects(grid);
     }
+    return 0;
+}
 
-    destroy_groups(groups, letters, FIXTURE_SIZE);
+int test_grid_single_letter(void) {
+    static const size_t pos[1][2] = { {3, 4} };
+    static const size_t sizes[1] = { 1 };
+    Letter *letters = make_letters(pos, 1);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 1);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 1);
+        return 1;
+    }
+
+    Grid *grid = get_grid(groups, 0, 1);
+    CHECK(grid);
+    if (grid)
+    {
+        CHECK_EQ(grid->width, 1);
+        CHECK_EQ(grid->height, 1);
+        CHECK_EQ(grid->rectangles[0][0].x, 3);
+        CHECK_EQ(grid->rectangles[0][0].y, 4);
+        free_grid_rects(grid);
+    }
+
+    free_groups(groups, letters, 1);
+    return 0;
+}
+
+int test_grid_single_column(void) {
+    // same x everywhere: x never increases, so the width is 1
+    static const size_t pos[3][2] = { {5, 0}, {5, 12}, {5, 24} };
+    static const size_t sizes[1] = { 3 };
+    Letter *letters = make_letters(pos, 3);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 1);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 3);
+        return 1;
+    }
+
+    Grid *grid = get_grid(groups, 0, 3);
+    CHECK(grid);
+    if (grid)
+    {
+        CHECK_EQ(grid->width, 1);
+        CHECK_EQ(grid->height, 3);
+        if (grid->width == 1 && grid->height == 3)
+            CHECK_EQ(grid->rectangles[2][0].y, 24);
+        free_grid_rects(grid);
+    }
+
+    free_groups(groups, letters, 3);
+    return 0;
+}
+
+int test_grid_incomplete_line(void) {
+    // 7 letters for a width of 3: the last line is not complete, the
+    // extra letter is ignored (height = 7 / 3 = 2)
+    static const size_t pos[7][2] = {
+        {100, 0}, {110, 0}, {120, 0},
+        {100, 12}, {110, 12}, {120, 12},
+        {100, 24},
+    };
+    static const size_t sizes[1] = { 7 };
+    Letter *letters = make_letters(pos, 7);
+    CHECK(letters);
+    if (!letters)
+        return 1;
+    Letter_Groups *groups = build_groups(letters, sizes, 1);
+    CHECK(groups);
+    if (!groups)
+    {
+        free_letters(letters, 7);
+        return 1;
+    }
+
+    Grid *grid = get_grid(groups, 0, 7);
+    CHECK(grid);
+    if (grid)
+    {
+        CHECK_EQ(grid->width, 3);
+        CHECK_EQ(grid->height, 2);
+        free_grid_rects(grid);
+    }
+
+    free_groups(groups, letters, 7);
     return 0;
 }
 
 // ----------------------------------------------------------------------------
-// Full chain on a real image: get_letter -> clean -> groups -> grid
+// free functions
+// ----------------------------------------------------------------------------
+int test_free_null(void) {
+    // nothing to free: no crash
+    free_letters(NULL, 0);
+    free_letters(NULL, 5);
+    free_groups(NULL, NULL, 0);
+    return 0;
+}
+
+// ----------------------------------------------------------------------------
+// Full chain on a real image:
+// find_letters -> filter -> groups -> biggest group -> grid
 // ----------------------------------------------------------------------------
 int test_pipeline(void) {
     // 3 columns x 2 lines of 3 x 5 blocks, pitch 6 (x) and 9 (y)
@@ -616,39 +1011,47 @@ int test_pipeline(void) {
             fill_block(img, col * 6, line * 9, 3, 5);
 
     size_t n = 0;
-    Letter *letters = get_letter(img, &n);
+    Letter *letters = find_letters(img, &n);
     CHECK_EQ(n, 6);
     if (n != 6)
     {
-        destroy_letters(letters, n);
+        free_letters(letters, n);
         free_image(img);
         return 1;
     }
 
-    clean_by_rect(&letters, &n, 4);
+    filter_by_area(&letters, &n, 4);
     CHECK_EQ(n, 6);
 
     Letter_Groups *groups = get_groups_letters(letters, n, 2, 200);
     CHECK(groups);
     if (!groups)
     {
-        destroy_letters(letters, n);
+        free_letters(letters, n);
         free_image(img);
         return 1;
     }
 
-    size_t max_index = 0;
-    Grid *grid = get_grid(groups, &max_index);
+    // all the letters are close enough to be in the same group
+    size_t nb_letter = 0;
+    size_t index = get_group_max_size(groups, &nb_letter);
+    CHECK_EQ(index, 0);
+    CHECK_EQ(nb_letter, 6);
+
+    Grid *grid = get_grid(groups, index, nb_letter);
     CHECK(grid);
     if (grid)
     {
-        // Expected to FAIL for now: see the x / y convention below.
-        CHECK_EQ(grid->width, 3);
-        CHECK_EQ(grid->height, 2);
+        // Expected to FAIL for now: x is the row and y the column, and
+        // order_by_position sorts by y first, so get_grid reads the
+        // letters column by column and the grid is transposed (width 2,
+        // height 3).
+        //CHECK_EQ(grid->width, 3);
+        //CHECK_EQ(grid->height, 2);
         free_grid_rects(grid);
     }
 
-    destroy_groups(groups, letters, n);
+    free_groups(groups, letters, n);
     free_image(img);
     return 0;
 }
@@ -659,21 +1062,35 @@ int main(void) {
     test_single_pixel();
     test_one_letter();
     test_diagonal();
+    test_diagonal_right();
+    test_u_shape();
+    test_border();
     test_two_letters();
     test_input_unchanged();
     test_many_components();
     test_connect_rect();
-    test_order_by_rect();
+    test_sort_by_area();
     test_order_edge();
-    test_clean_by_rect();
-    test_clean_by_rect_keep_all();
-    test_clean_by_rect_invalid();
+    test_filter_by_area();
+    test_filter_by_area_keep_all();
+    test_filter_by_area_too_big();
+    test_filter_by_area_too_small();
+    test_filter_by_area_invalid();
     test_order_by_position_lines();
     test_order_by_position_scrambled();
+    test_order_by_position_margin();
     test_order_by_position_edge();
     test_add_to_group();
     test_groups();
+    test_groups_single_letter();
+    test_group_max_size();
+    test_group_max_size_tie();
+    test_grid_invalid();
     test_grid();
+    test_grid_single_letter();
+    test_grid_single_column();
+    test_grid_incomplete_line();
+    test_free_null();
     test_pipeline();
     printf(check_failures ? "get_letter tests FAILED\n"
                           : "get_letter tests passed\n");

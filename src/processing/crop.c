@@ -74,7 +74,7 @@ Image *letter_normalize_size(const Image *image) {
 
 // Free grid->images, also when it is only partially filled
 // (unset entries are zeroed)
-static void free_letters(Grid *grid) {
+static void free_grid_images(Grid *grid) {
     for (size_t row = 0; row < grid->height; row++) {
         if (!grid->images[row]) continue;
         for (size_t col = 0; col < grid->width; col++)
@@ -97,14 +97,14 @@ int extract_all(const Image *image, Grid *grid) {
     for (size_t row = 0; row < grid->height; row++) {
         grid->images[row] = calloc(grid->width, sizeof(Image));
         if (!grid->images[row]) {
-            free_letters(grid);
+            free_grid_images(grid);
             return 1;
         }
 
         for (size_t col = 0; col < grid->width; col++) {
             Image *letter = extract_letter(image, grid->rectangles[row][col]);
             if (!letter) {
-                free_letters(grid);
+                free_grid_images(grid);
                 return 1;
             }
             // move the pixels into the grid, only the struct itself is freed

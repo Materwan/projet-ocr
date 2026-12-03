@@ -1,6 +1,6 @@
 #include <processing/get_letter.h>
 
-static size_t _get_connect_rect(BinaryPixel *pixels,
+static size_t flood_fill(BinaryPixel *pixels,
     size_t x,
     size_t y,
     size_t height,
@@ -9,39 +9,41 @@ static size_t _get_connect_rect(BinaryPixel *pixels,
 {
     if (x >= height|| y >= width || !pixels[width * x + y].black ) return 0;
 
-    pixels[width * x + y].black = 0;
+    pixels[width * x + y].black = 0; // Change the black pixel in white
     size_t size = 1;
 
+    // Take the minimum size for the rect to fit all the composent
     if (y < rect->y) rect->y = y;
     else if (y > rect->h) rect->h = y;
     if (x > rect->w) rect->w = x;
 
+    // Look for all connecting pixel
     if (y)
     {
         if (x)
         {
-            size += _get_connect_rect(pixels,
+            size += flood_fill(pixels,
                 x - 1,
                 y - 1,
                 height,
                 width,
                 rect);
         }
-        size += _get_connect_rect(pixels, x, y - 1, height, width, rect)
-             + _get_connect_rect(pixels, x + 1, y - 1, height, width, rect);
+        size += flood_fill(pixels, x, y - 1, height, width, rect)
+             + flood_fill(pixels, x + 1, y - 1, height, width, rect);
     }
 
-    if (x) size += _get_connect_rect(pixels, x - 1, y, height, width, rect)
-                + _get_connect_rect(pixels, x - 1, y + 1, height, width, rect);
+    if (x) size += flood_fill(pixels, x - 1, y, height, width, rect)
+                + flood_fill(pixels, x - 1, y + 1, height, width, rect);
 
-    size += _get_connect_rect(pixels, x, y + 1, height, width, rect)
-         + _get_connect_rect(pixels, x + 1, y, height, width, rect)
-         + _get_connect_rect(pixels, x + 1, y + 1, height, width, rect);
+    size += flood_fill(pixels, x, y + 1, height, width, rect)
+         + flood_fill(pixels, x + 1, y, height, width, rect)
+         + flood_fill(pixels, x + 1, y + 1, height, width, rect);
 
     return size;
 }
 
-size_t get_connect_rect(BinaryPixel *pixels,
+size_t component_bbox(BinaryPixel *pixels,
     size_t x,
     size_t y,
     size_t height,
@@ -49,6 +51,7 @@ size_t get_connect_rect(BinaryPixel *pixels,
     Rect **rect)
 {
 
+    // Initialisation of the rect
     * rect = malloc(sizeof(Rect));
 
     (*rect)->x = x;
@@ -56,15 +59,16 @@ size_t get_connect_rect(BinaryPixel *pixels,
     (*rect)->w = x;
     (*rect)->h = y;
 
-    size_t size = _get_connect_rect(pixels, x, y, height, width, *rect);
+    size_t size = flood_fill(pixels, x, y, height, width, *rect);
 
+    // Calculation of witdh and height
     (*rect)->w = (*rect)->w - (*rect)->x;
     (*rect)->h = (*rect)->h - (*rect)->y;
 
     return size;
 }
 
-Letter * get_letter(Image * image, size_t * size)
+Letter * find_letters(Image * image, size_t * size)
 {
     if (!size || !image || !image->binary_pixels) return NULL;
 
@@ -72,6 +76,7 @@ Letter * get_letter(Image * image, size_t * size)
     Letter * letters = malloc(sizeof(Letter) * (size_image / 2 + 1));
     if (!letters) return NULL;
 
+    // Copie of all the pixel to modifie them later
     BinaryPixel * pixels = malloc(sizeof(BinaryPixel) * size_image);
     if (!pixels) {free(letters); return NULL;}
     memcpy(pixels, image->binary_pixels, sizeof(BinaryPixel) * size_image);
@@ -80,12 +85,15 @@ Letter * get_letter(Image * image, size_t * size)
     Rect *rect;
     size_t nb_black;
 
+    // Do for each line
     for (size_t x = 0; x < image->height; x++)
     {
+        // Search black composent in the line
         for (size_t y = 0; y < image->width; y++)
         {
+            // Create a rect for each new composent
             if (pixels[image->width * x + y].black &&
-                (nb_black = get_connect_rect(pixels,
+                (nb_black = component_bbox(pixels,
                     x,
                     y,
                     image->height,
@@ -101,6 +109,8 @@ Letter * get_letter(Image * image, size_t * size)
 
     free(pixels);
     *size = count;
+
+    // Resize the list of composent
     if (count)
     {
         Letter * tmp = realloc(letters, sizeof(Letter) * count);
@@ -109,43 +119,35 @@ Letter * get_letter(Image * image, size_t * size)
     return letters;
 }
 
-void order_by_rect(Letter * letters, size_t size)
+static int comp_rect(const void *a, const void *b)
+{
+    Letter * a_bis = (Letter *)a;
+    Letter * b_bis = (Letter *)b;
+
+    // Compare the height of two composents
+    if (a_bis->rectangle->h > b_bis->rectangle->h)
+        return 1;
+    if (a_bis->rectangle->h < b_bis->rectangle->h)
+        return -1;
+    return 0;
+}
+
+void sort_by_area(Letter * letters, size_t size)
 {
     if (!letters || !size) return;
 
-    size_t size_min;
-    size_t ind_min;
-    Letter letter_save;
-
-    for (size_t i = 0; i < size - 1; i++)
-    {
-        ind_min = i;
-        size_min = letters[i].rectangle->h; //* letters[i].rectangle->w;
-        for (size_t index = i; index < size; index++)
-        {
-            if (size_min > letters[index].rectangle->h)
-                //* [index].rectangle->w)
-            {
-                ind_min = index;
-                size_min = letters[index].rectangle->h;
-                //* letters[index].rectangle->w;
-            }
-        }
-        letter_save = letters[i];
-        letters[i] = letters[ind_min];
-        letters[ind_min] = letter_save;
-    }
+    qsort(letters, size, sizeof(Letter), comp_rect); // Sort by height
 }
 
-void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
+void filter_by_area(Letter ** letters, size_t *size, size_t margin)
 {
     if (!letters || !*letters || !size || !(*size)) return;
 
-    order_by_rect(*letters, *size);
+    sort_by_area(*letters, *size);
 
+    // Calculation of the max and min of the acceptation between two rect
     size_t new_size = *size;
     size_t median = (*letters)[*size/2].rectangle->h;
-                    //* (*letters)[*size/2].rectangle->w;
 
     size_t max = median + margin;
     size_t mini = 0;
@@ -154,12 +156,12 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     size_t ind_min = 0;
     size_t ind_max = *size - 1;
 
+    // Delete the letters with a height to
+    // different to the height of the letter median
     while ((*letters)[ind_min].rectangle->h < mini)
-            //* (*letters)[ind_min].rectangle->w < mini)
         ind_min++;
 
     while ((*letters)[ind_max].rectangle->h > max)
-            //* (*letters)[ind_max].rectangle->w > max)
         ind_max--;
 
     new_size = ind_max - ind_min + 1;
@@ -173,6 +175,7 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     for (size_t i = 0; i < new_size; i++)
         (*letters)[i] = (*letters)[i + ind_min];
 
+    // Resize the list of letters
     if (new_size)
     {
         Letter * tmp = realloc((*letters), sizeof(Letter) * new_size);
@@ -181,74 +184,66 @@ void clean_by_rect(Letter ** letters, size_t *size, size_t margin)
     }
 }
 
-static int comp(Letter a, Letter b, size_t margin)
+static size_t sort_margin; // A margin of acceptation
+
+static int comp_position(const void *a, const void *b)
 {
-    size_t distance = a.rectangle->y - b.rectangle->y;
-    if (a.rectangle->y < b.rectangle->y)
-        distance = b.rectangle->y - a.rectangle->y;
-    if (distance > margin)
+    Letter *a_bis = (Letter *)a;
+    Letter *b_bis = (Letter *)b;
+
+    // Compare the distance of two letters, the y is more impotant than the x
+    size_t distance = a_bis->rectangle->y - b_bis->rectangle->y;
+    if (a_bis->rectangle->y < b_bis->rectangle->y)
+        distance = b_bis->rectangle->y - a_bis->rectangle->y;
+    if (distance > sort_margin)
     {
-        if (a.rectangle->y < b.rectangle->y)
-            return 1;
-        return -1;
-    }
-    if (a.rectangle->x < b.rectangle->x)
+        if (a_bis->rectangle->y < b_bis->rectangle->y)
+            return -1;
         return 1;
-    if (a.rectangle->x > b.rectangle->x)
+    }
+    if (a_bis->rectangle->x < b_bis->rectangle->x)
         return -1;
+    if (a_bis->rectangle->x > b_bis->rectangle->x)
+        return 1;
     return 0;
 }
 
 void order_by_position(Letter * letters, size_t size, size_t margin)
 {
-if (!letters || !size) return;
-
-    size_t ind_min;
-    Letter letter_save;
-
-    for (size_t i = 0; i < size - 1; i++)
-    {
-        ind_min = i;
-        for (size_t index = i; index < size; index++)
-        {
-            if (comp(letters[index], letters[ind_min], margin) == 1)
-                ind_min = index;
-        }
-        letter_save = letters[i];
-        letters[i] = letters[ind_min];
-        letters[ind_min] = letter_save;
-    }
+    if (!letters || !size) return;
+    sort_margin = margin;// A margin of acceptation
+    qsort(letters, size, sizeof(Letter), comp_position); // Sort by position
 }
 
 List_letters * add_to_group(List_letters *list, Letter letter)
 {
+    // Create a new element of the list
     List_letters *new = malloc(sizeof(List_letters));
     if (!new) return NULL;
     new->letter = letter;
     new->next = NULL;
     new->last = new;
 
+    // The new element is place at the tail of the list
     if (!list) return new;
 
     list->last->next = new;
     list->last = new;
-    return list;
+    return list; // Return the new list, because the head can move
 }
 
 static int is_close(Letter a,
     Letter b,
-    size_t distance_max_w,
-    size_t distance_max_h)
+    size_t distance_max)
 {
-    size_t max_distance = distance_max_w;
-    if (distance_max_w < distance_max_h)
-        max_distance = distance_max_h;
+    // Verifie if a letter is close to
+    // the right/down/down right of another letter
     size_t max_coord = b.rectangle->h;
     if (b.rectangle->h < b.rectangle->w)
         max_coord = b.rectangle->w;
-    if (a.rectangle->x + max_distance
+    if (a.rectangle->x + distance_max
         >= b.rectangle->x && a.rectangle->y
-        + max_distance >= b.rectangle->y
+        + distance_max >= b.rectangle->y
         && a.rectangle->x <= b.rectangle->x + max_coord
         && a.rectangle->y <= b.rectangle->y + max_coord)
         return 1;
@@ -262,101 +257,100 @@ Letter_Groups * get_groups_letters(Letter * letters,
 {
     if (!letters || !size) return NULL;
 
-    size_t distance_max_h = (letters[size/2].rectangle->h
+    // Initialisation of a acceptation distance between two letters
+    size_t distance_max = (letters[size/2].rectangle->h
         * (100 + percent)) / 100 + 1;
-    size_t distance_max_w = (letters[size/2].rectangle->w
+
+    if (distance_max < (letters[size/2].rectangle->w
+        * (100 + percent)) / 100 + 1)
+        distance_max = (letters[size/2].rectangle->w
         * (100 + percent)) / 100 + 1;
 
     order_by_position(letters, size, margin);
 
-    Letter_Groups *groups = malloc(sizeof(Letter_Groups));
-    if (!groups) return NULL;
-    groups->group = add_to_group(NULL, *letters);
-    groups->next = NULL;
-    if (!groups->group)
+    // Initialisation of the first group with the first letter
+    Letter_Groups *head = malloc(sizeof(Letter_Groups));
+    if (!head) return NULL;
+    head->group = add_to_group(NULL, *letters);
+    head->next = NULL;
+    if (!head->group)
     {
-        destroy_groups(groups, letters, size);
+        free_groups(head, letters, size);
         return NULL;
     }
-    size_t test = 0;
+
     size_t count = 1;
     Letter_Groups *search;
-    Letter_Groups *save;
+    Letter_Groups *tail;
     List_letters *temp;
 
+    // Add all letters to a group
     while (count < size)
     {
-        search = groups;
+        search = head;
         temp = NULL;
 
+        // Search in which group the letter will be put
         while (search && !temp)
-            /* &&
-            (search->group->last->letter.rectangle->x + distance_max_w
-            < letters[count].rectangle->x
-            || search->group->last->letter.rectangle->y + distance_max_h
-            < letters[count].rectangle->y))*/
         {
             temp = search->group;
+
+            // Search if the letter is close to an other one in the group
             while (temp && !is_close(temp->letter,
                 letters[count],
-                distance_max_w,
-                distance_max_h))
+                distance_max))
                 temp = temp->next;
             if (!temp)
             {
-                save = search;
+                tail = search;
                 search = search->next;
             }
         }
+
+        // Add the letter to the current group if the letter is close to it
         if (search)
         {
             temp = add_to_group(search->group, letters[count]);
             if (!temp)
             {
-                destroy_groups(groups, letters, size);
+                free_groups(head, letters, size);
                 return NULL;
             }
             search->group = temp;
         }
+
+        // Create an other group if the letter is not close to any groups
         else
         {
-            test++;
-            save->next = malloc(sizeof(Letter_Groups));
-            if (!save->next)
+            tail->next = malloc(sizeof(Letter_Groups));
+            if (!tail->next)
             {
-                destroy_groups(groups, letters, size);
+                free_groups(head, letters, size);
                 return NULL;
             }
-            save->next->group = add_to_group(NULL, letters[count]);
-            save->next->next = NULL;
-            if (!save->next->group)
+            tail->next->group = add_to_group(NULL, letters[count]);
+            tail->next->next = NULL;
+            if (!tail->next->group)
             {
-                destroy_groups(groups, letters, size);
+                free_groups(head, letters, size);
                 return NULL;
             }
         }
         count++;
     }
-    printf("%ld\n",test);
-    return groups;
+    return head;
 }
 
-Grid * get_grid(Letter_Groups * groups, size_t * max_index)
+size_t get_group_max_size(Letter_Groups * groups, size_t *nb_letter)
 {
-    if (!groups || !groups->group || !max_index) return NULL;
-
-    Grid *grid = malloc(sizeof(Grid));
-    if (!grid) return NULL;
-
-    grid->images = NULL;
     size_t count_index = 0;
     size_t count;
-    size_t max = 0;
-    *max_index = 0;
+    *nb_letter = 0;
+    size_t grid_index = 0;
     Letter_Groups *parcour = groups;
     List_letters *list;
-    List_letters *list2;
 
+    // Search for the groups with the most of element
     while (parcour)
     {
         count = 0;
@@ -366,30 +360,49 @@ Grid * get_grid(Letter_Groups * groups, size_t * max_index)
             count++;
             list = list->next;
         }
-        if (max < count)
+        if (*nb_letter < count)
         {
-            max = count;
-            *max_index = count_index;
+            *nb_letter = count;
+            grid_index = count_index;
         }
         count_index++;
         parcour = parcour->next;
     }
-    for (size_t i = 0; i < *max_index; i++)
-        groups = groups->next;
+    return grid_index;
+}
 
-    count = 1;
-    list = groups->group;
-    list2 = list->next;
-    while (list2 && list->letter.rectangle->x < list2->letter.rectangle->x)
+Grid * get_grid(Letter_Groups * groups, size_t grid_index, size_t nb_letter)
+{
+    if (!groups || !groups->group) return NULL;
+
+    // Go to the group that represent the grid
+    for (size_t i = 0; i < grid_index; i++)
     {
-        list = list2;
-        list2 = list2->next;
+        groups = groups->next;
+        if (!groups) return NULL;
+    }
+
+    Grid *grid = malloc(sizeof(Grid));
+    if (!grid) return NULL;
+
+    grid->images = NULL;
+    size_t count = 1;
+    List_letters *list = groups->group;
+    List_letters *list_tmp = list->next;
+
+    // Count the number of column
+    while (list_tmp && list->letter.rectangle->x
+           < list_tmp->letter.rectangle->x)
+    {
+        list = list_tmp;
+        list_tmp = list_tmp->next;
         count++;
     }
 
     grid->width = count;
-    grid->height = max / grid->width;
+    grid->height = nb_letter / grid->width; // Calculate the number of line
 
+    // Allocation of all rect in the grid
     grid->rectangles = malloc(sizeof(Rect *) * grid->height);
     if (!grid->rectangles)
     {
@@ -398,7 +411,7 @@ Grid * get_grid(Letter_Groups * groups, size_t * max_index)
     }
     for (size_t i = 0; i < grid->height; i++)
     {
-        grid->rectangles[i] = malloc(sizeof(Rect) * count);
+        grid->rectangles[i] = malloc(sizeof(Rect) * grid->width);
         if (!grid->rectangles[i])
         {
             for (size_t bis = 0; bis < i ;bis++)
@@ -408,6 +421,8 @@ Grid * get_grid(Letter_Groups * groups, size_t * max_index)
             return NULL;
         }
     }
+
+    // Fill the grid rect
     list = groups->group;
     for (size_t y = 0; y < grid->height; y++)
     {
@@ -420,13 +435,13 @@ Grid * get_grid(Letter_Groups * groups, size_t * max_index)
     return grid;
 }
 
-Letter_Groups *test(Image * image, size_t *size) {
+/*Letter_Groups *test(Image * image, size_t *size) {
     *size = 0;
     // size_t index = 0;
-    Letter * letters = get_letter(image, size);
+    Letter * letters = find_letters(image, size);
     if (!letters) return NULL;
-    order_by_rect(letters, *size);
-    clean_by_rect(&letters, size, 250);
+    sort_by_area(letters, *size);
+    filter_by_area(&letters, size, 250);
 
     Letter_Groups * groups = get_groups_letters(letters,
         *size,
@@ -434,77 +449,67 @@ Letter_Groups *test(Image * image, size_t *size) {
         170);
 
     return groups;
-}
+}*/
 
 Grid * workflow(Image * image, size_t margin, size_t percent)
 {
     size_t size = 0;
-    size_t index = 0;
-    Letter * letters = get_letter(image, &size);
+    Letter * letters = find_letters(image, &size);
     if (!letters) return NULL;
-    order_by_rect(letters, size);
+    sort_by_area(letters, size);
     for (size_t i = 0; i < size; i++)
         printf("%ld\n", letters[i].rectangle->w * letters[i].rectangle->h);
-    clean_by_rect(&letters, &size, 1000);
+    filter_by_area(&letters, &size, 1000);
 
     Letter_Groups * groups = get_groups_letters(letters,
         size,
         margin,
         percent);
     if (!groups) return NULL;
-
-    Grid * grid = get_grid(groups, &index);
-    destroy_groups(groups, letters, size);
+    size_t nb_letter = 0;
+    size_t grid_index =get_group_max_size(groups, &nb_letter);
+    Grid * grid = get_grid(groups,grid_index,nb_letter);
+    free_groups(groups, letters, size);
     if (!grid)
         return NULL;
     return grid;
 }
 
-void destroy_groups(Letter_Groups *groups, Letter * letter, size_t size)
+static void free_list(List_letters *list)
 {
-    if (!groups) return;
-    Letter_Groups *groups_save = groups->next;
-    List_letters *list;
-    List_letters *list_save;
+    if (!list) return;
+    List_letters *list_tmp = list->next;
 
-    while (groups_save)
+    // Free all element in the list except the last one
+    while (list_tmp)
     {
-        list = groups->group;
-        if (list)
-        {
-            list_save = groups->group->next;
-
-            while (list_save)
-            {
-                free(list);
-                list = list_save;
-                list_save = list_save->next;
-            }
-            free(list);
-        }
-        free(groups);
-        groups = groups_save;
-        groups_save = groups_save->next;
-    }
-    list = groups->group;
-    if (list)
-    {
-        list_save = groups->group->next;
-
-        while (list_save)
-        {
-            free(list);
-            list = list_save;
-            list_save = list_save->next;
-        }
-
         free(list);
+        list = list_tmp;
+        list_tmp = list_tmp->next;
     }
-    free(groups);
-    destroy_letters(letter, size);
+    free(list); // Free the last element
 }
 
-void destroy_letters(Letter * letter, size_t size)
+void free_groups(Letter_Groups *groups, Letter * letter, size_t size)
+{
+    if (!groups) return;
+
+    Letter_Groups *groups_tmp = groups->next;
+
+    // Free all groups except the last one
+    while (groups_tmp)
+    {
+        free_list(groups->group);
+        free(groups); // Free the group
+        groups = groups_tmp;
+        groups_tmp = groups_tmp->next;
+    }
+    free_list(groups->group);
+    free(groups); // Free the last group
+    free_letters(letter, size); // Free all the letters
+}
+
+void free_letters(Letter * letter, size_t size)
 {
     if (!letter || !size) return;
     for (size_t i = 0; i < size; i++)
