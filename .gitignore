@@ -3,6 +3,7 @@
 # output files
 bin/
 build/
+dataset/
 
 ## ignore compiler files
 *.a

@@ -1,3 +1,6 @@
+# Enable the versioned git hooks
+$(shell git config core.hooksPath .githooks 2>/dev/null)
+
 # make                 build every program in the project root
 # make solver          build one program (ai processing solver ocr interface)
 # make tests           build and run every unit test
@@ -17,8 +20,9 @@ SDL_CFLAGS := $(shell pkg-config --cflags sdl2 SDL2_image 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 SDL2_image 2>/dev/null \
                 || echo -lSDL2 -lSDL2_image)
 
-CFLAGS := -std=gnu11 -Wall -Wextra -O2 -g -Isrc $(SDL_CFLAGS) -MMD -MP
+CFLAGS := -std=gnu11 -Wall -Wextra -O2 -g -fopenmp -Isrc $(SDL_CFLAGS) -MMD -MP
 LDLIBS := -lm
+LDFLAGS += -fopenmp
 
 ifdef SANITIZE
 CFLAGS  += -fsanitize=address -fno-omit-frame-pointer
@@ -52,26 +56,31 @@ ocr: $(BUILD)/apps/main.o
 	$(link)
 
 solver:     $(SOLVER) $(COMMON)
-ai:         $(AI) $(COMMON)
+ai:         $(AI) $(COMMON) $(IMAGE)
 processing: $(PROCESSING) $(IMAGE) $(COMMON)
-interface:  $(INTERFACE) $(COMMON)
+interface:  $(INTERFACE) $(IMAGE) $(COMMON)
 ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Tests: tests/<name>.c plus the modules they need.
 $(TEST_BINS): $(T)%: $(T)%.o
 	$(link)
 
-$(T)test_array $(T)test_matrix $(T)test_random: $(COMMON)
-$(T)test_image: $(IMAGE) $(COMMON)
 $(T)test_get_letter $(T)test_crop $(T)test_get_grid $(T)test_convolution \
 $(T)test_processing: $(PROCESSING) $(IMAGE) $(COMMON)
-$(T)test_ml: $(AI) $(COMMON)
-$(T)test_search_word: $(SOLVER) $(COMMON)
+$(T)test_array $(T)test_matrix $(T)test_random $(T)test_loading: $(COMMON)
+$(T)test_image $(T)test_binary: $(IMAGE) $(COMMON)
+$(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
+$(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
+$(T)test_search_word $(T)test_solver: $(SOLVER) $(COMMON)
+$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(IMAGE) $(COMMON)
 
-# Only what uses SDL links it (solver does not).
-processing ocr interface: LDLIBS += $(SDL_LIBS)
+# Only what uses SDL links it (solver does not). Every test does: the ai
+# tests pull image.o through dataset.o.
+processing ocr interface ai: LDLIBS += $(SDL_LIBS)
 $(T)test_image $(T)test_crop $(T)test_get_letter $(T)test_get_grid \
-$(T)test_convolution $(T)test_processing: LDLIBS += $(SDL_LIBS)
+$(T)test_convolution $(T)test_processing $(T)test_utils_interface $(T)test_interface: LDLIBS += $(SDL_LIBS)
+
+$(TEST_BINS): LDLIBS += $(SDL_LIBS)
 
 # Tests run from the project root: they load images/*.png.
 tests: $(TEST_BINS)
@@ -93,9 +102,13 @@ style:
 	  /[ \t]$$/ { print FILENAME ":" FNR ": trailing whitespace"; bad = 1 } \
 	  END { exit bad }'
 
+fix-style:
+	@grep -rl --include='*.[ch]' '[[:blank:]]$$' src apps tests | \
+	  xargs -r sed -i 's/[[:blank:]]*$$//'
+
 clean:
 	rm -rf $(BUILD) $(APPS)
 
 -include $(patsubst %.c,$(BUILD)/%.d,$(wildcard src/*/*.c apps/*.c tests/*.c))
 
-.PHONY: all tests style clean $(TESTS) $(addprefix run_,$(TESTS))
+.PHONY: all tests style fix-style clean $(TESTS) $(addprefix run_,$(TESTS))

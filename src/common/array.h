@@ -14,14 +14,14 @@
 // a list of images (matrix) so a 3D structure
 // shape : (n_images, images_width, images_height)
 typedef struct {
-    double *values;
+    float *values;
     size_t *shape; // The width, height, depth... (Allocated)
     size_t size; // The number of values (product of all shapes)
     size_t dimension; // The number of dimensions of the matrix
 } array;
 
 
-typedef double(* array_mapping_function)(double);
+typedef float(* array_mapping_function)(float);
 
 
 /*
@@ -65,7 +65,7 @@ void free_array(array *a);
  *          NULL: if fail
  *
  */
-double *get_array_elt(array *a, size_t *pos);
+float *get_array_elt(array *a, size_t *pos);
 
 /*
  *
@@ -96,7 +96,7 @@ void print_array(array *a);
  *          NULL: if fail
  *
  */
-array *array_mul_scal(array *a, double scalar);
+array *array_mul_scal(array *a, float scalar);
 
 /*
  *
@@ -114,7 +114,7 @@ array *array_mul_scal(array *a, double scalar);
  *          NULL: if fail
  *
  */
-array *array_fill(size_t *shape, size_t dimension, double value);
+array *array_fill(size_t *shape, size_t dimension, float value);
 
 /*
  *
