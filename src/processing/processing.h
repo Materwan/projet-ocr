@@ -8,6 +8,6 @@
 
 #include <stdio.h>
 
-int pipeline(char *input, char *output);
+int pipeline(char *input, char *output, size_t *size);
 
 #endif

@@ -8,12 +8,12 @@
  *
  *      Usage: processing <input image> <output image>
  */
-int pipeline(char *input, char *output) {
+int pipeline(char *input, char *output, size_t *size) {
     int ret = 1;
     Image *image = NULL;
     array *binary = NULL;
     Grid *grid = NULL;
-    size_t size = 0;
+    *size = 0;
     ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
 
     // load and binarize the image
@@ -26,7 +26,7 @@ int pipeline(char *input, char *output) {
     // detect the cells of the grid, then keep the grid lines out of them
     binary = binary_image_to_array(image);
     if (!binary) goto cleanup;
-    grid = workflow(image, 10, 200);
+    grid = workflow(image, 20, 10, 200, size);
     if (!grid) {
         fprintf(stderr, "No grid found in %s\n", input);
         free_array(binary);
@@ -42,11 +42,11 @@ int pipeline(char *input, char *output) {
             for (size_t x = cell.x; x < cell.x + cell.w; x++) {
                 image->color_pixels[x * image->width + cell.y] = red;
                 image->color_pixels[x * image->width + cell.y +
-                    cell.h - 1] = red;
+                    cell.h] = red;
             }
             for (size_t y = cell.y; y < cell.y + cell.h; y++) {
                 image->color_pixels[cell.x * image->width + y] = red;
-                image->color_pixels[(cell.x + cell.w - 1) *
+                image->color_pixels[(cell.x + cell.w) *
                     image->width + y] = red;
             }
         }
@@ -55,7 +55,7 @@ int pipeline(char *input, char *output) {
     if (save_image(image, output, COLOR)) {
         goto cleanup;
     }
-    printf("%zu letters detected, saved at %s\n", size, output);
+
     ret = 0;
 
 cleanup:

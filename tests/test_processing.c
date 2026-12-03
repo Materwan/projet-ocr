@@ -4,7 +4,7 @@
 #define OUTPUT "build/tests/processing_out.png"
 
 // The output must contain red pixels: the frame drawn around each letter
-/*static int has_red_pixel(const char *filename) {
+static int has_red_pixel(const char *filename) {
     Image *img = load_image(filename);
     if (!img) return 0;
     int found = 0;
@@ -17,8 +17,9 @@
 }
 
 static int test_pipeline_success(void) {
+    size_t size = 0;
     remove(OUTPUT);
-    CHECK(!pipeline("images/level_1_image_1.png", OUTPUT));
+    CHECK(!pipeline("images/level_1_image_1.png", OUTPUT, &size));
 
     Image *out = load_image(OUTPUT);
     CHECK(out);
@@ -30,17 +31,18 @@ static int test_pipeline_success(void) {
 }
 
 static int test_pipeline_failure(void) {
+    size_t size = 0;
     // missing input
-    CHECK(pipeline("images/does_not_exist.png", OUTPUT) != 0);
+    CHECK(pipeline("images/does_not_exist.png", OUTPUT, &size) != 0);
     // output directory does not exist: saving fails
     CHECK(pipeline("images/level_1_image_1.png",
-        "/nonexistent_dir/out.png") != 0);
+        "/nonexistent_dir/out.png", &size) != 0);
     return 0;
-}*/
+}
 
 int main(void) {
-    //if (test_pipeline_success()) return 1;
-    //if (test_pipeline_failure()) return 1;
+    if (test_pipeline_success()) return 1;
+    if (test_pipeline_failure()) return 1;
     CHECK(1);
     printf(check_failures ? "Test processing FAILED\n"
         : "Test processing passed\n");

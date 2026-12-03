@@ -40,7 +40,11 @@ typedef struct Letter_Groups {
 } Letter_Groups;
 
 
-Grid * workflow(Image * image, size_t margin, size_t percent);
+Grid * workflow(Image * image,
+    size_t margin_filter,
+    size_t margin_line,
+    size_t percent_distance,
+    size_t *nb_letter);
 Letter_Groups *test(Image * image, size_t *size);
 
 /*

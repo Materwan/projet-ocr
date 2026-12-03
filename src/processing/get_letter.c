@@ -435,7 +435,7 @@ Grid * get_grid(Letter_Groups * groups, size_t grid_index, size_t nb_letter)
     return grid;
 }
 
-/*Letter_Groups *test(Image * image, size_t *size) {
+Letter_Groups *test(Image * image, size_t *size) {
     *size = 0;
     // size_t index = 0;
     Letter * letters = find_letters(image, size);
@@ -449,26 +449,27 @@ Grid * get_grid(Letter_Groups * groups, size_t grid_index, size_t nb_letter)
         170);
 
     return groups;
-}*/
+}
 
-Grid * workflow(Image * image, size_t margin, size_t percent)
+Grid * workflow(Image * image,
+    size_t margin_filter,
+    size_t margin_line,
+    size_t percent_distance,
+    size_t *nb_letter)
 {
     size_t size = 0;
     Letter * letters = find_letters(image, &size);
     if (!letters) return NULL;
     sort_by_area(letters, size);
-    for (size_t i = 0; i < size; i++)
-        printf("%ld\n", letters[i].rectangle->w * letters[i].rectangle->h);
-    filter_by_area(&letters, &size, 1000);
+    filter_by_area(&letters, &size, margin_filter);
 
     Letter_Groups * groups = get_groups_letters(letters,
         size,
-        margin,
-        percent);
+        margin_line,
+        percent_distance);
     if (!groups) return NULL;
-    size_t nb_letter = 0;
-    size_t grid_index =get_group_max_size(groups, &nb_letter);
-    Grid * grid = get_grid(groups,grid_index,nb_letter);
+    size_t grid_index =get_group_max_size(groups, nb_letter);
+    Grid * grid = get_grid(groups,grid_index,*nb_letter);
     free_groups(groups, letters, size);
     if (!grid)
         return NULL;

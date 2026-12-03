@@ -6,6 +6,8 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Usage: %s <input image> <output image>\n", argv[0]);
         return 1;
     }
-
-    return pipeline(argv[1], argv[2]);
+    size_t size = 0;
+    int statut = pipeline(argv[1], argv[2], &size);
+    if (!statut) printf("%zu letters detected, saved at %s\n", size, argv[2]);
+    return statut;
 }
