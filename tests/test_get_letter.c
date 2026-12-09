@@ -205,8 +205,8 @@ int test_single_pixel(void) {
     {
         CHECK_EQ(letters[0].size, 1);
         CHECK(letters[0].rectangle);
-        CHECK_EQ(letters[0].rectangle->x, 2);
-        CHECK_EQ(letters[0].rectangle->y, 3);
+        CHECK_EQ(letters[0].rectangle->x, 3);
+        CHECK_EQ(letters[0].rectangle->y, 2);
         CHECK_EQ(letters[0].rectangle->w, 0);
         CHECK_EQ(letters[0].rectangle->h, 0);
     }
@@ -258,8 +258,8 @@ int test_diagonal(void) {
     if (n == 1)
     {
         CHECK_EQ(letters[0].size, 3);
-        CHECK_EQ(letters[0].rectangle->x, 0);
-        CHECK_EQ(letters[0].rectangle->y, 1);
+        CHECK_EQ(letters[0].rectangle->x, 1);
+        CHECK_EQ(letters[0].rectangle->y, 0);
         CHECK_EQ(letters[0].rectangle->w, 2);
         CHECK_EQ(letters[0].rectangle->h, 2);
     }
@@ -311,8 +311,8 @@ int test_u_shape(void) {
         CHECK_EQ(letters[0].size, 9);
         CHECK_EQ(letters[0].rectangle->x, 0);
         CHECK_EQ(letters[0].rectangle->y, 0);
-        CHECK_EQ(letters[0].rectangle->w, 2);
-        CHECK_EQ(letters[0].rectangle->h, 4);
+        CHECK_EQ(letters[0].rectangle->w, 4);
+        CHECK_EQ(letters[0].rectangle->h, 2);
     }
 
     free_letters(letters, n);
@@ -332,8 +332,8 @@ int test_border(void) {
     if (n == 1)
     {
         CHECK_EQ(letters[0].size, 1);
-        CHECK_EQ(letters[0].rectangle->x, 2);
-        CHECK_EQ(letters[0].rectangle->y, 3);
+        CHECK_EQ(letters[0].rectangle->x, 3);
+        CHECK_EQ(letters[0].rectangle->y, 2);
         CHECK_EQ(letters[0].rectangle->w, 0);
         CHECK_EQ(letters[0].rectangle->h, 0);
     }
@@ -365,10 +365,10 @@ int test_two_letters(void) {
         CHECK_EQ(letters[0].rectangle->h, 1);
 
         CHECK_EQ(letters[1].size, 4);
-        CHECK_EQ(letters[1].rectangle->x, 0);
-        CHECK_EQ(letters[1].rectangle->y, 4);
-        CHECK_EQ(letters[1].rectangle->w, 2);
-        CHECK_EQ(letters[1].rectangle->h, 1);
+        CHECK_EQ(letters[1].rectangle->x, 4);
+        CHECK_EQ(letters[1].rectangle->y, 0);
+        CHECK_EQ(letters[1].rectangle->w, 1);
+        CHECK_EQ(letters[1].rectangle->h, 2);
     }
 
     free_letters(letters, n);
@@ -1042,12 +1042,8 @@ int test_pipeline(void) {
     CHECK(grid);
     if (grid)
     {
-        // Expected to FAIL for now: x is the row and y the column, and
-        // order_by_position sorts by y first, so get_grid reads the
-        // letters column by column and the grid is transposed (width 2,
-        // height 3).
-        //CHECK_EQ(grid->width, 3);
-        //CHECK_EQ(grid->height, 2);
+        CHECK_EQ(grid->width, 3);
+        CHECK_EQ(grid->height, 2);
         free_grid_rects(grid);
     }
 

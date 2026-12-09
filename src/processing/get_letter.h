@@ -45,7 +45,7 @@ Grid * workflow(Image * image,
     size_t margin_line,
     size_t percent_distance,
     size_t *nb_letter);
-Letter_Groups *test(Image * image, size_t *size);
+// Letter_Groups *test(Image * image, size_t *size);
 
 /*
  *

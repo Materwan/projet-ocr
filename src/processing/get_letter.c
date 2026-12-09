@@ -65,6 +65,12 @@ size_t component_bbox(BinaryPixel *pixels,
     (*rect)->w = (*rect)->w - (*rect)->x;
     (*rect)->h = (*rect)->h - (*rect)->y;
 
+    Rect r = **rect;
+    (*rect)->x = r.y;
+    (*rect)->y = r.x;
+    (*rect)->w = r.h;
+    (*rect)->h = r.w;
+
     return size;
 }
 
