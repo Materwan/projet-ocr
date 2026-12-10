@@ -82,5 +82,7 @@ cleanup:
         free(grid);
     }
 
+    free_general_model();
+
     return ret;
 }

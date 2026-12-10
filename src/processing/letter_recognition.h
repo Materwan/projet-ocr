@@ -25,6 +25,15 @@ int load_general_model(const char *file_path);
 
 /*
  *
+ *      Function free_general_model
+ *
+ *      Description: free the model use for letter recognition
+ *
+ */
+void free_general_model(void);
+
+/*
+ *
  *      Function letter_recognition
  *
  *      Description: recognize every letter on the grid and return as matrix

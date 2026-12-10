@@ -13,46 +13,95 @@ int load_general_model(const char *file_path) {
 }
 
 
-static char detect_letter_from_image(Image *letter) {
-    if (!letter || letter->width != 28 || letter->height != 28) return '\0';
+void free_general_model(void) {
+    destroy_model(general_model);
+    general_model = NULL;
+}
 
-    matrix *m = binary_image_to_matrix(letter);
-    m->width = m->width * m->height;
-    m->height = 1;
 
-    matrix *res = forward_propagation(general_model, m);
+static matrix *rectangles_to_matrix(Image *image, Grid *grid) {
+    if (!image || !grid) return NULL;
 
-    free_matrix(m);
+    size_t nb_sample = grid->width * grid->height;
+    size_t nb_pixels = LETTER_SIZE * LETTER_SIZE;
+    size_t image_byte_size = nb_pixels * sizeof(float);
 
-    float max = 0.0;
-    size_t i = 0;
-    for (size_t j = 0; j < 26; j++) {
-        if (res->values[j] > max) {
-            max = res->values[j];
-            i = j;
-        }
+    matrix *m = create_matrix(nb_pixels, nb_sample);
+
+    // char buff[256];
+    for (size_t i = 0; i < nb_sample; i++) {
+        size_t row = i / grid->width;
+        size_t col = i % grid->width;
+
+        Image *extracted = extract_letter(image, grid->rectangles[row][col]);
+        Image *normalized = letter_normalize_size(extracted);
+
+        /*
+        snprintf(buff, 256, "ttt/extracted_%ld.png", row * grid->width + col);
+        save_image(extracted, buff, BINARY);
+        snprintf(buff, 256, "ttt/normalized_%ld.png", row * grid->width + col);
+        save_image(normalized, buff, BINARY);
+        */
+
+        matrix *image_matrix = binary_image_to_matrix(normalized);
+
+        memcpy(m->values + nb_pixels * i,
+               image_matrix->values,
+               image_byte_size);
+
+        free_matrix(image_matrix);
+
+        free_image(normalized);
+        free_image(extracted);
     }
 
-    free_matrix(res);
+    return m;
+}
 
 
-    return alphabet[i];
+static size_t *argmax(matrix *m) {
+    size_t *indexes = malloc(sizeof(size_t) * m->height);
+
+    for (size_t row = 0; row < m->height; row++) {
+        float max = 0.0;
+        size_t max_i = 0;
+        for (size_t col = 0; col < m->width; col++) {
+            float elt = *get_matrix_elt(m, col, row);
+            if (elt > max) {
+                max = elt;
+                max_i = col;
+            }
+        }
+        indexes[row] = max_i;
+    }
+
+    return indexes;
 }
 
 
 // res[row][col], same layout as grid->rectangles
 static char **detect_letter_from_grid(Image *image, Grid *grid) {
+    matrix *m = rectangles_to_matrix(image, grid);
+    if (!m) return NULL;
+
     char **res = malloc(sizeof(char *) * grid->height);
+    if (!res) return NULL;
+
+    matrix *y = forward_propagation(general_model, m);
+    if (!y) return NULL;
+
+    size_t *indexes = argmax(y);
+
     for (size_t row = 0; row < grid->height; row++) {
         res[row] = malloc(sizeof(char) * grid->width);
         for (size_t col = 0; col < grid->width; col++) {
-            Image *im = extract_letter(image, grid->rectangles[row][col]);
-            Image *im2 = letter_normalize_size(im);
-            res[row][col] = detect_letter_from_image(im2);
-            free_image(im2);
-            free_image(im);
+            res[row][col] = alphabet[indexes[row * grid->width + col]];
         }
     }
+
+    free_matrix(y);
+    free(indexes);
+    free_matrix(m);
 
     return res;
 }
