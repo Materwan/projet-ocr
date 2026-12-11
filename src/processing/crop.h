@@ -1,7 +1,7 @@
 #ifndef CROP_H
 #define CROP_H
 
-#include <processing/get_letter.h>
+#include <processing/letter_grid.h>
 
 #include <math.h>
 

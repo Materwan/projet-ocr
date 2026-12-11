@@ -185,7 +185,13 @@ static char **detect_letter_from_words(Image *image, Words_to_Search *words) {
 }
 
 
-int letter_recognition(Image *image, Grid *grid, Words_to_Search *words, char ***grid_letters, char ***words_letters) {
+int letter_recognition(
+    Image *image,
+    Grid *grid,
+    Words_to_Search *words,
+    char ***grid_letters,
+    char ***words_letters
+) {
     *grid_letters = detect_letter_from_grid(image, grid);
     *words_letters = detect_letter_from_words(image, words);
     return 0;
