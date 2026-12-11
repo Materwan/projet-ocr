@@ -71,7 +71,7 @@ $(T)test_search_word: $(SOLVER) $(COMMON)
 # Only what uses SDL links it (solver does not).
 processing ocr interface: LDLIBS += $(SDL_LIBS)
 $(T)test_image $(T)test_crop $(T)test_get_letter $(T)test_get_grid \
-$(T)test_convolution $(T)test_processing: LDLIBS += $(SDL_LIBS)
+$(T)test_convolution $(T)test_processing $(T)test_rotate: LDLIBS += $(SDL_LIBS)
 
 # Tests run from the project root: they load images/*.png.
 tests: $(TEST_BINS)
