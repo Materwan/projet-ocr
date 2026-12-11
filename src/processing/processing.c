@@ -1,3 +1,4 @@
+#include <image/rotate.h>
 #include <processing/crop.h>
 
 #define LETTER_MARGIN 5
@@ -16,9 +17,12 @@ int pipeline(char *input, char *output, size_t *size) {
     *size = 0;
     ColoredPixel red = { .r = 255, .g = 0, .b = 0, .a = 255 };
 
-    // load and binarize the image
+    // load the image, straighten it, then binarize it
     image = load_image(input);
     if (!image) return ret;
+    if (deskew_image(image, NULL)) {
+        goto cleanup;
+    }
     if (image_to_gray(image) || gray_image_to_binary(image)) {
         goto cleanup;
     }
