@@ -62,7 +62,7 @@ $(TEST_BINS): $(T)%: $(T)%.o
 	$(link)
 
 $(T)test_array $(T)test_matrix $(T)test_random: $(COMMON)
-$(T)test_image: $(IMAGE) $(COMMON)
+$(T)test_image $(T)test_rotate: $(IMAGE) $(COMMON)
 $(T)test_get_letter $(T)test_crop $(T)test_get_grid $(T)test_convolution \
 $(T)test_processing: $(PROCESSING) $(IMAGE) $(COMMON)
 $(T)test_ml: $(AI) $(COMMON)
