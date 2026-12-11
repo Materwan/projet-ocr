@@ -9,10 +9,10 @@ EPITA S3 project, 2026/2027.
 ## Current state
 
 - **Solver**: finds a word in a text grid, in all 8 directions. Working.
-- **Image pipeline**: loads an image, converts it to grayscale, binarizes it
-  (Sauvola thresholding), detects the cells of the grid and draws a square
-  around each letter. Works on the level 1 sample images, but grid detection
-  is not reliable yet.
+- **Image pipeline**: loads an image, straightens it (automatic deskew),
+  converts it to grayscale, binarizes it (Sauvola thresholding), detects the
+  cells of the grid and draws a square around each letter. Works on the level
+  1 sample images, but grid detection is not reliable yet.
 - **Letter recognition**: a small dense neural network module exists
   (`ai`), but it is not connected to the pipeline yet.
 
