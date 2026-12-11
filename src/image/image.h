@@ -157,23 +157,4 @@ void free_image(Image *image);
  */
 array *binary_image_to_array(Image *image);
 
-/*
- *
- *      Function rotate_image
- *
- *      Description: Rotate the image by an angle in degrees
- *                   (clockwise on screen).
- *                   Gray and binary pixels are freed after a rotation.
- *
- *      Arguments:
- *          image: pointer to the image to rotate
- *          angle: rotation angle in degrees
- *
- *      Return:
- *          0: if success
- *          -1: if fail
- *
- */
-int rotate_image(Image *image, double angle);
-
 #endif

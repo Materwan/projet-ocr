@@ -1,4 +1,4 @@
-#include <image/image.h>
+#include <image/rotate.h>
 
 int main(int argc, char **argv)
 {
