@@ -39,6 +39,11 @@ typedef struct Letter_Groups {
     struct Letter_Groups *next; // The next list
 } Letter_Groups;
 
+typedef struct Words_to_Search {
+    size_t nb_words;
+    size_t *len_word;
+    Rect **rectangles;
+} Words_to_Search;
 
 Grid * workflow(Image * image,
     size_t margin_filter,
