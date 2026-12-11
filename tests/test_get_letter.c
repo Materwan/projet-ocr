@@ -810,17 +810,17 @@ int test_group_max_size_tie(void) {
 }
 
 // ----------------------------------------------------------------------------
-// get_grid
+// get_letter_grid
 // ----------------------------------------------------------------------------
 int test_grid_invalid(void) {
-    CHECK(!get_grid(NULL, 0, 0));
+    CHECK(!get_letter_grid(NULL, 0, 0));
 
     // a group node without any letter
     Letter_Groups *empty = calloc(1, sizeof(Letter_Groups));
     CHECK(empty);
     if (empty)
     {
-        CHECK(!get_grid(empty, 0, 0));
+        CHECK(!get_letter_grid(empty, 0, 0));
         free(empty);
     }
 
@@ -838,7 +838,7 @@ int test_grid_invalid(void) {
         free_letters(letters, 2);
         return 1;
     }
-    CHECK(!get_grid(groups, 3, 2));
+    CHECK(!get_letter_grid(groups, 3, 2));
 
     free_groups(groups, letters, 2);
     return 0;
@@ -864,7 +864,7 @@ int test_grid(void) {
     CHECK_EQ(index, 1);
     CHECK_EQ(nb, 6);
 
-    Grid *grid = get_grid(groups, index, nb);
+    Grid *grid = get_letter_grid(groups, index, nb);
 
     // the rectangles are copied: the grid survives the groups
     free_groups(groups, letters, FIXTURE_SIZE);
@@ -905,7 +905,7 @@ int test_grid_single_letter(void) {
         return 1;
     }
 
-    Grid *grid = get_grid(groups, 0, 1);
+    Grid *grid = get_letter_grid(groups, 0, 1);
     CHECK(grid);
     if (grid)
     {
@@ -936,7 +936,7 @@ int test_grid_single_column(void) {
         return 1;
     }
 
-    Grid *grid = get_grid(groups, 0, 3);
+    Grid *grid = get_letter_grid(groups, 0, 3);
     CHECK(grid);
     if (grid)
     {
@@ -972,7 +972,7 @@ int test_grid_incomplete_line(void) {
         return 1;
     }
 
-    Grid *grid = get_grid(groups, 0, 7);
+    Grid *grid = get_letter_grid(groups, 0, 7);
     CHECK(grid);
     if (grid)
     {
@@ -1038,12 +1038,12 @@ int test_pipeline(void) {
     CHECK_EQ(index, 0);
     CHECK_EQ(nb_letter, 6);
 
-    Grid *grid = get_grid(groups, index, nb_letter);
+    Grid *grid = get_letter_grid(groups, index, nb_letter);
     CHECK(grid);
     if (grid)
     {
         // Expected to FAIL for now: x is the row and y the column, and
-        // order_by_position sorts by y first, so get_grid reads the
+        // order_by_position sorts by y first, so get_letter_grid reads the
         // letters column by column and the grid is transposed (width 2,
         // height 3).
         //CHECK_EQ(grid->width, 3);

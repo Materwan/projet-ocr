@@ -1,19 +1,5 @@
 #include <solver/solver.h>
 
-/*
- *
- *      Function free_grid
- *
- *      Description: Free the memory allocated for the grid
- *
- *      Arguments:
- *          grid: Pointer to the grid
- *          row_count: Number of rows in the grid
- *
- *      Return:
- *          None
- */
-
 void free_grid(char **grid, size_t row_count)
 {
     for (size_t i = 0; i < row_count; i++)
@@ -23,31 +9,8 @@ void free_grid(char **grid, size_t row_count)
     free(grid);
 }
 
-/*
- *
- *      Function main
- *
- *      Description: Main function for the solver
- *
- *      Arguments:
- *          argc: Number of command-line arguments
- *          argv: Array of command-line arguments
- *
- *      Return:
- *          0: ok
- *          1: word not found
- *          2: missing argument(s)
- *          3: file is empty
- *          4: file does not exist
- *          5: invalid grid or word
- *          9: memory allocation failed
- *
- */
-
 int solver(char *file_path, char *word)
 {
-    // Missing argument(s)
-
     FILE *file = fopen(file_path, "r");
     // File does not exist
     if (file == NULL)

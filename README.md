@@ -43,6 +43,8 @@ make WERROR=1     # warnings are errors (used by the CI)
 ```
 
 `make style` checks the 80 columns and trailing spaces rules.
+`make fix-style` removes the trailing spaces.
+Running `make` once enables the git hooks.
 
 ## Tests
 

@@ -220,7 +220,7 @@ size_t get_group_max_size(Letter_Groups *groups, size_t *nb_letter);
 
 /*
  *
- *      Function get_grid
+ *      Function get_letter_grid
  *
  *      Description: extract the grid from a group of letters. The width
  *                   of the grid is the number of letters at the start of
@@ -240,7 +240,8 @@ size_t get_group_max_size(Letter_Groups *groups, size_t *nb_letter);
  *          Grid *: the grid
  *
  */
-Grid *get_grid(Letter_Groups *groups, size_t grid_index, size_t nb_letter);
+Grid *get_letter_grid(Letter_Groups *groups, size_t grid_index,
+    size_t nb_letter);
 
 
 /*

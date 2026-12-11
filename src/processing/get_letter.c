@@ -371,7 +371,8 @@ size_t get_group_max_size(Letter_Groups * groups, size_t *nb_letter)
     return grid_index;
 }
 
-Grid * get_grid(Letter_Groups * groups, size_t grid_index, size_t nb_letter)
+Grid * get_letter_grid(Letter_Groups * groups, size_t grid_index,
+    size_t nb_letter)
 {
     if (!groups || !groups->group) return NULL;
 
@@ -469,7 +470,7 @@ Grid * workflow(Image * image,
         percent_distance);
     if (!groups) return NULL;
     size_t grid_index =get_group_max_size(groups, nb_letter);
-    Grid * grid = get_grid(groups,grid_index,*nb_letter);
+    Grid * grid = get_letter_grid(groups,grid_index,*nb_letter);
     free_groups(groups, letters, size);
     if (!grid)
         return NULL;

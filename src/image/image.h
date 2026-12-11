@@ -110,6 +110,23 @@ int gray_image_to_binary(Image *image);
 
 /*
  *
+ *      Function gray_image_to_binary_k
+ *
+ *      Description: Same as gray_image_to_binary, with a chosen Sauvola k
+ *
+ *      Arguments:
+ *          image: the image to convert (gray_pixels must be set)
+ *          k: the higher it is, the fewer black pixels
+ *
+ *      Return:
+ *          0: if success
+ *          -1: if fail
+ *
+ */
+int gray_image_to_binary_k(Image *image, double k);
+
+/*
+ *
  *      Function save_image
  *
  *      Description: Save an image to a file

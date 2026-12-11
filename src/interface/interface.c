@@ -1,60 +1,134 @@
 #include <interface/interface.h>
+#include <interface/utils_interface.h>
 
-int interface(void){
-     //        SDL_Init() initializes the requested subsystems.
-     //     SDL_INIT_VIDEO -> initialize only the video subsystem
-     //     returns 0 on success
-    if(SDL_Init(SDL_INIT_VIDEO) != 0){
-         //     SDL_GetError() returns a string describing the last SDL error
-        fprintf(stderr, "Error SDL_Init: %s\n", SDL_GetError());
-            return 1;
-    }
-     //    SDL_CreateWindow(title, pos_x, pos_y, width, height, flags)
+#define EXAMPLE_PATH "images/level_1_image_1.png"
+
+int interface(void)
+{
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+        errx(EXIT_FAILURE, "SDL_Init: %s", SDL_GetError());
+    IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
+
     SDL_Window *window = SDL_CreateWindow("OCR Word Search Solver",
-            SDL_WINDOWPOS_CENTERED,
-            SDL_WINDOWPOS_CENTERED,
-            800,
-            600,
-            SDL_WINDOW_SHOWN |        // visible as soon as it's created
-            SDL_WINDOW_RESIZABLE);    // user can resize the window
-    if(window == NULL){
-        fprintf(stderr, "Error SDL_CreateWindow: %s\n", SDL_GetError());
+            SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, 0);
+    if (window == NULL)
+    {
+        // Copy the message before SDL_Quit() invalidates it
+        char msg[256];
+        SDL_snprintf(msg, sizeof(msg), "%s", SDL_GetError());
+        IMG_Quit();
         SDL_Quit();
-        return 1;
+        errx(EXIT_FAILURE, "SDL_CreateWindow: %s", msg);
     }
-     //        SDL_CreateRenderer(window, driver_index, flags)
-     //        driver_index = -1 -> let SDL automatically choose the first
-     //        available (GPU) driver
-    SDL_Renderer *renderer = SDL_CreateRenderer(window,-1,
-            SDL_RENDERER_ACCELERATED |    // use the GPU if available
-            SDL_RENDERER_PRESENTVSYNC);    // sync display to the refresh rate
-    if(renderer == NULL){
-        fprintf(stderr, "Error SDL_CreateRenderer: %s\n",
-                SDL_GetError());SDL_DestroyWindow(window);
+
+    SDL_Renderer *renderer = SDL_CreateRenderer(window, -1,
+            SDL_RENDERER_ACCELERATED);
+    if (renderer == NULL)
+    {
+        char msg[256];
+        SDL_snprintf(msg, sizeof(msg), "%s", SDL_GetError());
+        SDL_DestroyWindow(window);
+        IMG_Quit();
         SDL_Quit();
-        return 1;
+        errx(EXIT_FAILURE, "SDL_CreateRenderer: %s", msg);
     }
-    int running = 1;
-    while(running){        // loop indefinitely while "running" equals 1
-        SDL_Event event;
-        while(SDL_PollEvent(&event)){
-    // removes an event from the queue and stores it in "event";
-    // returns 1 if there was an event, 0 if the queue is empty
-            if(event.type == SDL_QUIT){
+
+    // Image area (shared by the 2 screens)
+    SDL_Rect image_area = { .x = 40, .y = 60, .w = 400, .h = 400 };
+
+    // Buttons of screen 0 (menu)
+    struct button exemple   = { { 480,  60, 260, 60 }, "EXEMPLE" };
+    struct button parcourir = { { 480, 150, 260, 60 }, "PARCOURIR" };
+    struct button ouvrir    = { { 480, 240, 260, 60 }, "OUVRIR" };
+    struct button quit      = { { 620, 500, 120, 60 }, "QUIT" };
+
+    // Buttons of screen 1 (solver)
+    struct button resoudre  = { { 480, 100, 260, 100 }, "RESOUDRE" };
+    struct button retour    = { { 480, 480, 130,  60 }, "RETOUR" };
+
+    struct loaded cur = { NULL, NULL, "", 0 };
+
+    int screen = 0;     // current screen: 0 = menu, 1 = solver
+    int running = 1;    // main loop stops when it becomes 0
+    SDL_Event event;
+
+    while (running)
+    {
+        // Events
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
                 running = 0;
+
+            if (event.type == SDL_KEYDOWN
+                && event.key.keysym.sym == SDLK_ESCAPE)
+                running = 0;
+
+            // A file dropped on the window
+            if (event.type == SDL_DROPFILE)
+            {
+                set_image(renderer, &cur, event.drop.file);
+                SDL_free(event.drop.file);
             }
-            if(event.type == SDL_KEYDOWN
-                && event.key.keysym.sym == SDLK_ESCAPE){
-                running = 0;
+
+            if (event.type == SDL_MOUSEBUTTONDOWN)
+            {
+                int x = event.button.x;
+                int y = event.button.y;
+
+                // Quit is at the same place on both screens
+                if (is_inside(&quit.rect, x, y))
+                    running = 0;
+                else if (screen == 0 && is_inside(&exemple.rect, x, y))
+                    set_image(renderer, &cur, EXAMPLE_PATH);
+                else if (screen == 0 && is_inside(&parcourir.rect, x, y))
+                {
+                    char path[PATH_MAX_LEN];
+                    if (browse(path, sizeof(path)))
+                        set_image(renderer, &cur, path);
+                }
+                else if (screen == 0 && is_inside(&ouvrir.rect, x, y))
+                {
+                    if (cur.image != NULL)  // needs an image to go further
+                        screen = 1;
+                }
+                else if (screen == 1 && is_inside(&retour.rect, x, y))
+                    screen = 0;
             }
         }
+
+        // Drawing: background first, then the current screen
         SDL_SetRenderDrawColor(renderer, 30, 30, 46, 255);
         SDL_RenderClear(renderer);
+
+        if (screen == 0)
+        {
+            draw_picture(renderer, &image_area, &cur, "APERCU DE L'IMAGE");
+            draw_button(renderer, &exemple);
+            draw_button(renderer, &parcourir);
+            draw_button(renderer, &ouvrir);
+            draw_button(renderer, &quit);
+        }
+        else
+        {
+            draw_picture(renderer, &image_area, &cur, "IMAGE");
+            draw_button(renderer, &resoudre);
+            draw_button(renderer, &retour);
+            draw_button(renderer, &quit);
+        }
+
         SDL_RenderPresent(renderer);
+        SDL_Delay(16);  // ~60 frames per second
     }
+
+    // Free all resources (reverse order of creation)
+    if (cur.texture != NULL)
+        SDL_DestroyTexture(cur.texture);
+    if (cur.image != NULL)
+        free_image(cur.image);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    IMG_Quit();
     SDL_Quit();
     return 0;
 }
-
