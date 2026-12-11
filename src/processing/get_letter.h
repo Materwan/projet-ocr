@@ -45,7 +45,11 @@ typedef struct Words_to_Search {
     Rect **rectangles;
 } Words_to_Search;
 
-Grid * workflow(Image * image,
+// Returns 1 on success, 0 on error. On success *grid and *words are set
+// (free them with free_word_to_search and the grid's rectangles)
+int workflow(Image * image,
+    Grid ** grid,
+    Words_to_Search ** words,
     size_t margin_filter,
     size_t margin_line,
     size_t percent_distance,
@@ -221,6 +225,14 @@ Letter_Groups *get_groups_letters(Letter *letters,
  *
  */
 size_t get_group_max_size(Letter_Groups *groups, size_t *nb_letter);
+
+
+Words_to_Search * get_words_to_search(Letter_Groups * groups,
+    size_t grid_index,
+    size_t max_len,
+    size_t margin_line);
+
+void free_word_to_search(Words_to_Search * words);
 
 
 /*

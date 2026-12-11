@@ -47,6 +47,6 @@ void free_general_model(void);
  *          NULL: on error
  *
  */
-char **letter_recognition(Image *image, Grid *grid);
+int letter_recognition(Image *image, Grid *grid, Words_to_Search *words, char ***grid_letters, char ***words_letters);
 
 #endif

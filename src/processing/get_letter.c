@@ -441,25 +441,23 @@ Grid * get_grid(Letter_Groups * groups, size_t grid_index, size_t nb_letter)
     return grid;
 }
 
-static size_t regroup_word_by_line(Words_to_Search *words,
-    List_letters **current,
-    size_t count,
-    size_t current_y,
-    size_t max_len)
+// Copy the letters of the line starting at *current into word, and move
+// *current past them. Returns the number of letters copied
+static size_t regroup_word_by_line(List_letters **current,
+    Rect *word,
+    size_t max_len,
+    size_t margin_line)
 {
-    // Create a new list of letter
-    words->rectangles[count] = malloc(sizeof(Rect) * max_len);
-    if (!words->rectangles[count]) {free_word_to_search(words); return NULL;}
+    size_t current_y = (*current)->letter.rectangle->y + margin_line;
     size_t len = 0;
 
     // Add letters in the list while it is on the same line
     while (*current
-        && *(current)->letter->rectangle.y <= current_y
+        && (*current)->letter.rectangle->y <= current_y
         && len < max_len)
     {
-        words->rectangles[count][len] = *(*(current)->letter->rectangle);
-        *current = *(current)->next;
-        len++;
+        word[len++] = *((*current)->letter.rectangle);
+        *current = (*current)->next;
     }
     return len;
 }
@@ -471,81 +469,53 @@ Words_to_Search * get_words_to_search(Letter_Groups * groups,
 {
     if (!groups || max_len <= 1) return NULL;
 
-    // Initilisation maximum size
-    Words_to_Search *words = malloc(sizeof(Words_to_Search));
+    Words_to_Search *words = calloc(1, sizeof(Words_to_Search));
     if (!words) return NULL;
-    words->nb_words = max_len * max_len / 2;
 
-    words->len_word = malloc(sizeof(size_t) * words->nb_words);
-    if (!words->len_word) goto cleanup;
-
-    words->rectangles = malloc(sizeof(Rect *) * words->nb_words);
-    if (!words->rectangles) goto cleanup;
-
+    // Every word has at least one letter, so there are at most as many
+    // words as letters outside the grid
+    size_t capacity = 0;
     size_t index_group = 0;
+    for (Letter_Groups *g = groups; g; g = g->next, index_group++)
+    {
+        if (index_group == grid_index) continue;
+        for (List_letters *l = g->group; l; l = l->next) capacity++;
+    }
+    if (!capacity) return words;
+
+    words->nb_words = capacity;
+    words->len_word = malloc(sizeof(size_t) * capacity);
+    words->rectangles = calloc(capacity, sizeof(Rect *));
+    if (!words->len_word || !words->rectangles)
+    {
+        free_word_to_search(words);
+        return NULL;
+    }
+
+    // Each group but the grid is a list of words, one word per line
     size_t count = 0;
-    List_letters *current = groups->group;
-
-    // Process all groups before the grid_group
-    while (index_group != grid_index)
+    index_group = 0;
+    for (Letter_Groups *g = groups; g; g = g->next, index_group++)
     {
-        // Add a word to search
-        words->len_word[count] = regroup_word_by_line(words, &current, count,
-            current->letter->rectangle.y + margin_line, max_len);
+        if (index_group == grid_index) continue;
 
-        // If the current group is finish change group
-        if (!current)
+        List_letters *current = g->group;
+        while (current)
         {
-            groups = groups->next;
-            index_group++;
-            current = groups->group;
+            words->rectangles[count] = malloc(sizeof(Rect) * max_len);
+            if (!words->rectangles[count])
+            {
+                free_word_to_search(words);
+                return NULL;
+            }
+            words->len_word[count] = regroup_word_by_line(&current,
+                words->rectangles[count], max_len, margin_line);
+            count++;
         }
-        count++;
     }
 
-    groups = groups->next; // Skip the grid_group
-    if (groups) current = groups->group;
-
-    // Process the last groups
-    while (groups)
-    {
-        // Add a word to search
-        words->len_word[count] = regroup_word_by_line(words, &current, count,
-            current->letter->rectangle.y + margin_line, max_len);
-
-        // If the current group is finish change group
-        if (!current)
-        {
-            groups = groups->next;
-            if (groups) current = groups->group;
-        }
-        count++;
-    }
-
-    // Resize all data
-    Rect **tmp_rectangles = realloc(words->rectangles, sizeof(Rect *) * count);
-    if (!tmp_rectangles) goto cleanup;
-    words->rectangles = tmp_rectangles;
-
-    size_t *tmp_lens = realloc(words->len_word, sizeof(size_t) * count);
-    if (!tmp_lens) goto cleanup;
-    words->len_word = tmp_lens;
     words->nb_words = count;
-
-    Rect *tmp_rectangle;
-    for (size_t i = 0; i < words->nb_words; i++)
-    {
-        tmp_rectangle = realloc(words->rectangles[i],
-                                sizeof(Rect) * words->len_word[i]);
-        if (!tmp_rectangle) goto cleanup;
-        words->rectangles[i] = tmp_rectangle;
-    }
-
     return words;
-
-cleanup: // If Error
-    free_word_to_search(words);
-    return NULL;
 }
 
 Letter_Groups *test(Image * image, size_t *size) {
@@ -565,18 +535,28 @@ Letter_Groups *test(Image * image, size_t *size) {
 }
 
 
-// TODO
+static void free_grid_cells(Grid *grid)
+{
+    for (size_t row = 0; row < grid->height; row++)
+        free(grid->rectangles[row]);
+    free(grid->rectangles);
+    free(grid);
+}
+
 int workflow(Image * image,
-    Grid ** grid;
-    Words_to_Search ** words;
+    Grid ** grid,
+    Words_to_Search ** words,
     size_t margin_filter,
     size_t margin_line,
     size_t percent_distance,
     size_t *nb_letter)
 {
+    *grid = NULL;
+    *words = NULL;
+
     size_t size = 0;
     Letter * letters = find_letters(image, &size);
-    if (!letters) return NULL;
+    if (!letters) return 0;
     sort_by_area(letters, size);
     filter_by_area(&letters, &size, margin_filter);
 
@@ -584,13 +564,28 @@ int workflow(Image * image,
         size,
         margin_line,
         percent_distance);
-    if (!groups) return NULL;
-    size_t grid_index =get_group_max_size(groups, nb_letter);
-    Grid * grid = get_grid(groups,grid_index,*nb_letter);
+    if (!groups) return 0;
+    size_t grid_index = get_group_max_size(groups, nb_letter);
+    *grid = get_grid(groups, grid_index, *nb_letter);
+    if (!*grid)
+    {
+        free_groups(groups, letters, size);
+        return 0;
+    }
+
+    // A word fits in the grid, so it is at most as long as the grid's
+    // largest side
+    size_t max_len = (*grid)->width > (*grid)->height
+        ? (*grid)->width : (*grid)->height;
+    *words = get_words_to_search(groups, grid_index, max_len, margin_line);
     free_groups(groups, letters, size);
-    if (!grid)
-        return NULL;
-    return grid;
+    if (!*words)
+    {
+        free_grid_cells(*grid);
+        *grid = NULL;
+        return 0;
+    }
+    return 1;
 }
 
 static void free_list(List_letters *list)
