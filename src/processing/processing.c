@@ -98,13 +98,8 @@ int pipeline(char *input, char *output, size_t *size) {
 
 cleanup:
     free_image(image);
-    free_word_to_search(words);
-    if (grid) {
-        for (size_t row = 0; row < grid->height; row++)
-            free(grid->rectangles[row]);
-        free(grid->rectangles);
-        free(grid);
-    }
+    free_words_to_search(words);
+    free_letter_grid(grid);
 
     free_general_model();
 

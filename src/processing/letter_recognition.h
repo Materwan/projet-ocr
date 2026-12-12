@@ -1,7 +1,7 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include <processing/get_letter.h>
+#include <processing/letter_grid.h>
 #include <processing/crop.h>
 #include <ai/model.h>
 
@@ -47,6 +47,12 @@ void free_general_model(void);
  *          NULL: on error
  *
  */
-int letter_recognition(Image *image, Grid *grid, Words_to_Search *words, char ***grid_letters, char ***words_letters);
+int letter_recognition(
+    Image *image,
+    Grid *grid,
+    Words_to_Search *words,
+    char ***grid_letters,
+    char ***words_letters
+);
 
 #endif
