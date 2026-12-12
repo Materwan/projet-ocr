@@ -56,7 +56,8 @@ static inline void fill_block(Image *img, size_t x0, size_t y0,
 static inline Letter make_letter_at(size_t x, size_t y, size_t w, size_t h)
 {
     Letter l;
-    l.size = 0;
+    l.size = w * h;     // a solid black block
+    l.gray = 0;
     l.rectangle = malloc(sizeof(Rect));
     l.rectangle->x = x;
     l.rectangle->y = y;

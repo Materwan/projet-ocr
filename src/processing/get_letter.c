@@ -58,6 +58,26 @@ size_t component_bounding_box(BinaryPixel *pixels,
     return size;
 }
 
+// Mean gray of the black pixels of rect, 0 if the image has no gray pixels
+static unsigned char mean_gray(const Image *image, const Rect *rect)
+{
+    if (!image->gray_pixels) return 0;
+
+    size_t sum = 0;
+    size_t count = 0;
+    for (size_t row = rect->y; row < rect->y + rect->h; row++)
+    {
+        for (size_t col = rect->x; col < rect->x + rect->w; col++)
+        {
+            size_t i = image->width * row + col;
+            if (!image->binary_pixels[i].black) continue;
+            sum += image->gray_pixels[i].gray;
+            count++;
+        }
+    }
+    return count ? sum / count : 0;
+}
+
 Letter *find_letters(Image *image, size_t *size)
 {
     if (!size || !image || !image->binary_pixels) return NULL;
@@ -105,6 +125,7 @@ Letter *find_letters(Image *image, size_t *size)
             letters = grown;
             letters[count].size = nb_black;
             letters[count].rectangle = rect;
+            letters[count].gray = mean_gray(image, rect);
             count++;
         }
     }
@@ -134,30 +155,67 @@ void sort_by_height(Letter *letters, size_t size)
     qsort(letters, size, sizeof(Letter), compare_height);
 }
 
-// Debris (noise, pieces of the grid lines) is too short, too flat or too
-// thin to be a letter
-static int is_letter_shaped(const Rect *rect)
+// Debris (noise, pieces of the grid lines, frames of drawings) is too
+// short, too flat, too thin or too hollow to be a letter. Letters that
+// touch each other form one wide component, which is kept
+static int is_letter_shaped(const Letter *letter)
 {
+    const Rect *rect = letter->rectangle;
     return rect->h >= MIN_LETTER_HEIGHT
-        && rect->w <= 2 * rect->h
-        && rect->h <= 8 * rect->w;
+        && rect->w <= 4 * rect->h
+        && rect->h <= 8 * rect->w
+        && 10 * letter->size >= rect->w * rect->h;
+}
+
+// Keep the letters accepted by keep, free the others
+static void keep_letters(Letter *letters, size_t *size,
+    int (*keep)(const Letter *, unsigned), unsigned limit)
+{
+    size_t count = 0;
+    for (size_t i = 0; i < *size; i++)
+    {
+        if (keep(&letters[i], limit))
+            letters[count++] = letters[i];
+        else
+            free(letters[i].rectangle);
+    }
+    *size = count;
+}
+
+static int keep_shape(const Letter *letter, unsigned limit)
+{
+    (void)limit;
+    return is_letter_shaped(letter);
+}
+
+static int keep_dark(const Letter *letter, unsigned limit)
+{
+    return letter->gray <= limit;
+}
+
+// Highest gray of a letter: halfway between the median letter and white.
+// Paper folds and faded lines are much lighter than the printed letters
+static unsigned gray_limit(const Letter *letters, size_t size)
+{
+    size_t histogram[256] = { 0 };
+    for (size_t i = 0; i < size; i++)
+        histogram[letters[i].gray]++;
+
+    unsigned median = 0;
+    size_t below = histogram[0];
+    while (median < 255 && below <= size / 2)
+        below += histogram[++median];
+    return (median + 255) / 2;
 }
 
 void filter_by_height(Letter **letters, size_t *size)
 {
     if (!letters || !*letters || !size || !(*size)) return;
 
-    // Remove the debris first: it would otherwise skew the median
-    size_t count = 0;
-    for (size_t i = 0; i < *size; i++)
-    {
-        if (is_letter_shaped((*letters)[i].rectangle))
-            (*letters)[count++] = (*letters)[i];
-        else
-            free((*letters)[i].rectangle);
-    }
-    *size = count;
-    if (!count)
+    // Remove the debris first: it would otherwise skew the medians
+    keep_letters(*letters, size, keep_shape, 0);
+    keep_letters(*letters, size, keep_dark, gray_limit(*letters, *size));
+    if (!*size)
     {
         free(*letters);
         *letters = NULL;

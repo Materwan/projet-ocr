@@ -23,6 +23,7 @@ typedef struct { size_t x, y, w, h; } Rect;
 typedef struct {
     size_t size;        // Number of black pixels
     Rect *rectangle;    // The rectangle of the letter
+    unsigned char gray; // Mean gray of the black pixels (0: unknown)
 } Letter;
 
 
@@ -97,9 +98,11 @@ void sort_by_height(Letter *letters, size_t size);
  *      Function filter_by_height
  *
  *      Description: delete the debris (height under MIN_LETTER_HEIGHT,
- *                   more than twice as wide as high, or more than 8 times
- *                   as high as wide), sort the other letters by rectangle
- *                   height, then delete all the letters whose height is
+ *                   more than 4 times as wide as high, more than 8 times
+ *                   as high as wide, or less than 10% of black pixels),
+ *                   then the letters lighter than halfway between the
+ *                   median gray and white. Sort the other letters by
+ *                   rectangle height and delete all those whose height is
  *                   not in [2/3 median, 3/2 median]. The median is the
  *                   letter at index size / 2 after the sort
  *

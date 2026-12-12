@@ -371,12 +371,33 @@ int test_filter_by_height(void) {
 
 int test_filter_by_height_debris(void) {
     // too short, too flat, too thin: the debris is more numerous than the
-    // letters but does not change the median
+    // letters but does not change the median. {80, 30} is several letters
+    // that touch each other
     static const size_t dims[][2] = {
-        {5, 9}, {5, 9}, {5, 9}, {21, 10}, {2, 30}, {20, 30}, {4, 30},
+        {5, 9}, {5, 9}, {5, 9}, {41, 10}, {2, 30}, {20, 30}, {4, 30},
+        {80, 30},
     };
-    static const size_t expected[] = { 30, 30 };
-    check_filter(dims, 7, expected, 2);
+    static const size_t expected[] = { 30, 30, 30 };
+    check_filter(dims, 8, expected, 3);
+    return 0;
+}
+
+int test_filter_by_height_hollow_and_light(void) {
+    // letters 0 and 1 are kept, 2 is almost empty, 3 is much lighter
+    Letter *letters = malloc(sizeof(Letter) * 4);
+    for (size_t i = 0; i < 4; i++)
+    {
+        letters[i] = make_letter(20, 30);
+        letters[i].gray = 50;
+    }
+    letters[2].size = 20 * 30 / 20;
+    letters[3].gray = 200;
+
+    size_t size = 4;
+    filter_by_height(&letters, &size);
+    CHECK_EQ(size, 2);
+
+    free_letters(letters, size);
     return 0;
 }
 
@@ -432,6 +453,7 @@ int main(void) {
     test_order_edge();
     test_filter_by_height();
     test_filter_by_height_debris();
+    test_filter_by_height_hollow_and_light();
     test_filter_by_height_only_debris();
     test_filter_by_height_invalid();
     test_free_letters_null();
