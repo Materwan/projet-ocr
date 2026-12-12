@@ -169,7 +169,7 @@ int save_model(model *m, const char *file_path) {
 }
 
 
-int read(void *output, size_t elt_size, size_t nb_elt, FILE *file) {
+int read_exact(void *output, size_t elt_size, size_t nb_elt, FILE *file) {
     size_t readed = fread(output, elt_size, nb_elt, file);
     if (readed != nb_elt) return 1;
     return 0;
@@ -180,26 +180,26 @@ static layer *load_layer(FILE *file) {
     size_t units;
     activation_function act;
 
-    if (read(&units, sizeof(units), 1, file)) return NULL;
-    if (read(&act, sizeof(act), 1, file)) return NULL;
+    if (read_exact(&units, sizeof(units), 1, file)) return NULL;
+    if (read_exact(&act, sizeof(act), 1, file)) return NULL;
 
     size_t weights_size[2];
-    if (read(weights_size, sizeof(*weights_size), 2, file)) return NULL;
+    if (read_exact(weights_size, sizeof(*weights_size), 2, file)) return NULL;
 
     float weights_values[weights_size[0] * weights_size[1]];
     if (
-        read(weights_values,
+        read_exact(weights_values,
              sizeof(*weights_values),
              weights_size[0] * weights_size[1],
              file)
     ) return NULL;
 
     size_t bias_size[2];
-    if (read(bias_size, sizeof(*bias_size), 2, file)) return NULL;
+    if (read_exact(bias_size, sizeof(*bias_size), 2, file)) return NULL;
 
     float bias_values[bias_size[0] * bias_size[1]];
     if (
-        read(bias_values,
+        read_exact(bias_values,
              sizeof(*bias_values),
              bias_size[0] * bias_size[1],
              file)
@@ -243,12 +243,12 @@ model *load_model(const char *file_path) {
     if (!file) return NULL;
 
     size_t buf[3];
-    if (read(buf, sizeof(size_t), 3, file)) return NULL;
+    if (read_exact(buf, sizeof(size_t), 3, file)) return NULL;
     size_t input_width = buf[0];
     size_t input_height = buf[1];
     size_t nb_layers = buf[2];
     loss_function loss;
-    if (read(&loss, sizeof(loss), 1, file)) return NULL;
+    if (read_exact(&loss, sizeof(loss), 1, file)) return NULL;
 
     layer **layers = malloc(sizeof(layer *) * nb_layers);
     if (!layers) {
