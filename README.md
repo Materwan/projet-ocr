@@ -15,7 +15,7 @@ make
 ./ocr
 ```
 
-Click EXEMPLE, then OUVRIR, then RESOUDRE: the words are circled on the grid.
+Click EXAMPLE, then OPEN, then SOLVE: the words are circled on the grid.
 
 ## Current state
 
@@ -27,7 +27,7 @@ Click EXEMPLE, then OUVRIR, then RESOUDRE: the words are circled on the grid.
 ## Installation
 
 You need gcc, make, SDL2 and SDL2_image (`pkg-config` is optional, it only
-finds the SDL flags). The BROWSE button of the interface (PARCOURIR) also
+finds the SDL flags). The BROWSE button of the interface also
 needs `zenity`:
 
 ```bash
@@ -126,27 +126,27 @@ each word found in it. It needs the model file `model` at the project root.
 ### Graphical interface
 
 `./ocr` opens an 800x600 window. It needs the model file `model` at the project
-root. The labels are in French:
+root.
 
 | Button        | Action                                             |
 |---------------|----------------------------------------------------|
-| `EXEMPLE`     | load a sample grid                                 |
-| `PARCOURIR`   | choose an image file                               |
-| `OUVRIR`      | go to the solving screen with the loaded image     |
-| `PIVOTER`     | rotate by the angle typed on the keyboard (degrees)    |
-| `REDRESSER`   | straighten the image automatically                  |
-| `CONTRASTE`   | stretch the contrast                                |
-| `NETTOYER`    | black and white image without the small noise       |
-| `ANNULER`     | reload the image, without the corrections           |
-| `RESOUDRE`    | circle the words on the image, print their         |
+| `EXAMPLE`     | load a sample grid                                 |
+| `BROWSE`      | choose an image file                               |
+| `OPEN`        | go to the solving screen with the loaded image     |
+| `ROTATE`      | rotate by the angle typed on the keyboard (degrees) |
+| `DESKEW`      | straighten the image automatically                 |
+| `CONTRAST`    | stretch the contrast                               |
+| `CLEAN`       | black and white image without the small noise      |
+| `RESET`       | reload the image, without the corrections          |
+| `SOLVE`       | circle the words on the image, print their         |
 |               | coordinates to the console                         |
-| `SAUVEGARDER` | save the result in `resultats/`                    |
+| `SAVE`        | save the result in `results/`                      |
 | `INFO`        | show the help screen                               |
-| `RETOUR`      | go back to the previous screen                     |
+| `BACK`        | go back to the previous screen                     |
 | `QUIT`        | close the window (so does the Escape key)          |
 
-An image can also be dropped on the window. `SAUVEGARDER` writes two files:
-`<image>_resolu.png` (the annotated image) and `<image>_mots.txt` (the
+An image can also be dropped on the window. `SAVE` writes two files:
+`<image>_solved.png` (the annotated image) and `<image>_words.txt` (the
 coordinates of each word).
 
 ### Training the neural network

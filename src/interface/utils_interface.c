@@ -169,5 +169,5 @@ void draw_picture(SDL_Renderer *renderer, SDL_Rect *area,
         draw_texture_fit(renderer, cur->texture, area, w, h);
     }
     else
-        draw_image_area(renderer, area, cur->error ? "ERREUR" : empty_label);
+        draw_image_area(renderer, area, cur->error ? "ERROR" : empty_label);
 }

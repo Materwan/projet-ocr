@@ -5,7 +5,7 @@ bin/
 build/
 dataset/
 letters/
-resultats/
+results/
 
 ## ignore compiler files
 *.a

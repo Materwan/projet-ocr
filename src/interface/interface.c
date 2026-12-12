@@ -15,19 +15,19 @@
 
 // Text of the info screen: the font only has letters and the apostrophe
 static const char *INFO[] = {
-    "COMMENT CA MARCHE",
+    "HOW IT WORKS",
     "",
-    "EXEMPLE     CHARGE UNE GRILLE D'EXEMPLE",
-    "PARCOURIR   CHOISIT UNE IMAGE",
-    "OUVRIR      AFFICHE L'IMAGE CHOISIE",
-    "PIVOTER     TOURNE DE L'ANGLE TAPE",
-    "REDRESSER   TOURNE AUTOMATIQUEMENT",
-    "CONTRASTE   ET  NETTOYER  CORRIGENT",
-    "ANNULER     REVIENT A L'IMAGE D'ORIGINE",
-    "RESOUDRE    ENTOURE LES MOTS SUR L'IMAGE",
-    "SAUVEGARDER ENREGISTRE LE RESULTAT",
-    "            DANS LE DOSSIER RESULTATS",
-    "TU PEUX AUSSI GLISSER UNE IMAGE",
+    "EXAMPLE  LOAD A SAMPLE GRID",
+    "BROWSE   CHOOSE AN IMAGE",
+    "OPEN     SHOW THE CHOSEN IMAGE",
+    "ROTATE   TURN BY THE TYPED ANGLE",
+    "DESKEW   STRAIGHTEN AUTOMATICALLY",
+    "CONTRAST AND  CLEAN  FIX THE IMAGE",
+    "RESET    BACK TO THE ORIGINAL IMAGE",
+    "SOLVE    CIRCLE THE WORDS",
+    "SAVE     WRITE THE RESULT IN THE",
+    "         RESULTS FOLDER",
+    "YOU CAN ALSO DROP AN IMAGE",
 };
 
 // Circle a word: red outline, 3 pixels thick, at distance radius of the
@@ -155,11 +155,11 @@ static int solve_current(SDL_Renderer *renderer, struct loaded *cur,
     return 1;
 }
 
-// Write the solved image and the positions of the words in resultats/
+// Write the solved image and the positions of the words in results/
 // Return 1 on success, 0 otherwise
 static int save_results(Detection *d, const char *path)
 {
-    mkdir("resultats", 0755);   // fails without harm if it already exists
+    mkdir("results", 0755);   // fails without harm if it already exists
 
     // File name without its folder
     const char *name = strrchr(path, '/');
@@ -169,12 +169,12 @@ static int save_results(Detection *d, const char *path)
         return 0;
 
     char out[PATH_MAX_LEN + 32];
-    snprintf(out, sizeof(out), "resultats/%.*s_resolu.png",
+    snprintf(out, sizeof(out), "results/%.*s_solved.png",
         PATH_MAX_LEN - 1, name);
     if (save_image(d->annotated, out, COLOR))
         return 0;
 
-    snprintf(out, sizeof(out), "resultats/%.*s_mots.txt",
+    snprintf(out, sizeof(out), "results/%.*s_words.txt",
         PATH_MAX_LEN - 1, name);
     FILE *f = fopen(out, "w");
     if (f == NULL)
@@ -230,24 +230,24 @@ int interface(void)
     SDL_Rect image_area = { .x = 40, .y = 60, .w = 400, .h = 400 };
 
     // Buttons of screen 0 (menu)
-    struct button example   = { { 480,  60, 260, 60 }, "EXEMPLE" };
-    struct button browse_b  = { { 480, 150, 260, 60 }, "PARCOURIR" };
-    struct button open_b    = { { 480, 240, 260, 60 }, "OUVRIR" };
+    struct button example   = { { 480,  60, 260, 60 }, "EXAMPLE" };
+    struct button browse_b  = { { 480, 150, 260, 60 }, "BROWSE" };
+    struct button open_b    = { { 480, 240, 260, 60 }, "OPEN" };
     struct button quit      = { { 620, 500, 120, 60 }, "QUIT" };
 
     // Buttons of screen 1 (solver)
-    struct button rotate    = { { 480, 112, 260,  44 }, "PIVOTER" };
-    struct button deskew    = { { 480, 164, 260,  44 }, "REDRESSER" };
-    struct button contrast  = { { 480, 216, 260,  44 }, "CONTRASTE" };
-    struct button clean     = { { 480, 268, 260,  44 }, "NETTOYER" };
-    struct button undo      = { { 480, 320, 260,  44 }, "ANNULER" };
-    struct button solve     = { { 480, 372, 260,  44 }, "RESOUDRE" };
-    struct button save      = { { 480, 424, 260,  44 }, "SAUVEGARDER" };
+    struct button rotate    = { { 480, 112, 260,  44 }, "ROTATE" };
+    struct button deskew    = { { 480, 164, 260,  44 }, "DESKEW" };
+    struct button contrast  = { { 480, 216, 260,  44 }, "CONTRAST" };
+    struct button clean     = { { 480, 268, 260,  44 }, "CLEAN" };
+    struct button undo      = { { 480, 320, 260,  44 }, "RESET" };
+    struct button solve     = { { 480, 372, 260,  44 }, "SOLVE" };
+    struct button save      = { { 480, 424, 260,  44 }, "SAVE" };
 
     // Rotation angle typed on the keyboard, in degrees (clockwise)
     char angle[8] = "";
     SDL_Rect angle_area = { 480, 60, 260, 44 };
-    struct button back      = { { 480, 500, 120,  60 }, "RETOUR" };
+    struct button back      = { { 480, 500, 120,  60 }, "BACK" };
 
     // Bottom left button of screens 0 and 1
     struct button info      = { {  40, 500, 120, 60 }, "INFO" };
@@ -329,8 +329,8 @@ int interface(void)
                     if (cur.image != NULL)  // needs an image to go further
                     {
                         screen = 1;
-                        solve.label = "RESOUDRE";
-                        save.label = "SAUVEGARDER";
+                        solve.label = "SOLVE";
+                        save.label = "SAVE";
                     }
                 }
                 else if (screen == 1 && (is_inside(&rotate.rect, x, y)
@@ -345,27 +345,27 @@ int interface(void)
                     if (correct_current(renderer, &cur, kind, angle))
                     {
                         solved = 0;
-                        solve.label = "RESOUDRE";
-                        save.label = "SAUVEGARDER";
+                        solve.label = "SOLVE";
+                        save.label = "SAVE";
                     }
                 }
                 else if (screen == 1 && is_inside(&undo.rect, x, y))
                 {
                     set_image(renderer, &cur, cur.path);
                     solved = 0;
-                    solve.label = "RESOUDRE";
-                    save.label = "SAUVEGARDER";
+                    solve.label = "SOLVE";
+                    save.label = "SAVE";
                 }
                 else if (screen == 1 && is_inside(&solve.rect, x, y))
                 {
                     solved = solve_current(renderer, &cur, &detection);
-                    solve.label = solved ? "RESOUDRE" : "ECHEC";
-                    save.label = "SAUVEGARDER";
+                    solve.label = solved ? "SOLVE" : "FAILED";
+                    save.label = "SAVE";
                 }
                 else if (screen == 1 && is_inside(&save.rect, x, y)
                     && solved)
                     save.label = save_results(&detection, cur.path)
-                        ? "SAUVE" : "ECHEC";
+                        ? "SAVED" : "FAILED";
                 else if (screen == 1 && is_inside(&back.rect, x, y))
                     screen = 0;
             }
@@ -377,7 +377,7 @@ int interface(void)
 
         if (screen == 0)
         {
-            draw_picture(renderer, &image_area, &cur, "APERCU DE L'IMAGE");
+            draw_picture(renderer, &image_area, &cur, "IMAGE PREVIEW");
             draw_button(renderer, &example);
             draw_button(renderer, &browse_b);
             draw_button(renderer, &open_b);

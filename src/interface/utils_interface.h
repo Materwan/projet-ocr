@@ -226,7 +226,7 @@ int browse(char *path, size_t size);
  *      Function draw_picture
  *
  *      Description: Draw the image area: the image if there is one,
- *                   a frame with a label otherwise ("ERREUR" after a
+ *                   a frame with a label otherwise ("ERROR" after a
  *                   failed loading).
  *
  *      Arguments:

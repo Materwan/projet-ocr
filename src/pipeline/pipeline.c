@@ -110,10 +110,10 @@ void free_detection(Detection *d) {
 const char *pipeline_error_message(PipelineError err) {
     switch (err) {
     case OK:                   return "OK";
-    case ERR_NO_IMAGE_DETECT:  return "IMAGE ILLISIBLE";
-    case ERR_NO_GRID_DETECT:   return "AUCUNE GRILLE TROUVEE";
-    case ERR_NO_LETTER_DETECT: return "LETTRES NON RECONNUES";
-    case ERR_SAVE:             return "ECHEC DE LA SAUVEGARDE";
+    case ERR_NO_IMAGE_DETECT:  return "UNREADABLE IMAGE";
+    case ERR_NO_GRID_DETECT:   return "NO GRID FOUND";
+    case ERR_NO_LETTER_DETECT: return "LETTERS NOT RECOGNIZED";
+    case ERR_SAVE:             return "SAVE FAILED";
     }
-    return "ERREUR INCONNUE";
+    return "UNKNOWN ERROR";
 }
