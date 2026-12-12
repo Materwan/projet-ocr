@@ -52,6 +52,16 @@ PipelineError detect(const char *path, Detection *out) {
         goto cleanup;
     }
 
+    // Keep the position of every cell, to draw the solution on the image
+    out->cells = malloc(grid->height * grid->width * sizeof(Rect));
+    if (!out->cells) {
+        ret = ERR_NO_LETTER_DETECT;
+        goto cleanup;
+    }
+    for (size_t row = 0; row < grid->height; row++)
+        memcpy(out->cells + row * grid->width, grid->rectangles[row],
+            grid->width * sizeof(Rect));
+
     out->grid = grid_letters;
     out->rows = grid->height;
     out->cols = grid->width;
@@ -77,6 +87,7 @@ cleanup:
 void free_detection(Detection *d) {
     free_strings(d->grid, d->rows);
     free_strings(d->words, d->nb_words);
+    free(d->cells);
     if (d->annotated)
         free_image(d->annotated);
     memset(d, 0, sizeof(*d));

@@ -1,0 +1,9 @@
+imagine (9,5)(15,5)
+relax (10,0)(6,4)
+cool (16,1)(13,4)
+resting (12,13)(6,13)
+breathe Not found
+easy (0,1)(0,4)
+tension (12,6)(12,12)
+stress (15,12)(15,7)
+calm (7,10)(10,7)
