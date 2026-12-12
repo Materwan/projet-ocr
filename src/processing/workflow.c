@@ -14,6 +14,11 @@ int workflow(Image *image,
     Letter *letters = find_letters(image, &size);
     if (!letters) return 0;
     filter_by_height(&letters, &size);
+    if (split_touching_letters(image, &letters, &size))
+    {
+        free_letters(letters, size);
+        return 0;
+    }
 
     Letter_Groups *groups = group_letters(letters,
         size,

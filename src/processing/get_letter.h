@@ -118,6 +118,31 @@ void filter_by_height(Letter **letters, size_t *size);
 
 /*
  *
+ *      Function split_touching_letters
+ *
+ *      Description: cut the components made of several letters that touch
+ *                   each other: wider than 1.1 times their height, with a
+ *                   column holding at most a fifth of the height in black
+ *                   pixels. The cut is made in the emptiest such column,
+ *                   and the pieces are cut again if needed. The letters
+ *                   are then sorted by height
+ *
+ *      Arguments:
+ *          Image * image: the binarized image of the letters
+ *          Letter ** letters: the list of letters (modified, may be
+ *                             reallocated)
+ *          size_t * size: the number of letters (updated)
+ *
+ *      Return:
+ *          0: success (also when there is nothing to do)
+ *          -1: allocation error, the list is still valid
+ *
+ */
+int split_touching_letters(const Image *image, Letter **letters, size_t *size);
+
+
+/*
+ *
  *      Function free_letters
  *
  *      Description: free a list of letters and their rectangles

@@ -256,6 +256,85 @@ void filter_by_height(Letter **letters, size_t *size)
     *size = new_size;
 }
 
+// Number of black pixels in the column x of rect
+static size_t column_ink(const Image *image, const Rect *rect, size_t x)
+{
+    size_t ink = 0;
+    for (size_t row = rect->y; row < rect->y + rect->h; row++)
+        ink += image->binary_pixels[image->width * row + rect->x + x].black;
+    return ink;
+}
+
+// Column (from the left of rect) where to cut a component made of several
+// letters that touch each other, 0 if it is a single letter. Such letters
+// are joined by a thin link (a serif, a bar), while every column of a wide
+// letter such as M or W crosses a whole stroke
+static size_t find_cut(const Image *image, const Rect *rect)
+{
+    // Only a component wider than 1.1 times its height is suspicious
+    if (10 * rect->w <= 11 * rect->h) return 0;
+
+    // Narrowest width of a piece
+    size_t margin = rect->h * 35 / 100;
+    if (margin < 2) margin = 2;
+
+    size_t cut = 0;
+    size_t best = rect->h / 5 + 1;  // a link is at most a fifth of the height
+    for (size_t x = margin; x + margin < rect->w; x++)
+    {
+        size_t ink = column_ink(image, rect, x);
+        if (ink < best)
+        {
+            best = ink;
+            cut = x;
+        }
+    }
+    return cut;
+}
+
+int split_touching_letters(const Image *image, Letter **letters, size_t *size)
+{
+    if (!image || !image->binary_pixels || !letters || !*letters || !size)
+        return 0;
+
+    // The right pieces are added at the end, so they are cut again if needed
+    for (size_t i = 0; i < *size;)
+    {
+        size_t cut = find_cut(image, (*letters)[i].rectangle);
+        if (!cut)
+        {
+            i++;
+            continue;
+        }
+
+        Letter *grown = realloc(*letters, sizeof(Letter) * (*size + 1));
+        if (!grown) return -1;
+        *letters = grown;
+        Rect *right = malloc(sizeof(Rect));
+        if (!right) return -1;
+
+        Rect *left = grown[i].rectangle;
+        size_t left_size = 0;
+        for (size_t x = 0; x < cut; x++)
+            left_size += column_ink(image, left, x);
+
+        *right = *left;
+        right->x += cut;
+        right->w -= cut;
+        left->w = cut;
+
+        grown[*size] = grown[i];
+        grown[*size].rectangle = right;
+        grown[*size].size -= left_size < grown[i].size
+            ? left_size : grown[i].size;
+        grown[i].size = left_size;
+        (*size)++;
+    }
+
+    sort_by_height(*letters, *size);
+    return 0;
+}
+
 void free_letters(Letter *letter, size_t size)
 {
     if (!letter || !size) return;

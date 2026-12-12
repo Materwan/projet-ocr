@@ -429,6 +429,62 @@ int test_filter_by_height_invalid(void) {
     return 0;
 }
 
+// Split the only letter of an image and check the {x, w} of the pieces
+static void check_split(const char **rows, size_t height, size_t width,
+    const size_t expected[][2], size_t n)
+{
+    Image *img = make_image(rows, height, width);
+    CHECK(img);
+    if (!img)
+        return;
+    size_t size = 0;
+    Letter *letters = find_letters(img, &size);
+    CHECK_EQ(size, 1);
+    CHECK_EQ(split_touching_letters(img, &letters, &size), 0);
+    CHECK_EQ(size, n);
+
+    // every piece is there, whatever the order
+    for (size_t i = 0; i < n; i++)
+    {
+        int found = 0;
+        for (size_t j = 0; j < size; j++)
+            found |= letters[j].rectangle->x == expected[i][0]
+                && letters[j].rectangle->w == expected[i][1];
+        CHECK(found);
+    }
+
+    free_letters(letters, size);
+    free_image(img);
+}
+
+int test_split_linked_letters(void) {
+    // three letters joined by one pixel thick links
+    const char *rows[] = {
+        "###..###..###",
+        "#.#..#.#..#.#",
+        "#.#..#.#..#.#",
+        "#.#..#.#..#.#",
+        "#############",
+    };
+    static const size_t expected[][2] = { {0, 3}, {3, 5}, {8, 5} };
+    check_split(rows, 5, 13, expected, 3);
+    return 0;
+}
+
+int test_split_keeps_wide_letter(void) {
+    // wide, but every column crosses a stroke thicker than a fifth of it
+    const char *rows[] = {
+        "#########",
+        "#########",
+        "##..#..##",
+        "##..#..##",
+        "##..#..##",
+    };
+    static const size_t expected[][2] = { {0, 9} };
+    check_split(rows, 5, 9, expected, 1);
+    return 0;
+}
+
 int test_free_letters_null(void) {
     // nothing to free: no crash
     free_letters(NULL, 0);
@@ -456,6 +512,8 @@ int main(void) {
     test_filter_by_height_hollow_and_light();
     test_filter_by_height_only_debris();
     test_filter_by_height_invalid();
+    test_split_linked_letters();
+    test_split_keeps_wide_letter();
     test_free_letters_null();
     printf(check_failures ? "get_letter tests FAILED\n"
                           : "get_letter tests passed\n");
