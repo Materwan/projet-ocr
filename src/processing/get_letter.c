@@ -111,18 +111,25 @@ Letter *find_letters(Image *image, size_t *size)
                 image->height,
                 image->width,
                 &rect);
-            Letter *grown = count == capacity
-                ? realloc(letters, sizeof(Letter) * capacity * 2)
-                : letters;
-            if (!nb_black || !grown)
+            if (nb_black && count == capacity)
+            {
+                // realloc may grow the array in place: the capacity follows
+                // the allocation, not the address
+                Letter *grown = realloc(letters,
+                    sizeof(Letter) * capacity * 2);
+                if (grown)
+                {
+                    letters = grown;
+                    capacity *= 2;
+                }
+            }
+            if (!nb_black || count == capacity)
             {
                 free(rect);
                 free_letters(letters, count);
                 free(pixels);
                 return NULL;
             }
-            if (grown != letters) capacity *= 2;
-            letters = grown;
             letters[count].size = nb_black;
             letters[count].rectangle = rect;
             letters[count].gray = mean_gray(image, rect);
