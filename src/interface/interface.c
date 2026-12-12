@@ -92,12 +92,17 @@ static int save_results(Detection *d, const char *path)
     const char *name = strrchr(path, '/');
     name = name ? name + 1 : path;
 
-    char out[PATH_MAX_LEN + sizeof("resultats/_mots.txt")];
-    snprintf(out, sizeof(out), "resultats/%s_resolu.png", name);
+    if (strlen(name) >= PATH_MAX_LEN)
+        return 0;
+
+    char out[PATH_MAX_LEN + 32];
+    snprintf(out, sizeof(out), "resultats/%.*s_resolu.png",
+        PATH_MAX_LEN - 1, name);
     if (save_image(d->annotated, out, COLOR))
         return 0;
 
-    snprintf(out, sizeof(out), "resultats/%s_mots.txt", name);
+    snprintf(out, sizeof(out), "resultats/%.*s_mots.txt",
+        PATH_MAX_LEN - 1, name);
     FILE *f = fopen(out, "w");
     if (f == NULL)
         return 0;
