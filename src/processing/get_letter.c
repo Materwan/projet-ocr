@@ -62,8 +62,8 @@ size_t component_bbox(BinaryPixel *pixels,
     size_t size = flood_fill(pixels, x, y, height, width, *rect);
 
     // Calculation of witdh and height
-    (*rect)->w = (*rect)->w - (*rect)->x;
-    (*rect)->h = (*rect)->h - (*rect)->y;
+    (*rect)->w = (*rect)->w - (*rect)->x + 1;
+    (*rect)->h = (*rect)->h - (*rect)->y + 1;
 
     Rect r = **rect;
     (*rect)->x = r.y;
