@@ -53,8 +53,8 @@ size_t component_bounding_box(BinaryPixel *pixels,
 
     (*rect)->x = bounds.col0;
     (*rect)->y = bounds.row0;
-    (*rect)->w = bounds.col1 - bounds.col0;
-    (*rect)->h = bounds.row1 - bounds.row0;
+    (*rect)->w = bounds.col1 - bounds.col0 + 1;
+    (*rect)->h = bounds.row1 - bounds.row0 + 1;
     return size;
 }
 
