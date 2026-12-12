@@ -7,7 +7,7 @@
 
 typedef enum {
     OK = 0,                 // 0 = succès, comme partout dans le projet
-    ERR_NO_IMAGE_DETECT,    // load / gris / binarisation échoue
+    ERR_NO_IMAGE_DETECT,    // load / redressement / binarisation échoue
     ERR_NO_GRID_DETECT,     // workflow() ne trouve pas de grille
     ERR_NO_LETTER_DETECT,   // letter_recognition() échoue
     ERR_SAVE                // save_image() échoue
@@ -55,8 +55,9 @@ void pipeline_free(void);
  *      Function detect
  *
  *      Description: read the grid and the words of the image at path.
- *                   The file is not modified: the annotated copy is
- *                   in out->annotated.
+ *                   A tilted image is straightened first. The file is
+ *                   not modified: the annotated (and straightened) copy
+ *                   is in out->annotated.
  *
  *      Arguments:
  *          path: path of the image file
@@ -64,7 +65,8 @@ void pipeline_free(void);
  *
  *      Return:
  *          OK: if success
- *          ERR_NO_IMAGE_DETECT: the image cannot be loaded or binarized
+ *          ERR_NO_IMAGE_DETECT: the image cannot be loaded, straightened
+ *                               or binarized
  *          ERR_NO_GRID_DETECT: no grid found
  *          ERR_NO_LETTER_DETECT: the letters cannot be recognized
  *

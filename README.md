@@ -15,7 +15,7 @@ EPITA S3 project, 2026/2027.
   1 sample images, but grid detection is not reliable yet.
 - **Letter recognition**: a small dense neural network (`ai`) reads the
   letters of the grid and of the words. `pipeline` (`src/pipeline`) chains
-  the image steps (without the deskew) and returns the grid, the words and
+  the image steps, deskew included, and returns the grid, the words and
   the annotated image. The interface's RESOUDRE button uses it and prints the
   coordinates of each word to the console.
 
