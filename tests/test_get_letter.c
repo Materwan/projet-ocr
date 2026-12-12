@@ -54,8 +54,8 @@ int test_single_pixel(void) {
         CHECK(letters[0].rectangle);
         CHECK_EQ(letters[0].rectangle->x, 3);
         CHECK_EQ(letters[0].rectangle->y, 2);
-        CHECK_EQ(letters[0].rectangle->w, 0);
-        CHECK_EQ(letters[0].rectangle->h, 0);
+        CHECK_EQ(letters[0].rectangle->w, 1);
+        CHECK_EQ(letters[0].rectangle->h, 1);
     }
 
     free_letters(letters, n);
@@ -84,8 +84,8 @@ int test_one_letter(void) {
         CHECK_EQ(letters[0].size, 5);
         CHECK_EQ(letters[0].rectangle->x, 1);
         CHECK_EQ(letters[0].rectangle->y, 1);
-        CHECK_EQ(letters[0].rectangle->w, 2);
-        CHECK_EQ(letters[0].rectangle->h, 2);
+        CHECK_EQ(letters[0].rectangle->w, 3);
+        CHECK_EQ(letters[0].rectangle->h, 3);
     }
 
     free_letters(letters, n);
@@ -107,8 +107,8 @@ int test_diagonal(void) {
         CHECK_EQ(letters[0].size, 3);
         CHECK_EQ(letters[0].rectangle->x, 1);
         CHECK_EQ(letters[0].rectangle->y, 0);
-        CHECK_EQ(letters[0].rectangle->w, 2);
-        CHECK_EQ(letters[0].rectangle->h, 2);
+        CHECK_EQ(letters[0].rectangle->w, 3);
+        CHECK_EQ(letters[0].rectangle->h, 3);
     }
 
     free_letters(letters, n);
@@ -130,8 +130,8 @@ int test_diagonal_right(void) {
         CHECK_EQ(letters[0].size, 3);
         CHECK_EQ(letters[0].rectangle->x, 0);
         CHECK_EQ(letters[0].rectangle->y, 0);
-        CHECK_EQ(letters[0].rectangle->w, 2);
-        CHECK_EQ(letters[0].rectangle->h, 2);
+        CHECK_EQ(letters[0].rectangle->w, 3);
+        CHECK_EQ(letters[0].rectangle->h, 3);
     }
 
     free_letters(letters, n);
@@ -158,8 +158,8 @@ int test_u_shape(void) {
         CHECK_EQ(letters[0].size, 9);
         CHECK_EQ(letters[0].rectangle->x, 0);
         CHECK_EQ(letters[0].rectangle->y, 0);
-        CHECK_EQ(letters[0].rectangle->w, 4);
-        CHECK_EQ(letters[0].rectangle->h, 2);
+        CHECK_EQ(letters[0].rectangle->w, 5);
+        CHECK_EQ(letters[0].rectangle->h, 3);
     }
 
     free_letters(letters, n);
@@ -181,8 +181,8 @@ int test_border(void) {
         CHECK_EQ(letters[0].size, 1);
         CHECK_EQ(letters[0].rectangle->x, 3);
         CHECK_EQ(letters[0].rectangle->y, 2);
-        CHECK_EQ(letters[0].rectangle->w, 0);
-        CHECK_EQ(letters[0].rectangle->h, 0);
+        CHECK_EQ(letters[0].rectangle->w, 1);
+        CHECK_EQ(letters[0].rectangle->h, 1);
     }
 
     free_letters(letters, n);
@@ -208,14 +208,14 @@ int test_two_letters(void) {
         CHECK_EQ(letters[0].size, 3);
         CHECK_EQ(letters[0].rectangle->x, 0);
         CHECK_EQ(letters[0].rectangle->y, 0);
-        CHECK_EQ(letters[0].rectangle->w, 1);
-        CHECK_EQ(letters[0].rectangle->h, 1);
+        CHECK_EQ(letters[0].rectangle->w, 2);
+        CHECK_EQ(letters[0].rectangle->h, 2);
 
         CHECK_EQ(letters[1].size, 4);
         CHECK_EQ(letters[1].rectangle->x, 4);
         CHECK_EQ(letters[1].rectangle->y, 0);
-        CHECK_EQ(letters[1].rectangle->w, 1);
-        CHECK_EQ(letters[1].rectangle->h, 2);
+        CHECK_EQ(letters[1].rectangle->w, 2);
+        CHECK_EQ(letters[1].rectangle->h, 3);
     }
 
     free_letters(letters, n);
@@ -282,8 +282,8 @@ int test_connect_rect(void) {
     {
         CHECK_EQ(rect->x, 1);
         CHECK_EQ(rect->y, 1);
-        CHECK_EQ(rect->w, 2);
-        CHECK_EQ(rect->h, 2);
+        CHECK_EQ(rect->w, 3);
+        CHECK_EQ(rect->h, 3);
     }
     free(rect);
 
