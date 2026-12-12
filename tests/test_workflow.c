@@ -3,19 +3,19 @@
 #include "check.h"
 #include "letter_fixtures.h"
 
-// 3 columns x 2 lines of 3 x 5 blocks (pitch 6 and 9), and two blocks far
+// 3 columns x 2 lines of 6 x 10 blocks (pitch 12 and 18), and two blocks far
 // on the right: the first word.
 static Image *make_workflow_image(int with_word) {
-    Image *img = make_blank_image(18, 80);
+    Image *img = make_blank_image(36, 160);
     if (!img)
         return NULL;
     for (size_t line = 0; line < 2; line++)
         for (size_t col = 0; col < 3; col++)
-            fill_block(img, col * 6, line * 9, 3, 5);
+            fill_block(img, col * 12, line * 18, 6, 10);
     if (with_word)
     {
-        fill_block(img, 60, 0, 3, 5);
-        fill_block(img, 66, 0, 3, 5);
+        fill_block(img, 120, 0, 6, 10);
+        fill_block(img, 132, 0, 6, 10);
     }
     return img;
 }
@@ -29,14 +29,14 @@ int test_workflow_grid(void) {
     Grid *grid;
     Words_to_Search *words;
     size_t nb_letter = 0;
-    CHECK_EQ(workflow(img, &grid, &words, 4, 2, 200, &nb_letter), 1);
+    CHECK_EQ(workflow(img, &grid, &words, 4, 200, &nb_letter), 1);
     CHECK_EQ(nb_letter, 6);
     if (grid && words)
     {
         CHECK_EQ(grid->width, 3);
         CHECK_EQ(grid->height, 2);
-        CHECK_EQ(grid->rectangles[1][2].x, 12);
-        CHECK_EQ(grid->rectangles[1][2].y, 9);
+        CHECK_EQ(grid->rectangles[1][2].x, 24);
+        CHECK_EQ(grid->rectangles[1][2].y, 18);
         CHECK_EQ(words->nb_words, 0);
     }
 
@@ -55,7 +55,7 @@ int test_workflow_words(void) {
     Grid *grid;
     Words_to_Search *words;
     size_t nb_letter = 0;
-    CHECK_EQ(workflow(img, &grid, &words, 4, 2, 200, &nb_letter), 1);
+    CHECK_EQ(workflow(img, &grid, &words, 4, 200, &nb_letter), 1);
     CHECK_EQ(nb_letter, 6);
     if (grid && words)
     {
@@ -65,8 +65,8 @@ int test_workflow_words(void) {
         if (words->nb_words == 1)
         {
             CHECK_EQ(words->len_word[0], 2);
-            CHECK_EQ(words->rectangles[0][0].x, 60);
-            CHECK_EQ(words->rectangles[0][1].x, 66);
+            CHECK_EQ(words->rectangles[0][0].x, 120);
+            CHECK_EQ(words->rectangles[0][1].x, 132);
         }
     }
 
@@ -81,7 +81,7 @@ int test_workflow_fail(void) {
     Words_to_Search *words;
     size_t nb_letter = 0;
 
-    CHECK_EQ(workflow(NULL, &grid, &words, 4, 2, 200, &nb_letter), 0);
+    CHECK_EQ(workflow(NULL, &grid, &words, 4, 200, &nb_letter), 0);
     CHECK(!grid);
     CHECK(!words);
 
@@ -90,7 +90,7 @@ int test_workflow_fail(void) {
     CHECK(img);
     if (img)
     {
-        CHECK_EQ(workflow(img, &grid, &words, 4, 2, 200, &nb_letter), 0);
+        CHECK_EQ(workflow(img, &grid, &words, 4, 200, &nb_letter), 0);
         CHECK(!grid);
         CHECK(!words);
         free_image(img);

@@ -58,6 +58,26 @@ size_t component_bounding_box(BinaryPixel *pixels,
     return size;
 }
 
+// Mean gray of the black pixels of rect, 0 if the image has no gray pixels
+static unsigned char mean_gray(const Image *image, const Rect *rect)
+{
+    if (!image->gray_pixels) return 0;
+
+    size_t sum = 0;
+    size_t count = 0;
+    for (size_t row = rect->y; row < rect->y + rect->h; row++)
+    {
+        for (size_t col = rect->x; col < rect->x + rect->w; col++)
+        {
+            size_t i = image->width * row + col;
+            if (!image->binary_pixels[i].black) continue;
+            sum += image->gray_pixels[i].gray;
+            count++;
+        }
+    }
+    return count ? sum / count : 0;
+}
+
 Letter *find_letters(Image *image, size_t *size)
 {
     if (!size || !image || !image->binary_pixels) return NULL;
@@ -91,20 +111,28 @@ Letter *find_letters(Image *image, size_t *size)
                 image->height,
                 image->width,
                 &rect);
-            Letter *grown = count == capacity
-                ? realloc(letters, sizeof(Letter) * capacity * 2)
-                : letters;
-            if (!nb_black || !grown)
+            if (nb_black && count == capacity)
+            {
+                // realloc may grow the array in place: the capacity follows
+                // the allocation, not the address
+                Letter *grown = realloc(letters,
+                    sizeof(Letter) * capacity * 2);
+                if (grown)
+                {
+                    letters = grown;
+                    capacity *= 2;
+                }
+            }
+            if (!nb_black || count == capacity)
             {
                 free(rect);
                 free_letters(letters, count);
                 free(pixels);
                 return NULL;
             }
-            if (grown != letters) capacity *= 2;
-            letters = grown;
             letters[count].size = nb_black;
             letters[count].rectangle = rect;
+            letters[count].gray = mean_gray(image, rect);
             count++;
         }
     }
@@ -134,18 +162,79 @@ void sort_by_height(Letter *letters, size_t size)
     qsort(letters, size, sizeof(Letter), compare_height);
 }
 
-void filter_by_height(Letter **letters, size_t *size, size_t margin)
+// Debris (noise, pieces of the grid lines, frames of drawings) is too
+// short, too flat, too thin or too hollow to be a letter. Letters that
+// touch each other form one wide component, which is kept
+static int is_letter_shaped(const Letter *letter)
+{
+    const Rect *rect = letter->rectangle;
+    return rect->h >= MIN_LETTER_HEIGHT
+        && rect->w <= 4 * rect->h
+        && rect->h <= 8 * rect->w
+        && 10 * letter->size >= rect->w * rect->h;
+}
+
+// Keep the letters accepted by keep, free the others
+static void keep_letters(Letter *letters, size_t *size,
+    int (*keep)(const Letter *, unsigned), unsigned limit)
+{
+    size_t count = 0;
+    for (size_t i = 0; i < *size; i++)
+    {
+        if (keep(&letters[i], limit))
+            letters[count++] = letters[i];
+        else
+            free(letters[i].rectangle);
+    }
+    *size = count;
+}
+
+static int keep_shape(const Letter *letter, unsigned limit)
+{
+    (void)limit;
+    return is_letter_shaped(letter);
+}
+
+static int keep_dark(const Letter *letter, unsigned limit)
+{
+    return letter->gray <= limit;
+}
+
+// Highest gray of a letter: halfway between the median letter and white.
+// Paper folds and faded lines are much lighter than the printed letters
+static unsigned gray_limit(const Letter *letters, size_t size)
+{
+    size_t histogram[256] = { 0 };
+    for (size_t i = 0; i < size; i++)
+        histogram[letters[i].gray]++;
+
+    unsigned median = 0;
+    size_t below = histogram[0];
+    while (median < 255 && below <= size / 2)
+        below += histogram[++median];
+    return (median + 255) / 2;
+}
+
+void filter_by_height(Letter **letters, size_t *size)
 {
     if (!letters || !*letters || !size || !(*size)) return;
+
+    // Remove the debris first: it would otherwise skew the medians
+    keep_letters(*letters, size, keep_shape, 0);
+    keep_letters(*letters, size, keep_dark, gray_limit(*letters, *size));
+    if (!*size)
+    {
+        free(*letters);
+        *letters = NULL;
+        return;
+    }
 
     sort_by_height(*letters, *size);
 
     // Range of the accepted heights around the median
     size_t median = (*letters)[*size / 2].rectangle->h;
-    size_t max = median + margin;
-    size_t mini = 3;
-    if (margin + 3 < median) mini = median - margin;
-    if (mini > median) mini = median; // the median itself is always kept
+    size_t mini = median * 2 / 3;
+    size_t max = median * 3 / 2;
 
     size_t ind_min = 0;
     size_t ind_max = *size - 1;
@@ -169,12 +258,88 @@ void filter_by_height(Letter **letters, size_t *size, size_t margin)
         (*letters)[i] = (*letters)[i + ind_min];
 
     // Resize the list of letters
-    if (new_size)
+    Letter *tmp = realloc(*letters, sizeof(Letter) * new_size);
+    if (tmp) *letters = tmp;
+    *size = new_size;
+}
+
+// Number of black pixels in the column x of rect
+static size_t column_ink(const Image *image, const Rect *rect, size_t x)
+{
+    size_t ink = 0;
+    for (size_t row = rect->y; row < rect->y + rect->h; row++)
+        ink += image->binary_pixels[image->width * row + rect->x + x].black;
+    return ink;
+}
+
+// Column (from the left of rect) where to cut a component made of several
+// letters that touch each other, 0 if it is a single letter. Such letters
+// are joined by a thin link (a serif, a bar), while every column of a wide
+// letter such as M or W crosses a whole stroke
+static size_t find_cut(const Image *image, const Rect *rect)
+{
+    // Only a component wider than 1.1 times its height is suspicious
+    if (10 * rect->w <= 11 * rect->h) return 0;
+
+    // Narrowest width of a piece
+    size_t margin = rect->h * 35 / 100;
+    if (margin < 2) margin = 2;
+
+    size_t cut = 0;
+    size_t best = rect->h / 5 + 1;  // a link is at most a fifth of the height
+    for (size_t x = margin; x + margin < rect->w; x++)
     {
-        Letter *tmp = realloc(*letters, sizeof(Letter) * new_size);
-        if (tmp) *letters = tmp;
-        *size = new_size;
+        size_t ink = column_ink(image, rect, x);
+        if (ink < best)
+        {
+            best = ink;
+            cut = x;
+        }
     }
+    return cut;
+}
+
+int split_touching_letters(const Image *image, Letter **letters, size_t *size)
+{
+    if (!image || !image->binary_pixels || !letters || !*letters || !size)
+        return 0;
+
+    // The right pieces are added at the end, so they are cut again if needed
+    for (size_t i = 0; i < *size;)
+    {
+        size_t cut = find_cut(image, (*letters)[i].rectangle);
+        if (!cut)
+        {
+            i++;
+            continue;
+        }
+
+        Letter *grown = realloc(*letters, sizeof(Letter) * (*size + 1));
+        if (!grown) return -1;
+        *letters = grown;
+        Rect *right = malloc(sizeof(Rect));
+        if (!right) return -1;
+
+        Rect *left = grown[i].rectangle;
+        size_t left_size = 0;
+        for (size_t x = 0; x < cut; x++)
+            left_size += column_ink(image, left, x);
+
+        *right = *left;
+        right->x += cut;
+        right->w -= cut;
+        left->w = cut;
+
+        grown[*size] = grown[i];
+        grown[*size].rectangle = right;
+        grown[*size].size -= left_size < grown[i].size
+            ? left_size : grown[i].size;
+        grown[i].size = left_size;
+        (*size)++;
+    }
+
+    sort_by_height(*letters, *size);
+    return 0;
 }
 
 void free_letters(Letter *letter, size_t size)

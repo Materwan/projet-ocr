@@ -340,95 +340,148 @@ int test_order_edge(void) {
     return 0;
 }
 
+// Filter letters of the given {w, h} and check the heights that are left
+static void check_filter(const size_t dims[][2], size_t n,
+    const size_t *expected, size_t nb_expected)
+{
+    Letter *letters = malloc(sizeof(Letter) * n);
+    for (size_t i = 0; i < n; i++)
+        letters[i] = make_letter(dims[i][0], dims[i][1]);
+
+    size_t size = n;
+    filter_by_height(&letters, &size);
+
+    CHECK_EQ(size, nb_expected);
+    if (size == nb_expected)
+        for (size_t i = 0; i < size; i++)
+            CHECK_EQ(height_of(letters[i]), expected[i]);
+
+    free_letters(letters, size);
+}
+
 int test_filter_by_height(void) {
-    // sorted array, median = letters[2] -> height 4
-    // margin 2: keep the heights within [2, 6] -> 3 letters
-    Letter *letters = malloc(sizeof(Letter) * 5);
-    letters[0] = make_letter(3, 1);     // 1   (removed)
-    letters[1] = make_letter(1, 4);     // 4
-    letters[2] = make_letter(2, 4);     // 4
-    letters[3] = make_letter(5, 4);     // 4
-    letters[4] = make_letter(1, 100);   // 100 (removed)
-
-    size_t size = 5;
-    filter_by_height(&letters, &size, 2);
-
-    CHECK_EQ(size, 3);
-    if (size == 3)
-        for (size_t i = 0; i < size; i++)
-            CHECK_EQ(height_of(letters[i]), 4);
-
-    free_letters(letters, size);
+    // median 30: keep the heights within [20, 45]
+    static const size_t dims[][2] = {
+        {10, 19}, {10, 20}, {10, 30}, {10, 30}, {10, 45}, {10, 46},
+    };
+    static const size_t expected[] = { 20, 30, 30, 45 };
+    check_filter(dims, 6, expected, 4);
     return 0;
 }
 
-int test_filter_by_height_keep_all(void) {
-    // all heights are within the margin: nothing is removed
-    Letter *letters = malloc(sizeof(Letter) * 3);
-    letters[0] = make_letter(2, 2);
-    letters[1] = make_letter(2, 2);
-    letters[2] = make_letter(2, 3);
-
-    size_t size = 3;
-    filter_by_height(&letters, &size, 10);
-    CHECK_EQ(size, 3);
-
-    free_letters(letters, size);
+int test_filter_by_height_debris(void) {
+    // too short, too flat, too thin: the debris is more numerous than the
+    // letters but does not change the median. {80, 30} is several letters
+    // that touch each other
+    static const size_t dims[][2] = {
+        {5, 9}, {5, 9}, {5, 9}, {41, 10}, {2, 30}, {20, 30}, {4, 30},
+        {80, 30},
+    };
+    static const size_t expected[] = { 30, 30, 30 };
+    check_filter(dims, 8, expected, 3);
     return 0;
 }
 
-int test_filter_by_height_too_big(void) {
-    // only the biggest letter is out of [2, 4]
+int test_filter_by_height_hollow_and_light(void) {
+    // letters 0 and 1 are kept, 2 is almost empty, 3 is much lighter
     Letter *letters = malloc(sizeof(Letter) * 4);
-    letters[0] = make_letter(1, 3);
-    letters[1] = make_letter(1, 3);
-    letters[2] = make_letter(1, 3);
-    letters[3] = make_letter(1, 50);
+    for (size_t i = 0; i < 4; i++)
+    {
+        letters[i] = make_letter(20, 30);
+        letters[i].gray = 50;
+    }
+    letters[2].size = 20 * 30 / 20;
+    letters[3].gray = 200;
 
     size_t size = 4;
-    filter_by_height(&letters, &size, 1);
-    CHECK_EQ(size, 3);
-    if (size == 3)
-        for (size_t i = 0; i < size; i++)
-            CHECK_EQ(height_of(letters[i]), 3);
+    filter_by_height(&letters, &size);
+    CHECK_EQ(size, 2);
 
     free_letters(letters, size);
     return 0;
 }
 
-int test_filter_by_height_too_small(void) {
-    // only the smallest letter is out of [4, 6]
-    Letter *letters = malloc(sizeof(Letter) * 4);
-    letters[0] = make_letter(1, 1);
-    letters[1] = make_letter(1, 5);
-    letters[2] = make_letter(1, 5);
-    letters[3] = make_letter(1, 5);
-
-    size_t size = 4;
-    filter_by_height(&letters, &size, 1);
-    CHECK_EQ(size, 3);
-    if (size == 3)
-        for (size_t i = 0; i < size; i++)
-            CHECK_EQ(height_of(letters[i]), 5);
-
-    free_letters(letters, size);
+int test_filter_by_height_only_debris(void) {
+    // nothing is left: the list is freed
+    Letter *letters = malloc(sizeof(Letter));
+    letters[0] = make_letter(3, 3);
+    size_t size = 1;
+    filter_by_height(&letters, &size);
+    CHECK_EQ(size, 0);
+    CHECK(!letters);
     return 0;
 }
 
 int test_filter_by_height_invalid(void) {
     size_t size = 3;
-    filter_by_height(NULL, &size, 5);
+    filter_by_height(NULL, &size);
     CHECK_EQ(size, 3);
 
     Letter *letters = malloc(sizeof(Letter));
     letters[0] = make_letter(1, 1);
-    filter_by_height(&letters, NULL, 5);
+    filter_by_height(&letters, NULL);
 
     size_t zero = 0;
-    filter_by_height(&letters, &zero, 5);
+    filter_by_height(&letters, &zero);
     CHECK_EQ(zero, 0);
 
     free_letters(letters, 1);
+    return 0;
+}
+
+// Split the only letter of an image and check the {x, w} of the pieces
+static void check_split(const char **rows, size_t height, size_t width,
+    const size_t expected[][2], size_t n)
+{
+    Image *img = make_image(rows, height, width);
+    CHECK(img);
+    if (!img)
+        return;
+    size_t size = 0;
+    Letter *letters = find_letters(img, &size);
+    CHECK_EQ(size, 1);
+    CHECK_EQ(split_touching_letters(img, &letters, &size), 0);
+    CHECK_EQ(size, n);
+
+    // every piece is there, whatever the order
+    for (size_t i = 0; i < n; i++)
+    {
+        int found = 0;
+        for (size_t j = 0; j < size; j++)
+            found |= letters[j].rectangle->x == expected[i][0]
+                && letters[j].rectangle->w == expected[i][1];
+        CHECK(found);
+    }
+
+    free_letters(letters, size);
+    free_image(img);
+}
+
+int test_split_linked_letters(void) {
+    // three letters joined by one pixel thick links
+    const char *rows[] = {
+        "###..###..###",
+        "#.#..#.#..#.#",
+        "#.#..#.#..#.#",
+        "#.#..#.#..#.#",
+        "#############",
+    };
+    static const size_t expected[][2] = { {0, 3}, {3, 5}, {8, 5} };
+    check_split(rows, 5, 13, expected, 3);
+    return 0;
+}
+
+int test_split_keeps_wide_letter(void) {
+    // wide, but every column crosses a stroke thicker than a fifth of it
+    const char *rows[] = {
+        "#########",
+        "#########",
+        "##..#..##",
+        "##..#..##",
+        "##..#..##",
+    };
+    static const size_t expected[][2] = { {0, 9} };
+    check_split(rows, 5, 9, expected, 1);
     return 0;
 }
 
@@ -455,10 +508,12 @@ int main(void) {
     test_sort_by_height();
     test_order_edge();
     test_filter_by_height();
-    test_filter_by_height_keep_all();
-    test_filter_by_height_too_big();
-    test_filter_by_height_too_small();
+    test_filter_by_height_debris();
+    test_filter_by_height_hollow_and_light();
+    test_filter_by_height_only_debris();
     test_filter_by_height_invalid();
+    test_split_linked_letters();
+    test_split_keeps_wide_letter();
     test_free_letters_null();
     printf(check_failures ? "get_letter tests FAILED\n"
                           : "get_letter tests passed\n");

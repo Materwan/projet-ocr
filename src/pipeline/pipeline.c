@@ -39,7 +39,7 @@ PipelineError detect(const char *path, Detection *out) {
 
     if (image_to_gray(image) || gray_image_to_binary(image))
         goto cleanup;
-    if (!workflow(image, &grid, &words, 20, 10, 200, &nb_letter)) {
+    if (!workflow(image, &grid, &words, 10, 200, &nb_letter)) {
         ret = ERR_NO_GRID_DETECT;
         goto cleanup;
     }
