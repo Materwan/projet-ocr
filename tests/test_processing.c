@@ -40,7 +40,24 @@ static int test_pipeline_failure(void) {
     return 0;
 }
 
+// A letter in the bottom right corner: the frame stays inside the image
+static int test_draw_on_border(void) {
+    ColoredPixel pixels[4 * 4] = { 0 };
+    Image img = { .width = 4, .height = 4, .color_pixels = pixels };
+    Rect row[1] = { { .x = 2, .y = 2, .w = 2, .h = 2 } };
+    Rect *rows[1] = { row };
+    Grid grid = { .width = 1, .height = 1, .rectangles = rows };
+    Words_to_Search words = { 0 };
+
+    draw_detection(&img, &grid, &words);
+
+    CHECK_EQ(pixels[3 * 4 + 3].r, 255);
+    CHECK_EQ(pixels[0].r, 0);
+    return 0;
+}
+
 int main(void) {
+    if (test_draw_on_border()) return 1;
     if (test_pipeline_success()) return 1;
     if (test_pipeline_failure()) return 1;
     CHECK(1);

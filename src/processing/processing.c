@@ -3,14 +3,18 @@
 
 // Add a red rectangle around one letter
 // rect: x = column, y = row, w = width, h = height
+// The frame is drawn on the outer pixels of rect, so that it stays inside
+// the image when a letter touches its border
 static void draw_rectangle_on_image(Image *image, Rect rect) {
-    for (size_t y = rect.y; y < rect.y + rect.h; y++) {
+    size_t right = rect.x + rect.w - 1;
+    size_t bottom = rect.y + rect.h - 1;
+    for (size_t y = rect.y; y <= bottom; y++) {
         image->color_pixels[y * image->width + rect.x] = RED;
-        image->color_pixels[y * image->width + rect.x + rect.w] = RED;
+        image->color_pixels[y * image->width + right] = RED;
     }
-    for (size_t x = rect.x; x < rect.x + rect.w; x++) {
+    for (size_t x = rect.x; x <= right; x++) {
         image->color_pixels[rect.y * image->width + x] = RED;
-        image->color_pixels[(rect.y + rect.h) * image->width + x] = RED;
+        image->color_pixels[bottom * image->width + x] = RED;
     }
 }
 
