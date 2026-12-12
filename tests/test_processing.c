@@ -19,7 +19,7 @@ static int has_red_pixel(const char *filename) {
 static int test_pipeline_success(void) {
     size_t size = 0;
     remove(OUTPUT);
-    CHECK(!pipeline("images/level_1_image_1.png", OUTPUT, &size));
+    CHECK(!process_image("images/level_1_image_1.png", OUTPUT, &size));
 
     Image *out = load_image(OUTPUT);
     CHECK(out);
@@ -33,9 +33,9 @@ static int test_pipeline_success(void) {
 static int test_pipeline_failure(void) {
     size_t size = 0;
     // missing input
-    CHECK(pipeline("images/does_not_exist.png", OUTPUT, &size) != 0);
+    CHECK(process_image("images/does_not_exist.png", OUTPUT, &size) != 0);
     // output directory does not exist: saving fails
-    CHECK(pipeline("images/level_1_image_1.png",
+    CHECK(process_image("images/level_1_image_1.png",
         "/nonexistent_dir/out.png", &size) != 0);
     return 0;
 }

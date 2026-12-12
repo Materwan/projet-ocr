@@ -1,10 +1,52 @@
 #include <interface/interface.h>
 #include <interface/utils_interface.h>
+#include <pipeline/pipeline.h>
+#include <solver/search_word.h>
 
 #define EXAMPLE_PATH "images/level_1_image_1.png"
 
+// Detect the grid of the current image, show the annotated copy and print
+// the coordinates of each word
+static void solve_current(SDL_Renderer *renderer, struct loaded *cur)
+{
+    if (cur->image == NULL)
+        return;
+
+    Detection d;
+    if (detect(cur->path, &d))
+    {
+        printf("No grid found in %s\n", cur->path);
+        return;
+    }
+
+    SDL_Texture *texture = image_to_texture(renderer, d.annotated);
+    if (texture != NULL)
+    {
+        if (cur->texture != NULL)
+            SDL_DestroyTexture(cur->texture);
+        cur->texture = texture;
+    }
+
+    for (size_t i = 0; i < d.nb_words; i++)
+    {
+        Search_result r = search_word(d.grid, d.rows, d.words[i]);
+        if (r.status == STATUS_FOUND)
+            printf("%s (%d,%d)(%d,%d)\n", d.words[i],
+                r.coordinates.x_0, r.coordinates.y_0,
+                r.coordinates.x_1, r.coordinates.y_1);
+        else
+            printf("%s Not found\n", d.words[i]);
+    }
+
+    free_detection(&d);
+}
+
 int interface(void)
 {
+    // The model is loaded once, before the window opens
+    if (pipeline_init("./model"))
+        errx(EXIT_FAILURE, "Model not loaded");
+
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
         errx(EXIT_FAILURE, "SDL_Init: %s", SDL_GetError());
     IMG_Init(IMG_INIT_PNG | IMG_INIT_JPG);
@@ -92,6 +134,8 @@ int interface(void)
                     if (cur.image != NULL)  // needs an image to go further
                         screen = 1;
                 }
+                else if (screen == 1 && is_inside(&resoudre.rect, x, y))
+                    solve_current(renderer, &cur);
                 else if (screen == 1 && is_inside(&retour.rect, x, y))
                     screen = 0;
             }
@@ -126,6 +170,7 @@ int interface(void)
         SDL_DestroyTexture(cur.texture);
     if (cur.image != NULL)
         free_image(cur.image);
+    pipeline_free();
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     IMG_Quit();

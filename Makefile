@@ -14,7 +14,7 @@ $(shell git config core.hooksPath .githooks 2>/dev/null)
 
 CC     := gcc
 BUILD  := build
-APPS   := ai processing solver ocr interface
+APPS   := ai processing solver ocr interface pipeline
 
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 SDL2_image 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 SDL2_image 2>/dev/null \
@@ -40,6 +40,7 @@ IMAGE      := $(call obj,image)
 INTERFACE  := $(call obj,interface)
 PROCESSING := $(call obj,processing)
 SOLVER     := $(call obj,solver)
+PIPELINE   := $(call obj,pipeline)
 
 TESTS := $(patsubst tests/%.c,%,$(wildcard tests/test_*.c))
 T     := $(BUILD)/tests/
@@ -50,7 +51,7 @@ link = $(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 all: $(APPS)
 
 # Programs: apps/<name>.c plus the modules they need.
-solver processing ai interface: %: $(BUILD)/apps/%.o
+solver processing ai interface pipeline: %: $(BUILD)/apps/%.o
 	$(link)
 ocr: $(BUILD)/apps/main.o
 	$(link)
@@ -58,8 +59,9 @@ ocr: $(BUILD)/apps/main.o
 solver:     $(SOLVER) $(COMMON)
 ai:         $(AI) $(COMMON) $(IMAGE)
 processing: $(PROCESSING) $(IMAGE) $(COMMON) $(AI)
-interface:  $(INTERFACE) $(IMAGE) $(COMMON)
-ocr:        $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
+interface:  $(INTERFACE) $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
+pipeline:   $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
+ocr:        $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
 # Tests: tests/<name>.c plus the modules they need.
 $(TEST_BINS): $(T)%: $(T)%.o
@@ -72,11 +74,12 @@ $(T)test_image $(T)test_binary: $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
 $(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
 $(T)test_search_word $(T)test_solver: $(SOLVER) $(COMMON)
-$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(IMAGE) $(COMMON)
+$(T)test_utils_interface $(T)test_interface: $(INTERFACE) $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
+$(T)test_pipeline: $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
 
 # Only what uses SDL links it (solver does not). Every test does: the ai
 # tests pull image.o through dataset.o.
-processing ocr interface ai: LDLIBS += $(SDL_LIBS)
+processing ocr interface ai pipeline: LDLIBS += $(SDL_LIBS)
 $(T)test_image $(T)test_crop $(T)test_get_letter $(T)test_get_grid \
 $(T)test_convolution $(T)test_processing $(T)test_utils_interface $(T)test_interface: LDLIBS += $(SDL_LIBS)
 

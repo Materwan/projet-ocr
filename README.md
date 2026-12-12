@@ -13,8 +13,11 @@ EPITA S3 project, 2026/2027.
   (Sauvola thresholding), detects the cells of the grid and draws a square
   around each letter. Works on the level 1 sample images, but grid detection
   is not reliable yet.
-- **Letter recognition**: a small dense neural network module exists
-  (`ai`), but it is not connected to the pipeline yet.
+- **Letter recognition**: a small dense neural network (`ai`) reads the
+  letters of the grid and of the words. `pipeline` (`src/pipeline`) chains
+  the image steps and returns the grid, the words and the annotated image.
+  The interface's RESOUDRE button uses it and prints the coordinates of each
+  word to the console.
 
 ## Installation
 
@@ -104,6 +107,15 @@ grid found, image not saved).
 
 One sample grid per level (1 to 3) is in `images/`.
 
+### Pipeline
+
+`pipeline` reads a grid image, prints its letters, then the coordinates of
+each word found in it. It needs the model file `model` at the project root.
+
+```bash
+./pipeline images/level_1_image_1.png
+```
+
 ### Graphical interface and neural network
 
 - `ocr` (`apps/main.c`) currently returns without doing anything.
@@ -116,14 +128,15 @@ One sample grid per level (1 to 3) is in `images/`.
 ## Repository layout
 
 ```
-apps/      executables, one file each: main (ocr), solver, processing, ai, interface
+apps/      executables, one file each: main (ocr), solver, processing, pipeline, ai, interface
 images/    sample grids, one per level
 src/       one folder per module
   common/      array, matrix and random numbers (no SDL)
   image/       image loading and saving, grayscale and binary conversion (SDL)
-  processing/  grid detection, cropping and the full pipeline
+  processing/  grid detection, cropping and the processing pipeline
   ai/          dense neural network
   solver/      word search in a text grid
+  pipeline/    image to grid and words (uses processing, ai)
   interface/   SDL window
 tests/     unit tests, one file per module (test_<module>.c)
 ```
