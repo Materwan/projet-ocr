@@ -35,7 +35,8 @@ endif
 # Objects of a module (src/<module>/*.c).
 obj = $(patsubst %.c,$(BUILD)/%.o,$(wildcard src/$(1)/*.c))
 COMMON     := $(call obj,common)
-AI         := $(call obj,ai)
+# the dataset frames its letters with processing/crop.c, like the recognition
+AI         := $(call obj,ai) $(BUILD)/src/processing/crop.o
 IMAGE      := $(call obj,image)
 INTERFACE  := $(call obj,interface)
 PROCESSING := $(call obj,processing)
