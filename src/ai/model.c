@@ -262,8 +262,8 @@ model *load_model(const char *file_path) {
     for (size_t i = 0; i < nb_layers; i++) {
         layer *l = load_layer(file);
         if (!l) {
-            for (int j = (int)i - 1; j >= 0; j++)
-                destroy_layer(l);
+            for (size_t j = 0; j < i; j++)
+                destroy_layer(layers[j]);
             free(layers);
             fclose(file);
             return NULL;
