@@ -3,7 +3,6 @@
 int workflow(Image *image,
     Grid **grid,
     Words_to_Search **words,
-    size_t margin_filter,
     size_t margin_line,
     size_t percent_distance,
     size_t *nb_letter)
@@ -14,7 +13,12 @@ int workflow(Image *image,
     size_t size = 0;
     Letter *letters = find_letters(image, &size);
     if (!letters) return 0;
-    filter_by_height(&letters, &size, margin_filter);
+    filter_by_height(&letters, &size);
+    if (split_touching_letters(image, &letters, &size))
+    {
+        free_letters(letters, size);
+        return 0;
+    }
 
     Letter_Groups *groups = group_letters(letters,
         size,
