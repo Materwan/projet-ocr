@@ -21,7 +21,6 @@ dataset/
 /processing
 /solver
 /ocr
-/interface
 /pipeline
 *.exe
 

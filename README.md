@@ -32,7 +32,7 @@ Then, from the project root:
 
 ```bash
 make            # build every program in the project root
-make solver     # build one program: ai processing solver ocr interface
+make solver     # build one program: ai processing solver ocr pipeline
 make clean      # remove build/ and the programs
 ```
 
@@ -118,17 +118,17 @@ each word found in it. It needs the model file `model` at the project root.
 
 ### Graphical interface and neural network
 
-- `ocr` (`apps/main.c`) currently returns without doing anything.
-- `interface` (`apps/interface.c`) opens an 800x600 window, drawn by
-  `interface()` in `src/interface/interface.c`, that closes with the window's
-  close button or the Escape key.
+- `ocr` (`apps/main.c`) opens an 800x600 window, drawn by `interface()` in
+  `src/interface/interface.c`, that closes with the window's close button, the
+  QUIT button or the Escape key. It needs the model file `model` at the project
+  root.
 - `ai` (`apps/ai.c`) runs a small training demo on a dense network
   (`src/ai/ai.c`).
 
 ## Repository layout
 
 ```
-apps/      executables, one file each: main (ocr), solver, processing, pipeline, ai, interface
+apps/      executables, one file each: main (ocr), solver, processing, pipeline, ai
 images/    sample grids, one per level
 src/       one folder per module
   common/      array, matrix and random numbers (no SDL)

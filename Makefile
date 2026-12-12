@@ -2,7 +2,7 @@
 $(shell git config core.hooksPath .githooks 2>/dev/null)
 
 # make                 build every program in the project root
-# make solver          build one program (ai processing solver ocr interface)
+# make solver          build one program (ai processing solver ocr pipeline)
 # make tests           build and run every unit test
 # make test_crop       build one test only (build/tests/test_crop)
 # make run_test_crop   build and run one test
@@ -14,7 +14,7 @@ $(shell git config core.hooksPath .githooks 2>/dev/null)
 
 CC     := gcc
 BUILD  := build
-APPS   := ai processing solver ocr interface pipeline
+APPS   := ai processing solver ocr pipeline
 
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 SDL2_image 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 SDL2_image 2>/dev/null \
@@ -52,7 +52,7 @@ link = $(CC) $(LDFLAGS) $^ -o $@ $(LDLIBS)
 all: $(APPS)
 
 # Programs: apps/<name>.c plus the modules they need.
-solver processing ai interface pipeline: %: $(BUILD)/apps/%.o
+solver processing ai pipeline: %: $(BUILD)/apps/%.o
 	$(link)
 ocr: $(BUILD)/apps/main.o
 	$(link)
@@ -60,7 +60,6 @@ ocr: $(BUILD)/apps/main.o
 solver:     $(SOLVER) $(COMMON)
 ai:         $(AI) $(COMMON) $(IMAGE)
 processing: $(PROCESSING) $(IMAGE) $(COMMON) $(AI)
-interface:  $(INTERFACE) $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
 pipeline:   $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
 ocr:        $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(INTERFACE) $(IMAGE) $(COMMON)
 
@@ -81,7 +80,7 @@ $(T)test_pipeline: $(PIPELINE) $(PROCESSING) $(AI) $(SOLVER) $(IMAGE) $(COMMON)
 
 # Only what uses SDL links it (solver does not). Every test does: the ai
 # tests pull image.o through dataset.o.
-processing ocr interface ai pipeline: LDLIBS += $(SDL_LIBS)
+processing ocr ai pipeline: LDLIBS += $(SDL_LIBS)
 $(T)test_image $(T)test_crop $(T)test_get_letter $(T)test_letter_groups \
 $(T)test_letter_grid $(T)test_workflow \
 $(T)test_convolution $(T)test_processing $(T)test_utils_interface $(T)test_interface: LDLIBS += $(SDL_LIBS)
