@@ -142,10 +142,11 @@ static char **detect_letter_from_grid(Image *image, Grid *grid) {
     size_t *indexes = argmax(y);
 
     for (size_t row = 0; row < grid->height; row++) {
-        res[row] = malloc(sizeof(char) * grid->width);
+        res[row] = malloc(sizeof(char) * (grid->width + 1));
         for (size_t col = 0; col < grid->width; col++) {
             res[row][col] = alphabet[indexes[row * grid->width + col]];
         }
+        res[row][grid->width] = '\0';
     }
 
     free_matrix(y);
@@ -170,11 +171,12 @@ static char **detect_letter_from_words(Image *image, Words_to_Search *words) {
     size_t count = 0;
 
     for (size_t row = 0; row < words->nb_words; row++) {
-        res[row] = malloc(sizeof(char) * words->len_word[row]);
+        res[row] = malloc(sizeof(char) * (words->len_word[row] + 1));
         for (size_t col = 0; col < words->len_word[row]; col++) {
             res[row][col] = alphabet[indexes[count]];
             count++;
         }
+        res[row][words->len_word[row]] = '\0';
     }
 
     free_matrix(y);

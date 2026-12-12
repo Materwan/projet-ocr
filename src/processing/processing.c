@@ -16,8 +16,7 @@ static void draw_rectangle_on_image(Image *image, Rect rect) {
 
 
 // Add a red rectangle around the letter of the grid and of the words
-static void draw_retangles_on_image(Image *image, Grid *grid,
-    Words_to_Search *words) {
+void draw_detection(Image *image, Grid *grid, Words_to_Search *words) {
 
     for (size_t row = 0; row < grid->height; row++) {
         for (size_t col = 0; col < grid->width; col++)
@@ -51,7 +50,7 @@ static void print_words(char **char_grid, Words_to_Search *words) {
 }
 
 
-int pipeline(char *input, char *output, size_t *size) {
+int process_image(char *input, char *output, size_t *size) {
     int ret = 1;
     Image *image = NULL;
     Grid *grid = NULL;
@@ -77,7 +76,7 @@ int pipeline(char *input, char *output, size_t *size) {
         return ret;
     }
 
-    draw_retangles_on_image(image, grid, words);
+    draw_detection(image, grid, words);
 
     // Get letter, print and free
     char **grid_letters;

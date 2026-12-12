@@ -21,6 +21,11 @@
  *
  *      Usage: processing <input image> <output image>
  */
-int pipeline(char *input, char *output, size_t *size);
+int process_image(char *input, char *output, size_t *size);
+
+/*
+ *      Draw a red square around each letter of the grid and of the words.
+ */
+void draw_detection(Image *image, Grid *grid, Words_to_Search *words);
 
 #endif

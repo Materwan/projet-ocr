@@ -41,10 +41,13 @@ void free_general_model(void);
  *      Arguments:
  *          image: the general image
  *          grid: the grid of rectangles containing the letter
+ *          words: the rectangles of the words to search
+ *          grid_letters: the grid to fill
+ *          words_letters: the words to fill
  *
  *      Return:
- *          char **: on success
- *          NULL: on error
+ *          0: on success
+ *          1: on error
  *
  */
 int letter_recognition(
