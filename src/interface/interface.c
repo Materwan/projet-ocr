@@ -5,6 +5,7 @@
 #include <pipeline/pipeline.h>
 #include <solver/search_word.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <sys/stat.h>
 
@@ -17,7 +18,7 @@ static const char *INFO[] = {
     "EXEMPLE     CHARGE UNE GRILLE D'EXEMPLE",
     "PARCOURIR   CHOISIT UNE IMAGE",
     "OUVRIR      AFFICHE L'IMAGE CHOISIE",
-    "RESOUDRE    BARRE LES MOTS SUR L'IMAGE",
+    "RESOUDRE    ENTOURE LES MOTS SUR L'IMAGE",
     "SAUVEGARDER ENREGISTRE LE RESULTAT",
     "            DANS LE DOSSIER RESULTATS",
     "",
@@ -25,27 +26,41 @@ static const char *INFO[] = {
     "SUR LA FENETRE",
 };
 
-// Draw a red line, 5 pixels thick, between the centers of two cells
-static void draw_line(Image *image, Rect a, Rect b)
+// Circle a word: red outline, 3 pixels thick, at distance radius of the
+// segment joining the centers of its first and last cells
+static void circle_word(Image *image, Rect a, Rect b, double radius)
 {
-    int x0 = a.x + a.w / 2, y0 = a.y + a.h / 2;
-    int x1 = b.x + b.w / 2, y1 = b.y + b.h / 2;
-    int steps = SDL_max(SDL_max(abs(x1 - x0), abs(y1 - y0)), 1);
+    double x0 = a.x + a.w / 2.0, y0 = a.y + a.h / 2.0;
+    double dx = b.x + b.w / 2.0 - x0, dy = b.y + b.h / 2.0 - y0;
+    double len2 = dx * dx + dy * dy;
 
-    for (int i = 0; i <= steps; i++)
-    {
-        int x = x0 + (x1 - x0) * i / steps;
-        int y = y0 + (y1 - y0) * i / steps;
-        for (int py = y - 2; py <= y + 2; py++)
-            for (int px = x - 2; px <= x + 2; px++)
-                if (px >= 0 && py >= 0 && px < (int)image->width
-                    && py < (int)image->height)
-                    image->color_pixels[py * image->width + px] =
-                        (ColoredPixel){ 255, 0, 0, 255 };
-    }
+    for (size_t py = 0; py < image->height; py++)
+        for (size_t px = 0; px < image->width; px++)
+        {
+            // t: closest point of the segment, 0 = first cell, 1 = last
+            double t = len2 > 0 ? ((px - x0) * dx + (py - y0) * dy) / len2 : 0;
+            t = SDL_clamp(t, 0.0, 1.0);
+            double dist = hypot(px - x0 - t * dx, py - y0 - t * dy);
+            if (fabs(dist - radius) <= 1.5)
+                image->color_pixels[py * image->width + px] =
+                    (ColoredPixel){ 255, 0, 0, 255 };
+        }
 }
 
-// Detect the grid of the current image, cross out each word on the annotated
+// Radius of the outlines: a bit less than half the space between two letters
+static double word_radius(const Detection *d)
+{
+    Rect first = d->cells[0];
+    Rect right = d->cells[d->cols - 1];
+    Rect bottom = d->cells[(d->rows - 1) * d->cols];
+    double step_x = (right.x + right.w / 2.0 - first.x - first.w / 2.0)
+        / (d->cols - 1);
+    double step_y = (bottom.y + bottom.h / 2.0 - first.y - first.h / 2.0)
+        / (d->rows - 1);
+    return 0.45 * SDL_min(step_x, step_y);
+}
+
+// Detect the grid of the current image, circle each word on the annotated
 // copy and print its coordinates. Return 1 on success, 0 otherwise
 static int solve_current(SDL_Renderer *renderer, struct loaded *cur,
     Detection *d)
@@ -63,8 +78,8 @@ static int solve_current(SDL_Renderer *renderer, struct loaded *cur,
         Coordinates c = r.coordinates;
         if (r.status == STATUS_FOUND)
         {
-            draw_line(d->annotated, d->cells[c.y_0 * d->cols + c.x_0],
-                d->cells[c.y_1 * d->cols + c.x_1]);
+            circle_word(d->annotated, d->cells[c.y_0 * d->cols + c.x_0],
+                d->cells[c.y_1 * d->cols + c.x_1], word_radius(d));
             printf("%s (%d,%d)(%d,%d)\n", d->words[i],
                 c.x_0, c.y_0, c.x_1, c.y_1);
         }
