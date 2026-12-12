@@ -37,7 +37,9 @@ PipelineError detect(const char *path, Detection *out) {
     size_t nb_letter = 0;
     PipelineError ret = ERR_NO_IMAGE_DETECT;
 
-    if (image_to_gray(image) || gray_image_to_binary(image))
+    // straighten it, then binarize it
+    if (deskew_image(image, NULL)
+        || image_to_gray(image) || gray_image_to_binary(image))
         goto cleanup;
     if (!workflow(image, &grid, &words, 10, 200, &nb_letter)) {
         ret = ERR_NO_GRID_DETECT;
