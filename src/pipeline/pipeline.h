@@ -2,6 +2,7 @@
 #define PIPELINE_H
 
 #include <image/image.h>
+#include <processing/get_letter.h>
 
 #include <stddef.h>
 
@@ -20,6 +21,8 @@ typedef struct {
     size_t cols;
     char **words;       // words[i] is a null-terminated string
     size_t nb_words;
+    Rect *cells;        // cells[row * cols + col]: position of each letter
+                        // of the grid in annotated
     Image *annotated;   // copy of the image with a red square per letter
 } Detection;
 
