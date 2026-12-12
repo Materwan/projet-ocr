@@ -4,6 +4,8 @@
 bin/
 build/
 dataset/
+letters/
+results/
 
 ## ignore compiler files
 *.a
@@ -21,7 +23,6 @@ dataset/
 /processing
 /solver
 /ocr
-/interface
 /pipeline
 *.exe
 

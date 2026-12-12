@@ -4,13 +4,13 @@
 static void test_is_inside(void) {
     SDL_Rect r = { 10, 20, 100, 50 };
 
-    CHECK_EQ(is_inside(&r, 10, 20), 1);   // coin haut-gauche (inclus)
-    CHECK_EQ(is_inside(&r, 50, 40), 1);   // point au milieu
-    CHECK_EQ(is_inside(&r, 109, 69), 1);  // dernier pixel inclus
-    CHECK_EQ(is_inside(&r, 110, 40), 0);  // x = x + w (exclu)
-    CHECK_EQ(is_inside(&r, 50, 70), 0);   // y = y + h (exclu)
-    CHECK_EQ(is_inside(&r, 9, 40), 0);    // a gauche
-    CHECK_EQ(is_inside(&r, 50, 19), 0);   // au-dessus
+    CHECK_EQ(is_inside(&r, 10, 20), 1);   // top-left corner (included)
+    CHECK_EQ(is_inside(&r, 50, 40), 1);   // point in the middle
+    CHECK_EQ(is_inside(&r, 109, 69), 1);  // last included pixel
+    CHECK_EQ(is_inside(&r, 110, 40), 0);  // x = x + w (excluded)
+    CHECK_EQ(is_inside(&r, 50, 70), 0);   // y = y + h (excluded)
+    CHECK_EQ(is_inside(&r, 9, 40), 0);    // on the left
+    CHECK_EQ(is_inside(&r, 50, 19), 0);   // above
 }
 
 static Uint32 get_pixel(SDL_Surface *s, int x, int y) {
@@ -19,7 +19,7 @@ static Uint32 get_pixel(SDL_Surface *s, int x, int y) {
 }
 
 static void test_draw_button(void) {
-    // Surface en memoire + renderer logiciel : pas besoin de fenetre
+    // Surface in memory + software renderer: no window needed
     SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(
             0, 200, 100, 32, SDL_PIXELFORMAT_RGBA32);
     CHECK(surface);
@@ -41,9 +41,9 @@ static void test_draw_button(void) {
     Uint32 orange = SDL_MapRGBA(surface->format, 255, 110, 0, 255);
     Uint32 black  = SDL_MapRGBA(surface->format, 0, 0, 0, 255);
 
-    // (12, 12) est dans le bouton, loin du texte centre
+    // (12, 12) is in the button, away from the centered text
     CHECK_EQ(get_pixel(surface, 12, 12), orange);
-    // (150, 80) est en dehors du bouton
+    // (150, 80) is outside the button
     CHECK_EQ(get_pixel(surface, 150, 80), black);
 
     SDL_DestroyRenderer(renderer);

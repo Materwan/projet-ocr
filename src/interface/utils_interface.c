@@ -164,9 +164,10 @@ void draw_picture(SDL_Renderer *renderer, SDL_Rect *area,
     if (cur->image != NULL)
     {
         draw_image_area(renderer, area, "");
-        draw_texture_fit(renderer, cur->texture, area,
-            cur->image->width, cur->image->height);
+        int w = 0, h = 0;
+        SDL_QueryTexture(cur->texture, NULL, NULL, &w, &h);
+        draw_texture_fit(renderer, cur->texture, area, w, h);
     }
     else
-        draw_image_area(renderer, area, cur->error ? "ERREUR" : empty_label);
+        draw_image_area(renderer, area, cur->error ? "ERROR" : empty_label);
 }

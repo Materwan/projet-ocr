@@ -1,4 +1,7 @@
-int main(void)
-{
-	return 0;
+#include <interface/interface.h>
+
+
+int main(void) {
+
+    return interface();
 }

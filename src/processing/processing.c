@@ -1,5 +1,7 @@
 #include <processing/processing.h>
 
+#include <sys/stat.h>
+
 
 // Add a red rectangle around one letter
 // rect: x = column, y = row, w = width, h = height
@@ -81,6 +83,16 @@ int process_image(char *input, char *output, size_t *size) {
     }
 
     draw_detection(image, grid, words);
+
+    // Save the cut letters in letters/<input name>/
+    const char *name = strrchr(input, '/');
+    char folder[512];
+    snprintf(folder, sizeof(folder), "letters/%s", name ? name + 1 : input);
+    mkdir("letters", 0755);
+    if (save_letters(image, grid, words, folder))
+        fprintf(stderr, "Letters not saved in %s\n", folder);
+    else
+        printf("Letters saved in %s\n", folder);
 
     // Get letter, print and free
     char **grid_letters;

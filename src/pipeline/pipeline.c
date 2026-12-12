@@ -30,6 +30,19 @@ PipelineError detect(const char *path, Detection *out) {
     Image *image = load_image(path);
     if (!image) return ERR_NO_IMAGE_DETECT;
 
+    PipelineError ret = detect_image(image, out);
+    free_image(image);
+    return ret;
+}
+
+
+PipelineError detect_image(const Image *source, Detection *out) {
+    memset(out, 0, sizeof(*out));
+
+    // The steps below modify the image: work on a copy
+    Image *image = copy_image(source);
+    if (!image) return ERR_NO_IMAGE_DETECT;
+
     Grid *grid = NULL;
     Words_to_Search *words = NULL;
     char **grid_letters = NULL;
@@ -97,10 +110,10 @@ void free_detection(Detection *d) {
 const char *pipeline_error_message(PipelineError err) {
     switch (err) {
     case OK:                   return "OK";
-    case ERR_NO_IMAGE_DETECT:  return "IMAGE ILLISIBLE";
-    case ERR_NO_GRID_DETECT:   return "AUCUNE GRILLE TROUVEE";
-    case ERR_NO_LETTER_DETECT: return "LETTRES NON RECONNUES";
-    case ERR_SAVE:             return "ECHEC DE LA SAUVEGARDE";
+    case ERR_NO_IMAGE_DETECT:  return "UNREADABLE IMAGE";
+    case ERR_NO_GRID_DETECT:   return "NO GRID FOUND";
+    case ERR_NO_LETTER_DETECT: return "LETTERS NOT RECOGNIZED";
+    case ERR_SAVE:             return "SAVE FAILED";
     }
-    return "ERREUR INCONNUE";
+    return "UNKNOWN ERROR";
 }

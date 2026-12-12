@@ -1,4 +1,5 @@
 #include <ai/model.h>
+#include <unistd.h>
 
 #include "check.h"
 
@@ -349,6 +350,26 @@ static void test_save_overwrite(void) {
     destroy_model(small);
 }
 
+// A file cut inside the last layer: the layers already read are freed and
+// load_model gives up.
+static void test_load_truncated(void) {
+    model *m = create_model(2, 1, LOSS_MSE);
+    add_layer(m, create_layer(3, RELU));
+    add_layer(m, create_layer(1, SIG));
+    init_model(m);
+    CHECK_EQ(save_model(m, TMP_PATH), 0);
+    destroy_model(m);
+
+    FILE *file = fopen(TMP_PATH, "rb");
+    fseek(file, 0, SEEK_END);
+    long size = ftell(file);
+    fclose(file);
+    CHECK_EQ(truncate(TMP_PATH, size - 1), 0);
+
+    CHECK(load_model(TMP_PATH) == NULL);
+    remove(TMP_PATH);
+}
+
 int main(void) {
     printf("Running model tests...\n");
 
@@ -360,6 +381,7 @@ int main(void) {
     test_forward();
     test_save_invalid();
     test_load_invalid();
+    test_load_truncated();
     test_save_load();
     test_save_load_random();
     test_save_overwrite();

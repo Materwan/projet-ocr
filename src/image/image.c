@@ -254,6 +254,74 @@ int gray_image_to_binary(Image *image)
     return gray_image_to_binary_k(image, SAUVOLA_K);
 }
 
+Image *copy_image(const Image *image)
+{
+    if (image == NULL || image->color_pixels == NULL)
+        return NULL;
+    Image *copy = calloc(1, sizeof(*copy));
+    if (copy == NULL)
+        return NULL;
+    size_t size = image->width * image->height * sizeof(ColoredPixel);
+    copy->color_pixels = malloc(size);
+    if (copy->color_pixels == NULL)
+    {
+        free(copy);
+        return NULL;
+    }
+    memcpy(copy->color_pixels, image->color_pixels, size);
+    copy->filename = image->filename;
+    copy->width = image->width;
+    copy->height = image->height;
+    return copy;
+}
+
+static unsigned char stretch(unsigned char value, int low, int high)
+{
+    int result = (value - low) * 255 / (high - low);
+    return result < 0 ? 0 : result > 255 ? 255 : result;
+}
+
+int stretch_contrast(Image *image)
+{
+    if (image_to_gray(image))
+        return -1;
+    size_t n = image->width * image->height;
+    size_t histogram[256] = { 0 };
+    for (size_t i = 0; i < n; i++)
+        histogram[image->gray_pixels[i].gray]++;
+
+    // Bounds: the gray levels left once 1% is skipped on each side
+    int low = 0, high = 255;
+    for (size_t seen = histogram[low]; low < 255 && seen <= n / 100;)
+        seen += histogram[++low];
+    for (size_t seen = histogram[high]; high > 0 && seen <= n / 100;)
+        seen += histogram[--high];
+    if (high <= low)    // a single gray level: nothing to stretch
+        return 0;
+
+    for (size_t i = 0; i < n; i++)
+    {
+        ColoredPixel *p = &image->color_pixels[i];
+        p->r = stretch(p->r, low, high);
+        p->g = stretch(p->g, low, high);
+        p->b = stretch(p->b, low, high);
+    }
+    return 0;
+}
+
+int clean_image(Image *image)
+{
+    if (image_to_gray(image) || gray_image_to_binary(image))
+        return -1;
+    size_t n = image->width * image->height;
+    for (size_t i = 0; i < n; i++)
+    {
+        unsigned char v = image->binary_pixels[i].black ? 0 : 255;
+        image->color_pixels[i] = (ColoredPixel){ v, v, v, 255 };
+    }
+    return 0;
+}
+
 int save_image(Image *image, const char *filename, image_type image_type)
 {
     if (image == NULL || filename == NULL)

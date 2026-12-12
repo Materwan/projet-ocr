@@ -7,7 +7,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     size_t size = 0;
-    int statut = process_image(argv[1], argv[2], &size);
-    if (!statut) printf("%zu letters detected, saved at %s\n", size, argv[2]);
-    return statut;
+    int status = process_image(argv[1], argv[2], &size);
+    if (!status) printf("%zu letters detected, saved at %s\n", size, argv[2]);
+    return status;
 }

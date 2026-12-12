@@ -56,8 +56,8 @@ void loss_derivative(model *m, matrix *y_true, matrix *dZ) {
         float y = y_true->values[i];
 
         if (m->loss == LOSS_BCE || m->loss == LOSS_CCE) {
-            // La derivee de l'activation (sigmoide pour BCE, softmax pour
-            // CCE) se simplifie algebriquement : rien a multiplier.
+            // The derivative of the activation (sigmoid for BCE, softmax for
+            // CCE) cancels out: nothing to multiply.
             dZ->values[i] = a - y;
         } else {
             dZ->values[i] = 2.0 * (a - y)

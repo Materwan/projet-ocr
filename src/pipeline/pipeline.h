@@ -7,11 +7,11 @@
 #include <stddef.h>
 
 typedef enum {
-    OK = 0,                 // 0 = succès, comme partout dans le projet
-    ERR_NO_IMAGE_DETECT,    // load / redressement / binarisation échoue
-    ERR_NO_GRID_DETECT,     // workflow() ne trouve pas de grille
-    ERR_NO_LETTER_DETECT,   // letter_recognition() échoue
-    ERR_SAVE                // save_image() échoue
+    OK = 0,                 // 0 = success, as everywhere in the project
+    ERR_NO_IMAGE_DETECT,    // load, deskew or binarization failed
+    ERR_NO_GRID_DETECT,     // workflow() found no grid
+    ERR_NO_LETTER_DETECT,   // letter_recognition() failed
+    ERR_SAVE                // save_image() failed
 } PipelineError;
 
 // What the image contains: the letters of the grid and the words to search
@@ -75,6 +75,16 @@ void pipeline_free(void);
  *
  */
 PipelineError detect(const char *path, Detection *out);
+
+/*
+ *
+ *      Function detect_image
+ *
+ *      Description: same as detect, on an image already loaded (and maybe
+ *                   corrected). The image is not modified.
+ *
+ */
+PipelineError detect_image(const Image *image, Detection *out);
 
 /*
  *
