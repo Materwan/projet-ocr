@@ -60,9 +60,12 @@ int pipeline(char *input, char *output, size_t *size) {
 
     load_general_model("./model");
 
-    // load and binarize the image
+    // load the image, straighten it, then binarize it
     image = load_image(input);
     if (!image) return ret;
+    if (deskew_image(image, NULL)) {
+        goto cleanup;
+    }
     if (image_to_gray(image) || gray_image_to_binary(image)) {
         goto cleanup;
     }

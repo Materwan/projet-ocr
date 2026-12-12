@@ -69,7 +69,7 @@ $(T)test_get_letter $(T)test_letter_groups $(T)test_letter_grid \
 $(T)test_workflow $(T)test_crop $(T)test_convolution \
 $(T)test_processing: $(PROCESSING) $(AI) $(IMAGE) $(COMMON)
 $(T)test_array $(T)test_matrix $(T)test_random $(T)test_loading: $(COMMON)
-$(T)test_image $(T)test_binary: $(IMAGE) $(COMMON)
+$(T)test_image $(T)test_binary $(T)test_rotate: $(IMAGE) $(COMMON)
 $(T)test_ai $(T)test_activation $(T)test_layer $(T)test_loss $(T)test_model \
 $(T)test_optimizer $(T)test_train $(T)test_dataset: $(AI) $(COMMON) $(IMAGE)
 $(T)test_search_word $(T)test_solver: $(SOLVER) $(COMMON)
