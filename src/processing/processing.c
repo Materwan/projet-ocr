@@ -59,9 +59,12 @@ int process_image(char *input, char *output, size_t *size) {
 
     load_general_model("./model");
 
-    // load and binarize the image
+    // load the image, straighten it, then binarize it
     image = load_image(input);
     if (!image) return ret;
+    if (deskew_image(image, NULL)) {
+        goto cleanup;
+    }
     if (image_to_gray(image) || gray_image_to_binary(image)) {
         goto cleanup;
     }
@@ -97,13 +100,8 @@ int process_image(char *input, char *output, size_t *size) {
 
 cleanup:
     free_image(image);
-    free_word_to_search(words);
-    if (grid) {
-        for (size_t row = 0; row < grid->height; row++)
-            free(grid->rectangles[row]);
-        free(grid->rectangles);
-        free(grid);
-    }
+    free_words_to_search(words);
+    free_letter_grid(grid);
 
     free_general_model();
 

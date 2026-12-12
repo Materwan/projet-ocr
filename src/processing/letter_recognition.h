@@ -1,7 +1,7 @@
 #ifndef TRANSFORM_H
 #define TRANSFORM_H
 
-#include <processing/get_letter.h>
+#include <processing/letter_grid.h>
 #include <processing/crop.h>
 #include <ai/model.h>
 

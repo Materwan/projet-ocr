@@ -38,9 +38,9 @@ static matrix *grid_rect_to_matrix(Image *image, Grid *grid) {
         Image *normalized = letter_normalize_size(extracted);
 
         /*
-        snprintf(buff, 256, "ttt/extracted_%ld.png", row * grid->width + col);
+        snprintf(buff, 256, "grid/extracted_%ld.png", row * grid->width + col);
         save_image(extracted, buff, BINARY);
-        snprintf(buff, 256, "ttt/normalized_%ld.png", row * grid->width + col);
+        snprintf(buff, 256, "grid/normalized_%ld.png", row * grid->width + col);
         save_image(normalized, buff, BINARY);
         */
 
@@ -83,9 +83,9 @@ static matrix *words_rect_to_matrix(Image *image, Words_to_Search *words) {
             Image *normalized = letter_normalize_size(extracted);
 
             /*
-            snprintf(buff, 256, "ttt/extracted_%ld.png", count);
+            snprintf(buff, 256, "words/extracted_%ld.png", count);
             save_image(extracted, buff, BINARY);
-            snprintf(buff, 256, "ttt/normalized_%ld.png", count);
+            snprintf(buff, 256, "words/normalized_%ld.png", count);
             save_image(normalized, buff, BINARY);
             */
 

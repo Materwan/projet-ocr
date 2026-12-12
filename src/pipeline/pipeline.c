@@ -65,13 +65,8 @@ PipelineError detect(const char *path, Detection *out) {
 cleanup:
     free_strings(grid_letters, grid ? grid->height : 0);
     free_strings(words_letters, words ? words->nb_words : 0);
-    free_word_to_search(words);
-    if (grid) {
-        for (size_t row = 0; row < grid->height; row++)
-            free(grid->rectangles[row]);
-        free(grid->rectangles);
-        free(grid);
-    }
+    free_words_to_search(words);
+    free_letter_grid(grid);
     if (image)  // NULL when it was handed over to out->annotated
         free_image(image);
     return ret;
