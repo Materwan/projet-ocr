@@ -46,7 +46,8 @@ int ai_xnor(void) {
 
 
 int ai_train(void) {
-    // Tuned on a 80/20 split (and on held-out fonts): val 0.915, train 0.976.
+    // Tuned on a 80/20 split. Capitals only, without the symbol fonts: val
+    // 0.952, train 0.999.
     // Wider (1024,512) or deeper (3 hidden) nets gain nothing; past ~15
     // epochs only train accuracy rises.
     size_t batch_size = 128;

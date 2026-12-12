@@ -50,6 +50,22 @@ static void test_load_dataset(void) {
                 }
             }
 
+            // framed like at run time: the longest side of a letter fills
+            // the 28 pixels, so its ink touches two opposite borders
+            int letters_are_framed = 1;
+            for (size_t sample = 0; sample < d->nb_sample; sample++) {
+                int top = 0, bottom = 0, left = 0, right = 0;
+                for (size_t i = 0; i < 28; i++) {
+                    top |= *get_matrix_elt(d->X, i, sample) == 1.0;
+                    bottom |= *get_matrix_elt(d->X, 27 * 28 + i, sample) == 1.0;
+                    left |= *get_matrix_elt(d->X, i * 28, sample) == 1.0;
+                    right |= *get_matrix_elt(d->X, i * 28 + 27, sample) == 1.0;
+                }
+                if (!(top && bottom) && !(left && right))
+                    letters_are_framed = 0;
+            }
+            CHECK(letters_are_framed);
+
             CHECK(pixels_are_binary);
             CHECK(labels_are_one_hot);
             int every_label_has_samples = 1;

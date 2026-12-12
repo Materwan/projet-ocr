@@ -1,4 +1,5 @@
 #include <ai/dataset.h>
+#include <processing/crop.h>
 
 #include <dirent.h>
 #include <string.h>
@@ -9,13 +10,43 @@ static int cmp(const void *a, const void *b) {
 }
 
 
+// Smallest rectangle holding all the black pixels, empty if there is none
+static Rect ink_bounds(const Image *image) {
+    size_t x0 = image->width, y0 = image->height, x1 = 0, y1 = 0;
+
+    for (size_t y = 0; y < image->height; y++) {
+        for (size_t x = 0; x < image->width; x++) {
+            if (!image->binary_pixels[y * image->width + x].black) continue;
+            if (x < x0) x0 = x;
+            if (x + 1 > x1) x1 = x + 1;
+            if (y < y0) y0 = y;
+            if (y + 1 > y1) y1 = y + 1;
+        }
+    }
+
+    Rect r = { 0, 0, 0, 0 };
+    if (x1) r = (Rect){ .x = x0, .y = y0, .w = x1 - x0, .h = y1 - y0 };
+    return r;
+}
+
+
+// The letter is framed as at run time: the bounding box of its ink goes
+// through letter_normalize_size, whatever the margins of the file
 static Image *load_file(const char *path) {
 
     Image *image = load_image(path);
     image_to_gray(image);
     gray_image_to_binary(image);
 
-    return image;
+    // a blank file is kept as it is
+    Image *letter = extract_letter(image, ink_bounds(image));
+    if (!letter) return image;
+
+    Image *normalized = letter_normalize_size(letter);
+    free_image(letter);
+    free_image(image);
+
+    return normalized;
 }
 
 
