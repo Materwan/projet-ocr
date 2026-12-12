@@ -40,21 +40,33 @@ Image *letter_normalize_size(const Image *image) {
     res->width = LETTER_SIZE;
     res->height = LETTER_SIZE;
 
-    res->binary_pixels = malloc(sizeof(BinaryPixel) *
-        LETTER_SIZE * LETTER_SIZE);
+    // calloc: every pixel is white (black = 0), so the padding stays white
+    res->binary_pixels = calloc(LETTER_SIZE * LETTER_SIZE, sizeof(BinaryPixel));
     if (!res->binary_pixels) {
         free(res);
         return NULL;
     }
 
-    for (size_t y = 0; y < LETTER_SIZE; y++) {
+    // keep the aspect ratio: the longest side fills LETTER_SIZE
+    size_t new_w = LETTER_SIZE, new_h = LETTER_SIZE;
+    if (image->width >= image->height)
+        new_h = image->height * LETTER_SIZE / image->width;
+    else
+        new_w = image->width * LETTER_SIZE / image->height;
+    if (new_w == 0) new_w = 1;
+    if (new_h == 0) new_h = 1;
+    // centre the scaled content, the rest stays white
+    size_t off_x = (LETTER_SIZE - new_w) / 2;
+    size_t off_y = (LETTER_SIZE - new_h) / 2;
+
+    for (size_t y = 0; y < new_h; y++) {
         // integer maths: exact bounds, y0 < height and y1 <= height
-        size_t y0 = y * image->height / LETTER_SIZE;
-        size_t y1 = (y + 1) * image->height / LETTER_SIZE;
+        size_t y0 = y * image->height / new_h;
+        size_t y1 = (y + 1) * image->height / new_h;
         if (y1 <= y0) y1 = y0 + 1;
-        for (size_t x = 0; x < LETTER_SIZE; x++) {
-            size_t x0 = x * image->width / LETTER_SIZE;
-            size_t x1 = (x + 1) * image->width / LETTER_SIZE;
+        for (size_t x = 0; x < new_w; x++) {
+            size_t x0 = x * image->width / new_w;
+            size_t x1 = (x + 1) * image->width / new_w;
             if (x1 <= x0) x1 = x0 + 1;
 
             size_t black = 0, total = 0;
@@ -64,7 +76,7 @@ Image *letter_normalize_size(const Image *image) {
                         image->width + sx].black;
                     total++;
                 }
-            res->binary_pixels[y * LETTER_SIZE + x].black =
+            res->binary_pixels[(y + off_y) * LETTER_SIZE + (x + off_x)].black =
                 (2 * black >= total);
         }
     }

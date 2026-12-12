@@ -1,7 +1,7 @@
 #ifndef IMAGE_H
 #define IMAGE_H
 
-#include <common/array.h>
+#include <common/matrix.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
@@ -160,18 +160,18 @@ void free_image(Image *image);
 
 /*
  *
- *      Function binary_image_to_array
+ *      Function binary_image_to_matrix
  *
- *      Description: Convert the binary pixels of an image to an array
+ *      Description: Convert the binary pixels of an image to a matrix
  *
  *      Arguments:
  *          image: pointer to the image to convert
  *
  *      Return:
- *          array*: if success
+ *          matrix*: if success
  *          NULL: if fail
  *
  */
-array *binary_image_to_array(Image *image);
+matrix *binary_image_to_matrix(Image *image);
 
 #endif

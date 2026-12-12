@@ -1,7 +1,7 @@
 #ifndef CROP_H
 #define CROP_H
 
-#include <processing/get_letter.h>
+#include <processing/letter_grid.h>
 
 #include <math.h>
 
@@ -30,7 +30,9 @@ Image *extract_letter(const Image *image, Rect cell);
  *
  *      Function letter_normalize_size
  *
- *      Description: Normalize the size of an image.
+ *      Description: Normalize the size of an image. The aspect ratio is kept
+ *                   (the longest side fills LETTER_SIZE), the image is centred
+ *                   and the empty border is filled with white pixels.
  *
  *      Arguments:
  *          image: the image to resize

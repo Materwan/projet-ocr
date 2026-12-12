@@ -327,25 +327,14 @@ void free_image(Image *image)
     free(image);
 }
 
-array *binary_image_to_array(Image *image)
+matrix *binary_image_to_matrix(Image *image)
 {
     if (image == NULL || image->binary_pixels == NULL)
         return NULL;
-    size_t *shape = malloc(2 * sizeof(*shape));
-    if (shape == NULL)
-    {
-        return NULL;
-    }
-    shape[0] = image->height;
-    shape[1] = image->width;
-    array *res = create_array(shape, 2);
-    if (res == NULL)
-    {
-        free(shape);
-        return NULL;
-    }
+
+    matrix *res = create_matrix(image->width, image->height);
     size_t n = image->width * image->height;
-    for (size_t i = 0; i < n; i++){
+    for (size_t i = 0; i < n; i++) {
         res->values[i] = (float)image->binary_pixels[i].black;
     }
     return res;
