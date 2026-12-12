@@ -34,6 +34,28 @@ void free_general_model(void);
 
 /*
  *
+ *      Function save_letters
+ *
+ *      Description: save every detected letter as an image in folder:
+ *                   grid_<row>_<col>.png and word_<word>_<letter>.png
+ *
+ *      Arguments:
+ *          image: the general image (binary_pixels must be set)
+ *          grid: the grid of rectangles containing the letter
+ *          words: the rectangles of the words to search
+ *          folder: folder to write in, created if needed (its parent
+ *                  must exist)
+ *
+ *      Return:
+ *          0: on success
+ *          1: on error
+ *
+ */
+int save_letters(const Image *image, const Grid *grid,
+    const Words_to_Search *words, const char *folder);
+
+/*
+ *
  *      Function letter_recognition
  *
  *      Description: recognize every letter on the grid and return as matrix

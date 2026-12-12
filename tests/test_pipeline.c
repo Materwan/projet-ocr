@@ -61,7 +61,22 @@ static int test_detect_missing_file(void) {
     return 0;
 }
 
+// Contrast stretches to the full range, cleaning leaves black and white
+static int test_corrections(void) {
+    ColoredPixel pixels[2] = { { 100, 100, 100, 255 }, { 150, 150, 150, 255 } };
+    Image image = { .width = 2, .height = 1, .color_pixels = pixels };
+    CHECK(!stretch_contrast(&image));
+    CHECK_EQ(pixels[0].r, 0);
+    CHECK_EQ(pixels[1].r, 255);
+    CHECK(!clean_image(&image));
+    CHECK(pixels[1].r == 0 || pixels[1].r == 255);
+    free(image.gray_pixels);
+    free(image.binary_pixels);
+    return 0;
+}
+
 int main(void) {
+    if (test_corrections()) return 1;
     if (test_detect_level_1()) return 1;
     if (test_detect_tilted()) return 1;
     if (test_detect_missing_file()) return 1;

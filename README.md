@@ -100,8 +100,9 @@ Exit codes: `0` found, `1` not found, `2` missing argument, `3` empty file,
 
 ### Image pipeline
 
-`processing` takes an image of a grid and writes a copy with a red square
-around each detected letter:
+`processing` takes an image of a grid, writes a copy with a red square
+around each detected letter, and saves every cut letter as an image in
+`letters/<input name>/`:
 
 ```bash
 ./processing images/level_1_image_1.png output.png
@@ -132,6 +133,11 @@ root. The labels are in French:
 | `EXEMPLE`     | load a sample grid                                 |
 | `PARCOURIR`   | choose an image file                               |
 | `OUVRIR`      | go to the solving screen with the loaded image     |
+| `PIVOTER`     | rotate by the angle typed on the keyboard (degrees)    |
+| `REDRESSER`   | straighten the image automatically                  |
+| `CONTRASTE`   | stretch the contrast                                |
+| `NETTOYER`    | black and white image without the small noise       |
+| `ANNULER`     | reload the image, without the corrections           |
 | `RESOUDRE`    | circle the words on the image, print their         |
 |               | coordinates to the console                         |
 | `SAUVEGARDER` | save the result in `resultats/`                    |

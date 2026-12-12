@@ -127,6 +127,48 @@ int gray_image_to_binary_k(Image *image, double k);
 
 /*
  *
+ *      Function copy_image
+ *
+ *      Description: Copy the color pixels of an image into a new one
+ *
+ *      Return:
+ *          Image*: if success
+ *          NULL: if fail
+ *
+ */
+Image *copy_image(const Image *image);
+
+/*
+ *
+ *      Function stretch_contrast
+ *
+ *      Description: Spread the luminance of the color pixels over 0-255,
+ *                   ignoring the 1% darkest and 1% brightest pixels.
+ *                   Gray and binary pixels are not updated.
+ *
+ *      Return:
+ *          0: if success
+ *          -1: if fail
+ *
+ */
+int stretch_contrast(Image *image);
+
+/*
+ *
+ *      Function clean_image
+ *
+ *      Description: Turn the color pixels into black and white and erase
+ *                   the small noise components.
+ *
+ *      Return:
+ *          0: if success
+ *          -1: if fail
+ *
+ */
+int clean_image(Image *image);
+
+/*
+ *
  *      Function save_image
  *
  *      Description: Save an image to a file

@@ -30,6 +30,19 @@ PipelineError detect(const char *path, Detection *out) {
     Image *image = load_image(path);
     if (!image) return ERR_NO_IMAGE_DETECT;
 
+    PipelineError ret = detect_image(image, out);
+    free_image(image);
+    return ret;
+}
+
+
+PipelineError detect_image(const Image *source, Detection *out) {
+    memset(out, 0, sizeof(*out));
+
+    // The steps below modify the image: work on a copy
+    Image *image = copy_image(source);
+    if (!image) return ERR_NO_IMAGE_DETECT;
+
     Grid *grid = NULL;
     Words_to_Search *words = NULL;
     char **grid_letters = NULL;

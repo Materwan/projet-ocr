@@ -1,5 +1,7 @@
 #include <processing/letter_recognition.h>
 
+#include <sys/stat.h>
+
 const char alphabet[] = "abcdefghijklmnopqrstuvwxyz";
 
 model *general_model = NULL;
@@ -29,20 +31,12 @@ static matrix *grid_rect_to_matrix(Image *image, Grid *grid) {
     matrix *m = create_matrix(nb_pixels, nb_sample);
     if (!m) return NULL;
 
-    // char buff[256];
     for (size_t i = 0; i < nb_sample; i++) {
         size_t row = i / grid->width;
         size_t col = i % grid->width;
 
         Image *extracted = extract_letter(image, grid->rectangles[row][col]);
         Image *normalized = letter_normalize_size(extracted);
-
-        /*
-        snprintf(buff, 256, "grid/extracted_%ld.png", row * grid->width + col);
-        save_image(extracted, buff, BINARY);
-        snprintf(buff, 256, "grid/normalized_%ld.png", row * grid->width + col);
-        save_image(normalized, buff, BINARY);
-        */
 
         matrix *image_matrix = binary_image_to_matrix(normalized);
 
@@ -74,20 +68,12 @@ static matrix *words_rect_to_matrix(Image *image, Words_to_Search *words) {
 
     size_t count = 0;
 
-    // char buff[256];
     for (size_t word_i = 0; word_i < words->nb_words; word_i++) {
         for (size_t rect_i = 0; rect_i < words->len_word[word_i]; rect_i++) {
             Rect rect = words->rectangles[word_i][rect_i];
 
             Image *extracted = extract_letter(image, rect);
             Image *normalized = letter_normalize_size(extracted);
-
-            /*
-            snprintf(buff, 256, "words/extracted_%ld.png", count);
-            save_image(extracted, buff, BINARY);
-            snprintf(buff, 256, "words/normalized_%ld.png", count);
-            save_image(normalized, buff, BINARY);
-            */
 
             matrix *image_matrix = binary_image_to_matrix(normalized);
 
@@ -105,6 +91,40 @@ static matrix *words_rect_to_matrix(Image *image, Words_to_Search *words) {
     }
 
     return m;
+}
+
+
+static int save_letter(const Image *image, Rect rect, const char *path) {
+    Image *letter = extract_letter(image, rect);
+    if (!letter) return 1;
+    int ret = save_image(letter, path, BINARY) ? 1 : 0;
+    free_image(letter);
+    return ret;
+}
+
+
+int save_letters(const Image *image, const Grid *grid,
+    const Words_to_Search *words, const char *folder) {
+    char path[1024];
+    mkdir(folder, 0755);    // fails without harm if it already exists
+
+    for (size_t row = 0; row < grid->height; row++)
+        for (size_t col = 0; col < grid->width; col++) {
+            snprintf(path, sizeof(path), "%s/grid_%02zu_%02zu.png",
+                folder, row, col);
+            if (save_letter(image, grid->rectangles[row][col], path))
+                return 1;
+        }
+
+    for (size_t word = 0; word < words->nb_words; word++)
+        for (size_t i = 0; i < words->len_word[word]; i++) {
+            snprintf(path, sizeof(path), "%s/word_%02zu_%02zu.png",
+                folder, word, i);
+            if (save_letter(image, words->rectangles[word][i], path))
+                return 1;
+        }
+
+    return 0;
 }
 
 

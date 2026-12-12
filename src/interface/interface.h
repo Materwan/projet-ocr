@@ -10,7 +10,8 @@
  *
  *      Description: Open the window and display the 2 screens
  *          screen 0: menu   (Exemple, Parcourir, Ouvrir, Quit)
- *          screen 1: solver (Resoudre, Retour, Quit)
+ *          screen 1: solver (image corrections, Resoudre,
+ *                            Sauvegarder, Retour, Quit)
  *
  *      Arguments:
  *          None
