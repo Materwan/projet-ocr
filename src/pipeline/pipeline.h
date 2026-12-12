@@ -5,6 +5,13 @@
 
 #include <stddef.h>
 
+typedef enum {
+    OK = 0,                 // 0 = succès, comme partout dans le projet
+    ERR_NO_IMAGE_DETECT,    // load / gris / binarisation échoue
+    ERR_NO_GRID_DETECT,     // workflow() ne trouve pas de grille
+    ERR_NO_LETTER_DETECT,   // letter_recognition() échoue
+    ERR_SAVE                // save_image() échoue
+} PipelineError;
 
 // What the image contains: the letters of the grid and the words to search
 typedef struct {
@@ -56,11 +63,13 @@ void pipeline_free(void);
  *          out: the detection to fill (free it with free_detection)
  *
  *      Return:
- *          0: if success
- *          1: if the image is not loaded or no grid is found
+ *          OK: if success
+ *          ERR_NO_IMAGE_DETECT: the image cannot be loaded or binarized
+ *          ERR_NO_GRID_DETECT: no grid found
+ *          ERR_NO_LETTER_DETECT: the letters cannot be recognized
  *
  */
-int detect(const char *path, Detection *out);
+PipelineError detect(const char *path, Detection *out);
 
 /*
  *
@@ -73,5 +82,15 @@ int detect(const char *path, Detection *out);
  *
  */
 void free_detection(Detection *d);
+
+/*
+ *      Function pipeline_error_message
+ *
+ *      Description: short message for an error
+ *
+ *      Return:
+ *          const char*: a static string, never NULL
+ */
+const char *pipeline_error_message(PipelineError err);
 
 #endif
