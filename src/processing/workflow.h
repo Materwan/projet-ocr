@@ -17,8 +17,6 @@
  *          Grid ** grid: output, the grid (free it with free_letter_grid)
  *          Words_to_Search ** words: output, the words (free it with
  *                                    free_words_to_search)
- *          size_t margin_filter: margin on the height of the letters
- *                                (see filter_by_height)
  *          size_t margin_line: margin on y to be on the same line
  *          size_t percent_distance: see group_letters
  *          size_t * nb_letter: output, the number of letters of the grid
@@ -31,7 +29,6 @@
 int workflow(Image *image,
     Grid **grid,
     Words_to_Search **words,
-    size_t margin_filter,
     size_t margin_line,
     size_t percent_distance,
     size_t *nb_letter);

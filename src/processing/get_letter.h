@@ -9,6 +9,9 @@
 #include <string.h>
 #include <stddef.h>
 
+// Components lower than this are not letters
+#define MIN_LETTER_HEIGHT 10
+
 // Letters: the connected components of black pixels of an image.
 // Next steps: letter_groups.h (groups), letter_grid.h (grid and words),
 // workflow.h (the whole chain).
@@ -93,19 +96,21 @@ void sort_by_height(Letter *letters, size_t size);
  *
  *      Function filter_by_height
  *
- *      Description: sort the letters by rectangle height, then delete
- *                   all the letters whose height is not in
- *                   [median - margin, median + margin]. The median is the
+ *      Description: delete the debris (height under MIN_LETTER_HEIGHT,
+ *                   more than twice as wide as high, or more than 8 times
+ *                   as high as wide), sort the other letters by rectangle
+ *                   height, then delete all the letters whose height is
+ *                   not in [2/3 median, 3/2 median]. The median is the
  *                   letter at index size / 2 after the sort
  *
  *      Arguments:
  *          Letter ** letters: the list of letters (modified, may be
- *                             reallocated)
+ *                             reallocated; freed and set to NULL if no
+ *                             letter is left)
  *          size_t * size: the number of letters (updated)
- *          size_t margin: margin of error on the height
  *
  */
-void filter_by_height(Letter **letters, size_t *size, size_t margin);
+void filter_by_height(Letter **letters, size_t *size);
 
 
 /*

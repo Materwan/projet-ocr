@@ -74,7 +74,7 @@ int process_image(char *input, char *output, size_t *size) {
     }
 
     // detect the cells of the grid and the words to search
-    if (!workflow(image, &grid, &words, 20, 10, 200, size)) {
+    if (!workflow(image, &grid, &words, 10, 200, size)) {
         fprintf(stderr, "No grid found in %s\n", input);
         free_image(image);
         return ret;

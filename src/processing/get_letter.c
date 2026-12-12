@@ -134,18 +134,42 @@ void sort_by_height(Letter *letters, size_t size)
     qsort(letters, size, sizeof(Letter), compare_height);
 }
 
-void filter_by_height(Letter **letters, size_t *size, size_t margin)
+// Debris (noise, pieces of the grid lines) is too short, too flat or too
+// thin to be a letter
+static int is_letter_shaped(const Rect *rect)
+{
+    return rect->h >= MIN_LETTER_HEIGHT
+        && rect->w <= 2 * rect->h
+        && rect->h <= 8 * rect->w;
+}
+
+void filter_by_height(Letter **letters, size_t *size)
 {
     if (!letters || !*letters || !size || !(*size)) return;
+
+    // Remove the debris first: it would otherwise skew the median
+    size_t count = 0;
+    for (size_t i = 0; i < *size; i++)
+    {
+        if (is_letter_shaped((*letters)[i].rectangle))
+            (*letters)[count++] = (*letters)[i];
+        else
+            free((*letters)[i].rectangle);
+    }
+    *size = count;
+    if (!count)
+    {
+        free(*letters);
+        *letters = NULL;
+        return;
+    }
 
     sort_by_height(*letters, *size);
 
     // Range of the accepted heights around the median
     size_t median = (*letters)[*size / 2].rectangle->h;
-    size_t max = median + margin;
-    size_t mini = 3;
-    if (margin + 3 < median) mini = median - margin;
-    if (mini > median) mini = median; // the median itself is always kept
+    size_t mini = median * 2 / 3;
+    size_t max = median * 3 / 2;
 
     size_t ind_min = 0;
     size_t ind_max = *size - 1;
@@ -169,12 +193,9 @@ void filter_by_height(Letter **letters, size_t *size, size_t margin)
         (*letters)[i] = (*letters)[i + ind_min];
 
     // Resize the list of letters
-    if (new_size)
-    {
-        Letter *tmp = realloc(*letters, sizeof(Letter) * new_size);
-        if (tmp) *letters = tmp;
-        *size = new_size;
-    }
+    Letter *tmp = realloc(*letters, sizeof(Letter) * new_size);
+    if (tmp) *letters = tmp;
+    *size = new_size;
 }
 
 void free_letters(Letter *letter, size_t size)
