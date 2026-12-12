@@ -6,26 +6,32 @@ grid.
 
 EPITA S3 project, 2026/2027.
 
+## Quick start
+
+After installing the dependencies below:
+
+```bash
+make
+./ocr
+```
+
+Click EXEMPLE, then OUVRIR, then RESOUDRE: the words are circled on the grid.
+
 ## Current state
 
-- **Solver**: finds a word in a text grid, in all 8 directions. Working.
-- **Image pipeline**: loads an image, straightens it (automatic deskew),
-  converts it to grayscale, binarizes it (Sauvola thresholding), detects the
-  cells of the grid and draws a square around each letter. Works on the level
-  1 sample images, but grid detection is not reliable yet.
-- **Letter recognition**: a small dense neural network (`ai`) reads the
-  letters of the grid and of the words. `pipeline` (`src/pipeline`) chains
-  the image steps, deskew included, and returns the grid, the words and
-  the annotated image. The interface's RESOUDRE button uses it and prints the
-  coordinates of each word to the console.
+- **Working**: the word search solver (all 8 directions), the graphical
+  interface, and the whole chain from a grid image to the word coordinates.
+- **Limits**: grid detection is not reliable yet. The image steps are tuned on
+  the sample grids in `images/`.
 
 ## Installation
 
 You need gcc, make, SDL2 and SDL2_image (`pkg-config` is optional, it only
-finds the SDL flags):
+finds the SDL flags). The BROWSE button of the interface (PARCOURIR) also
+needs `zenity`:
 
 ```bash
-sudo apt install build-essential pkg-config libsdl2-dev libsdl2-image-dev
+sudo apt install build-essential pkg-config libsdl2-dev libsdl2-image-dev zenity
 ```
 
 Then, from the project root:
@@ -105,7 +111,7 @@ around each detected letter:
 Exit code `0` on success, `1` on any error (bad usage, image not loaded, no
 grid found, image not saved).
 
-One sample grid per level (1 to 3) is in `images/`.
+Two sample grids per level (1 to 3) are in `images/`.
 
 ### Pipeline
 
@@ -116,14 +122,42 @@ each word found in it. It needs the model file `model` at the project root.
 ./pipeline images/level_1_image_1.png
 ```
 
-### Graphical interface and neural network
+### Graphical interface
 
-- `ocr` (`apps/main.c`) opens an 800x600 window, drawn by `interface()` in
-  `src/interface/interface.c`, that closes with the window's close button, the
-  QUIT button or the Escape key. It needs the model file `model` at the project
-  root.
-- `ai` (`apps/ai.c`) runs a small training demo on a dense network
-  (`src/ai/ai.c`).
+`./ocr` opens an 800x600 window. It needs the model file `model` at the project
+root. The labels are in French:
+
+| Button        | Action                                             |
+|---------------|----------------------------------------------------|
+| `EXEMPLE`     | load a sample grid                                 |
+| `PARCOURIR`   | choose an image file                               |
+| `OUVRIR`      | go to the solving screen with the loaded image     |
+| `RESOUDRE`    | circle the words on the image, print their         |
+|               | coordinates to the console                         |
+| `SAUVEGARDER` | save the result in `resultats/`                    |
+| `INFO`        | show the help screen                               |
+| `RETOUR`      | go back to the previous screen                     |
+| `QUIT`        | close the window (so does the Escape key)          |
+
+An image can also be dropped on the window. `SAUVEGARDER` writes two files:
+`<image>_resolu.png` (the annotated image) and `<image>_mots.txt` (the
+coordinates of each word).
+
+### Training the neural network
+
+The letters are read by a dense network (784 inputs, two hidden layers of 512
+and 256, 26 outputs). The trained network is the `model` file, so there is no
+need to train it to use the program.
+
+```bash
+./ai
+```
+
+**This overwrites `model`.** `ai` trains a new network for 15 epochs on the
+images in `dataset/`, which is not in the repository. It expects one folder per
+letter, `dataset/a` to `dataset/z`, holding images of that letter. 80 % of the
+images are used for training and 20 % for validation (about 95 % accuracy on
+the latter when the parameters were chosen).
 
 ## Repository layout
 
