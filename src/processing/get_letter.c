@@ -111,6 +111,7 @@ Letter *find_letters(Image *image, size_t *size)
 
     free(pixels);
     *size = count;
+    if (!count) {free(letters); return NULL;}
     return letters;
 }
 
